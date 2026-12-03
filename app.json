@@ -1,0 +1,60 @@
+{
+  "expo": {
+    "name": "우르두어 근무 도우미",
+    "slug": "urdu-worker-helper",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "urduworkerhelper",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#02744E",
+    "splash": {
+      "image": "./assets/icon.png",
+      "backgroundColor": "#02744E",
+      "resizeMode": "contain"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.kongbomin.urduworkerhelper"
+    },
+    "android": {
+      "package": "com.kongbomin.urduworkerhelper",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#02744E"
+      },
+      "edgeToEdgeEnabled": false,
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "CAMERA",
+        "READ_MEDIA_IMAGES"
+      ]
+    },
+    "extra": {
+      "aiProvider": "gemini",
+      "geminiModel": "gemini-2.5-flash"
+    },
+    "plugins": [
+      "expo-asset",
+      "expo-font",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "현재 위치에서 가까운 할랄 음식점과 모스크를 찾는 데 사용합니다."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "월급명세서·계약서 사진을 골라 우르두어로 해설을 보여 주는 데 사용합니다.",
+          "cameraPermission": "월급명세서·계약서를 촬영해 우르두어로 해설을 보여 주는 데 사용합니다."
+        }
+      ]
+    ]
+  }
+}
