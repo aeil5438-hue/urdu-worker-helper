@@ -2247,6 +2247,121 @@
     /* 안전 탭 3번째 카드(전체 긴급연락처)는 한 줄 전체 */
     #grid-safety .hub-card:nth-child(3) { grid-column: 1 / -1; min-height: 104px; }
     #grid-safety .hub-card:nth-child(3) .hub-card-desc { padding-inline-end: 18px; }
+
+    /* ══════════ 2026-12 추가: 증상별 병원 · 접수처 문진 (할랄·주변 4번째 카드) ══════════ */
+    /* 한국어 문장은 우르두어(RTL) 모드에서도 항상 왼쪽부터 읽혀야 합니다. */
+    .sym-phrase-ko, .speak-modal-ko, .speak-modal-roman, .holiday-banner-name { text-align: left; }
+    .seg-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--primary-light);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 11px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--primary-dark);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 9px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      line-height: 1.25;
+    }
+    .seg-btn.active {
+      background: #FFFFFF;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.10);
+    }
+    .sym-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 6px rgba(15, 23, 42, 0.05);
+    }
+    .sym-card.urgent { border-color: #FCA5A5; background: #FFF7F7; }
+    .sym-head { display: flex; align-items: center; gap: 9px; }
+    .sym-emoji { font-size: 22px; line-height: 1; flex: none; }
+    .sym-head-text { min-width: 0; }
+    .sym-title { font-size: 14px; font-weight: 900; color: var(--text-main); line-height: 1.3; }
+    .sym-dept { font-size: 11px; color: var(--primary-dark); font-weight: 700; margin-top: 2px; }
+    .sym-dept-label {
+      display: inline-block;
+      background: var(--primary-light);
+      border-radius: 5px;
+      padding: 1px 5px;
+      margin-inline-end: 4px;
+      font-size: 10px;
+    }
+    .sym-phrase { margin-top: 9px; background: var(--bg); border-radius: 12px; padding: 10px 11px; }
+    .sym-phrase-ko { font-size: 16.5px; font-weight: 800; color: var(--text-main); line-height: 1.35; word-break: keep-all; }
+    .sym-phrase-ur { font-size: 12.5px; color: var(--primary-dark); margin-top: 5px; line-height: 1.6; }
+    .sym-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .sym-prep { font-size: 11px; color: var(--text-sub); margin-top: 9px; line-height: 1.7; }
+    .sym-prep b { color: var(--primary-dark); font-size: 10.5px; margin-inline-end: 3px; }
+    .sym-prep .tag { margin-inline-end: 3px; }
+    .sym-note {
+      font-size: 11px;
+      color: var(--text-sub);
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: 9px;
+      padding: 7px 9px;
+      margin-top: 8px;
+      line-height: 1.55;
+    }
+    .sym-maps {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 9px;
+      border-top: 1px dashed var(--border);
+      padding-top: 9px;
+    }
+    .sym-maps-label { font-size: 10.5px; font-weight: 800; color: var(--text-muted); }
+    .btn-soft.danger-link { background: var(--danger-bg); color: #991B1B; border: 1px solid #FCA5A5; }
+
+    /* ══════════ 2026-12 추가: 공휴일·이드 달력 표시 ══════════ */
+    .cal-legend { flex-wrap: wrap; row-gap: 6px; }
+    .cal-day.holiday { background: #FEF2F2; color: var(--danger); font-weight: 800; }
+    .cal-day.holiday.work { background: var(--primary); color: #FFFFFF; }
+    .cal-day.holiday.special { background: #F59E0B; color: #78350F; }
+    .cal-eid { position: absolute; top: 1px; right: 2px; font-size: 8.5px; line-height: 1; }
+    .cal-holiday-box { margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 9px; }
+    .cal-holiday-title { font-size: 11.5px; font-weight: 800; color: var(--primary-dark); margin-bottom: 5px; }
+    .cal-holiday-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-sub);
+      padding: 3px 0;
+      flex-wrap: wrap;
+      line-height: 1.45;
+    }
+    .cal-holiday-row b { color: var(--text-main); font-size: 11.5px; }
+    .holiday-banner {
+      background: #FEF2F2;
+      border: 1px solid #FCA5A5;
+      border-radius: 12px;
+      padding: 10px 11px;
+      margin-bottom: 10px;
+    }
+    .holiday-banner.eid { background: #F5F3FF; border-color: #DDD6FE; }
+    .holiday-banner-name { font-size: 13.5px; font-weight: 900; color: #991B1B; line-height: 1.4; }
+    .holiday-banner.eid .holiday-banner-name { color: #5B21B6; }
+    .holiday-banner-ur { font-size: 12px; color: #7F1D1D; margin-top: 2px; line-height: 1.6; }
+    .holiday-banner.eid .holiday-banner-ur { color: #6D28D9; }
+    .holiday-banner-pay { font-size: 11.5px; font-weight: 800; color: #991B1B; margin-top: 6px; line-height: 1.5; }
+    .holiday-banner.eid .holiday-banner-pay { color: #5B21B6; }
+    .holiday-banner-note { font-size: 10.5px; color: var(--text-sub); margin-top: 4px; line-height: 1.55; }
+    .holiday-banner .btn-soft { margin-top: 8px; }
   </style>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon.png">
@@ -2326,8 +2441,8 @@
     <div class="speak-modal-inner" onclick="event.stopPropagation()">
       <button class="speak-modal-close" onclick="closeBigCard()" aria-label="close">✕</button>
       <div class="speak-modal-hint" id="speak-modal-hint"></div>
-      <div class="speak-modal-ko" id="speak-modal-ko"></div>
-      <div class="speak-modal-roman" id="speak-modal-roman"></div>
+      <div class="speak-modal-ko" id="speak-modal-ko" lang="ko" dir="ltr"></div>
+      <div class="speak-modal-roman" id="speak-modal-roman" lang="ko-Latn" dir="ltr"></div>
       <div class="speak-modal-ur" id="speak-modal-ur" dir="rtl"></div>
       <button class="btn-block" id="speak-modal-btn" onclick="speakModalAgain()">🔊 <span id="speak-modal-btn-text"></span></button>
     </div>
@@ -2484,7 +2599,7 @@
       <div class="hub" id="hub-life">
         <div class="hub-head">
           <div class="hub-title" id="hub-life-title">🕌 할랄·주변</div>
-          <div class="hub-sub" id="hub-life-sub">할랄 식당·모스크·예배시간·무료진료소를 가까운 곳부터 찾아보세요.</div>
+          <div class="hub-sub" id="hub-life-sub">증상별 병원·접수처 문진 문장, 무료진료소, 할랄 식당·모스크·예배시간을 한곳에서 찾아보세요.</div>
         </div>
         <div class="hub-grid" id="grid-life"></div>
       </div>
@@ -2790,6 +2905,171 @@
         when: { ur: '365 دن، 24 گھنٹے', ko: '365일 24시간' },
         note: { ur: '15 زبانوں میں مشورہ اور ترجمانی۔', ko: '15개 언어 상담과 3자 통역을 지원합니다.' } }
     ];
+
+    /* ══════════════════════════════════════════════════════════
+       🏥 증상별 병원 · 접수처에서 보여 줄 한국어 문진 카드 (2026-12-04 추가)
+       증상을 고르면 ① 진료과 ② 큰 글씨 한국어 문장(+우르두어 뜻) ③ 준비물
+       ④ 주변 진료과·약국 지도 검색을 한 화면에서 안내합니다.
+       ══════════════════════════════════════════════════════════ */
+    const SYMPTOMS = [
+      { id: 'cold', emoji: '🤒',
+        title: { ur: 'نزلہ، بخار، کھانسی', ko: '감기·열·기침' },
+        dept: { ur: 'اندرونی امراض (میڈیسن)', ko: '내과' },
+        query: '내과',
+        phrases: [
+          { ko: '열이 나고 기침이 나요.', roman: 'yeori nago gichimi nayo.', ur: 'مجھے بخار ہے اور کھانسی ہو رہی ہے۔' },
+          { ko: '감기약을 주세요.', roman: 'gamgiyageul juseyo.', ur: 'مجھے نزلہ زکام کی دوا دیں۔' }
+        ],
+        prep: [
+          { ur: 'غیر ملکی رجسٹریشن کارڈ (ARC)', ko: '외국인등록증' },
+          { ur: 'صحت بیمہ کارڈ', ko: '건강보험증' },
+          { ur: 'چل رہی دوائیں اور الرجی کی فہرست', ko: '먹는 약·알레르기 메모' }
+        ],
+        note: { ur: 'کھانسی تین ہفتے سے زیادہ رہے یا سانس لینے میں تکلیف ہو تو فوراً ہسپتال جائیں۔', ko: '기침이 3주 이상 가거나 숨쉬기 힘들면 바로 진료를 받으세요.' } },
+      { id: 'stomach', emoji: '🤢',
+        title: { ur: 'پیٹ خراب، دست، قے', ko: '배탈·설사·구토' },
+        dept: { ur: 'اندرونی امراض · فیملی میڈیسن', ko: '내과·가정의학과' },
+        query: '내과',
+        phrases: [
+          { ko: '배가 아프고 설사를 해요.', roman: 'baega apeugo seolaeareul haeyo.', ur: 'میرے پیٹ میں درد ہے اور دست آ رہے ہیں۔' },
+          { ko: '구토가 멈추지 않아요.', roman: 'gutoga meomchuji anayo.', ur: 'قے رک نہیں رہی۔' }
+        ],
+        prep: [
+          { ur: 'غیر ملکی رجسٹریشن کارڈ (ARC)', ko: '외국인등록증' },
+          { ur: 'صحت بیمہ کارڈ', ko: '건강보험증' },
+          { ur: 'پانی کی کمی سے بچنے کے لیے پانی / ORS', ko: '물·이온음료(탈수 방지)' }
+        ],
+        note: { ur: 'خون آ رہا ہو، بخار تیز ہو یا پیشاب بالکل بند ہو جائے تو فوراً ہسپتال جائیں۔', ko: '피가 섞이거나 고열, 소변이 거의 없으면 바로 병원에 가세요.' } },
+      { id: 'injury', emoji: '🦴',
+        title: { ur: 'کام میں چوٹ، کمر، کلائی', ko: '일하다 다침·허리·손목' },
+        dept: { ur: 'ہڈیوں و جوڑوں کا ماہر (آرتھوپیڈک)', ko: '정형외과' },
+        query: '정형외과',
+        phrases: [
+          { ko: '일하다 다쳤어요. 산재로 진료받고 싶어요.', roman: 'ilhada dachyeosseoyo. sanjaero jillyobatgo sipeoyo.', ur: 'کام کے دوران زخمی ہوا ہوں۔ صنعتی حادثے کے بیمے (산재) سے علاج چاہیے۔' },
+          { ko: '허리가 아파서 서 있기 힘들어요.', roman: 'heoriga apaseo seo itgi himdeureoyo.', ur: 'کمر میں درد کی وجہ سے کھڑا نہیں رہ سکتا۔' }
+        ],
+        prep: [
+          { ur: 'غیر ملکی رجسٹریشن کارڈ (ARC)', ko: '외국인등록증' },
+          { ur: 'مالک کو بتانے کا میسج / ریکارڈ', ko: '사업주에게 알린 문자·기록' },
+          { ur: 'حادثے کی تصویر، گواہ کا نمبر', ko: '사고 사진·목격자 연락처' },
+          { ur: 'معاہدہ اور پے سلپ', ko: '근로계약서·급여명세서' }
+        ],
+        note: { ur: 'کام کی چوٹ ہے تو مالک کو فوراً بتائیں اور «산재» استعمال کرنے کو کہیں۔ مالک انکار کرے تو 근로복지공단 1588-0075 پر خود درخواست دیں۔', ko: '업무 중 부상은 사업주에게 즉시 알리고 "산재"로 진료받으세요. 사업주가 거부하면 근로복지공단 1588-0075에 직접 신청할 수 있습니다.' } },
+      { id: 'tooth', emoji: '🦷',
+        title: { ur: 'دانت اور مسوڑھوں کا درد', ko: '치통·잇몸' },
+        dept: { ur: 'دانتوں کے ڈاکٹر', ko: '치과' },
+        query: '치과',
+        phrases: [
+          { ko: '이가 너무 아파요.', roman: 'iga neomu apayo.', ur: 'میرے دانت میں بہت درد ہے۔' },
+          { ko: '잇몸이 붓고 피가 나요.', roman: 'itgomi butgo piga nayo.', ur: 'مسوڑھے سوجے ہوئے ہیں اور خون آتا ہے۔' }
+        ],
+        prep: [
+          { ur: 'غیر ملکی رجسٹریشن کارڈ (ARC)', ko: '외국인등록증' },
+          { ur: 'صحت بیمہ کارڈ', ko: '건강보험증' },
+          { ur: 'پہلے لی گئی دوا / ایکسرے', ko: '이전 처방·엑스레이' }
+        ],
+        note: { ur: 'دانت اکھاڑنے کا علاج بیمہ میں شامل ہے۔ قیمت پہلے پوچھ لیں۔', ko: '발치·충치는 건강보험이 적용됩니다. 비보험 치료는 비용을 먼저 확인하세요.' } },
+      { id: 'skin', emoji: '🩹',
+        title: { ur: 'جلد پر دانے، جلنا', ko: '피부 발진·화상' },
+        dept: { ur: 'جلد کے امراض کے ماہر', ko: '피부과' },
+        query: '피부과',
+        phrases: [
+          { ko: '피부에 발진이 났어요.', roman: 'pibue baljini nasseoyo.', ur: 'میری جلد پر دانے نکل آئے ہیں۔' },
+          { ko: '뜨거운 것에 데었어요.', roman: 'tteugeoun geose deeosseoyo.', ur: 'میں گرم چیز سے جل گیا ہوں۔' }
+        ],
+        prep: [
+          { ur: 'غیر ملکی رجسٹریشن کارڈ (ARC)', ko: '외국인등록증' },
+          { ur: 'صحت بیمہ کارڈ', ko: '건강보험증' },
+          { ur: 'کام میں لگنے والے کیمیکل / تیل کی تصویر', ko: '접촉한 화학물질·기름 사진' }
+        ],
+        note: { ur: 'کام کے دوران جلنے یا کیمیکل سے چھالے ہوں تو «산재» میں بھی درج کروائیں۔', ko: '작업 중 화상·화학물질 접촉은 산재로도 신청할 수 있습니다.' } },
+      { id: 'eye', emoji: '👁️',
+        title: { ur: 'آنکھ لال، کچھ چبھا', ko: '눈 충혈·이물질' },
+        dept: { ur: 'آنکھوں کے ڈاکٹر', ko: '안과' },
+        query: '안과',
+        phrases: [
+          { ko: '눈이 빨갛고 아파요.', roman: 'nuni ppalgako apayo.', ur: 'میری آنکھ لال ہے اور درد کر رہی ہے۔' },
+          { ko: '눈에 이물질이 들어갔어요.', roman: 'nune imuljil-i deureogasseoyo.', ur: 'آنکھ میں کچھ چلا گیا ہے۔' }
+        ],
+        prep: [
+          { ur: 'غیر ملکی رجسٹریشن کارڈ (ARC)', ko: '외국인등록증' },
+          { ur: 'صحت بیمہ کارڈ', ko: '건강보험증' },
+          { ur: 'آنکھ کو رگڑیں نہیں — صاف پانی سے دھو لیں', ko: '눈을 비비지 말고 깨끗한 물로 씻기' }
+        ],
+        note: { ur: 'دھات یا کیمیکل آنکھ میں جائے تو فوراً ہسپتال جائیں۔ کام کی وجہ سے ہو تو مالک کو بتائیں۔', ko: '금속·화학물질이 들어갔으면 즉시 응급 진료. 작업 중이었다면 사업주에게 알리세요.' } },
+      { id: 'emergency', emoji: '🚨', urgent: true,
+        title: { ur: 'رات یا چھٹی کے دن ایمرجنسی', ko: '야간·휴일 응급' },
+        dept: { ur: 'ایمرجنسی روم · 119', ko: '응급실·119' },
+        query: '응급실',
+        phrases: [
+          { ko: '지금 바로 응급실에 가야 해요.', roman: 'jigeum baro eunggeupsire gaya haeyo.', ur: 'مجھے فوراً ایمرجنسی میں جانا ہے۔' },
+          { ko: '119 불러 주세요. 한국어를 못해요.', roman: 'il-il-gu bulleo juseyo. hangugeoreul mothaeyo.', ur: 'براہ کرم 119 کو بلائیں۔ میں کورین نہیں بول سکتا۔' }
+        ],
+        prep: [
+          { ur: 'غیر ملکی رجسٹریشن کارڈ (ARC) یا پاسپورٹ', ko: '외국인등록증 또는 여권' },
+          { ur: 'صحت بیمہ کارڈ', ko: '건강보험증' },
+          { ur: 'کمپنی کا پتہ اور منیجر کا نمبر', ko: '회사 주소·관리자 연락처' }
+        ],
+        note: { ur: '119 ایمبولینس مفت ہے اور ترجمانی کی سہولت بھی مل سکتی ہے۔ مت ہچکچائیں۔', ko: '119 구급차는 무료이고 통역 연결도 요청할 수 있습니다. 망설이지 마세요.' } }
+    ];
+
+    /* ══════════════════════════════════════════════════════════
+       📆 2026~2027 한국 법정공휴일 · 대체공휴일
+       출처: 우주항공청 「2027년 월력요항」(2026-06-29 발표) · 모든 요일을 Python calendar로 검증
+       ※ 정부가 임시공휴일을 추가 지정하면 달라질 수 있습니다.
+       ══════════════════════════════════════════════════════════ */
+    const KR_HOLIDAYS = {
+      '2026-12-25': { name: { ur: 'کرسمس', ko: '성탄절' } },
+      '2027-01-01': { name: { ur: 'نیا سال', ko: '신정' } },
+      '2027-02-06': { name: { ur: 'سیول نال (قمری نیا سال)', ko: '설날 연휴' } },
+      '2027-02-07': { name: { ur: 'سیول نال (قمری نیا سال)', ko: '설날' } },
+      '2027-02-08': { name: { ur: 'سیول نال (قمری نیا سال)', ko: '설날 연휴' } },
+      '2027-02-09': { name: { ur: 'متبادل چھٹی', ko: '대체공휴일' }, sub: { ur: 'سیول نال', ko: '설날' } },
+      '2027-03-01': { name: { ur: '삼일절 (آزادی تحریک کا دن)', ko: '삼일절' } },
+      '2027-05-01': { name: { ur: 'یومِ مزدور', ko: '노동절' } },
+      '2027-05-03': { name: { ur: 'متبادل چھٹی', ko: '대체공휴일' }, sub: { ur: 'یومِ مزدور', ko: '노동절' } },
+      '2027-05-05': { name: { ur: 'یومِ اطفال', ko: '어린이날' } },
+      '2027-05-13': { name: { ur: 'بدھ کا یومِ پیدائش', ko: '부처님오신날' } },
+      '2027-06-06': { name: { ur: 'یومِ شہدا', ko: '현충일' } },
+      '2027-07-17': { name: { ur: 'یومِ آئین', ko: '제헌절' } },
+      '2027-07-19': { name: { ur: 'متبادل چھٹی', ko: '대체공휴일' }, sub: { ur: 'یومِ آئین', ko: '제헌절' } },
+      '2027-08-15': { name: { ur: 'یومِ آزادی', ko: '광복절' } },
+      '2027-08-16': { name: { ur: 'متبادل چھٹی', ko: '대체공휴일' }, sub: { ur: 'یومِ آزادی', ko: '광복절' } },
+      '2027-09-14': { name: { ur: 'چوسوک (قمری فصل کی عید)', ko: '추석 연휴' } },
+      '2027-09-15': { name: { ur: 'چوسوک (قمری فصل کی عید)', ko: '추석' } },
+      '2027-09-16': { name: { ur: 'چوسوک (قمری فصل کی عید)', ko: '추석 연휴' } },
+      '2027-10-03': { name: { ur: 'یومِ قیامِ ملک', ko: '개천절' } },
+      '2027-10-04': { name: { ur: 'متبادل چھٹی', ko: '대체공휴일' }, sub: { ur: 'یومِ قیامِ ملک', ko: '개천절' } },
+      '2027-10-09': { name: { ur: 'یومِ ہنگل', ko: '한글날' } },
+      '2027-10-11': { name: { ur: 'متبادل چھٹی', ko: '대체공휴일' }, sub: { ur: 'یومِ ہنگل', ko: '한글날' } },
+      '2027-12-25': { name: { ur: 'کرسمس', ko: '기독탄신일' } },
+      '2027-12-27': { name: { ur: 'متبادل چھٹی', ko: '대체공휴일' }, sub: { ur: 'کرسمس', ko: '기독탄신일' } }
+    };
+
+    /* ── 이슬람 주요 명절 (움물 꾸라 달력 기준 예상일 · 초승달 관측에 따라 ±1일 변동) ── */
+    const EID_DAYS = {
+      '2026-02-18': { name: { ur: 'رمضان کا آغاز', ko: '라마단 시작' }, note: { ur: 'تقریباً ایک ماہ روزے', ko: '약 한 달간 단식' } },
+      '2026-03-20': { name: { ur: 'عید الفطر', ko: '이드 알 피트르' }, note: { ur: 'تیں دن (20–22 مارچ)', ko: '3일간(3/20~3/22 예상)' } },
+      '2026-05-27': { name: { ur: 'عید الاضحیٰ', ko: '이드 알 아드하' }, note: { ur: 'چار دن (27–30 مئی)', ko: '4일간(5/27~5/30 예상)' } },
+      '2027-02-08': { name: { ur: 'رمضان کا آغاز', ko: '라마단 시작' }, note: { ur: 'تقریباً ایک ماہ روزے', ko: '약 한 달간 단식' } },
+      '2027-03-09': { name: { ur: 'عید الفطر', ko: '이드 알 피트르' }, note: { ur: 'تیں دن (9–11 مارچ)', ko: '3일간(3/9~3/11 예상)' } },
+      '2027-05-16': { name: { ur: 'عید الاضحیٰ', ko: '이드 알 아드하' }, note: { ur: 'چار دن (16–19 مئی)', ko: '4일간(5/16~5/19 예상)' } }
+    };
+
+    function holidayInfo(key) {
+      const kr = KR_HOLIDAYS[key];
+      const eid = EID_DAYS[key];
+      if (kr && eid) return { kind: 'both', name: kr.name, sub: kr.sub || null, note: eid.note || null, eidName: eid.name };
+      if (kr) return { kind: 'kr', name: kr.name, sub: kr.sub || null, note: null, eidName: null };
+      if (eid) return { kind: 'eid', name: eid.name, sub: null, note: eid.note || null, eidName: eid.name };
+      return null;
+    }
+
+    function holidayLabel(info, lang) {
+      if (!info || !info.name) return '';
+      const l = lang || currentLang;
+      return info.sub ? info.name[l] + ' (' + info.sub[l] + ')' : info.name[l];
+    }
 
     const HALAL_PLACES = [
       { id: 'eid', name: { ur: 'ایڈ (EID) حلال کورین', ko: '이드(EID) 할랄 한식당' }, area: 'seoul', kind: 'restaurant', cert: 'kmf', address: '서울 용산구 우사단로10길 15', phone: '0507-1404-8219', lat: 37.53326, lng: 126.99642 },
@@ -3247,19 +3527,117 @@
       root.innerHTML = html;
     }
 
+    /* ── 🏥 병원·문진·무료진료소 패널 (세그먼트: 증상별 병원 · 무료진료소) ── */
+    let clinicView = 'symptom';
+
+    function setClinicView(view) {
+      clinicView = (view === 'free') ? 'free' : 'symptom';
+      renderClinicPanel();
+      const root = document.getElementById('life-clinic');
+      if (root && typeof root.scrollIntoView === 'function') root.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+
+    function findSymptom(id) {
+      return SYMPTOMS.filter(function (sym) { return sym.id === id; })[0] || null;
+    }
+
+    function openSymptomPhrase(id, index) {
+      const sym = findSymptom(id);
+      if (!sym || !sym.phrases[index]) return;
+      const p = sym.phrases[index];
+      const isUr = currentLang === 'ur';
+      showPhraseModal({
+        ko: p.ko,
+        roman: p.roman,
+        ur: p.ur,
+        hint: isUr
+          ? 'یہ سکرین ہسپتال کے ریسپشن پر دکھائیں۔ شعبہ: ' + sym.dept.ur
+          : '병원 접수처에 이 화면을 그대로 보여 주세요. 진료과: ' + sym.dept.ko
+      });
+    }
+
+    function speakSymptom(id, index) {
+      const sym = findSymptom(id);
+      if (!sym || !sym.phrases[index]) return;
+      speakKorean(sym.phrases[index].ko);
+    }
+
     function renderClinicPanel() {
       const root = document.getElementById('life-clinic');
       if (!root) return;
-      let html = '';
-      CLINICS.forEach(clinic => {
-        html += `<div class="place-item">
-          <div class="place-name">${escHtml(bi(clinic.name))}</div>
-          <div class="place-meta">${escHtml(clinic.address)}</div>
-          <div class="place-meta">🕒 ${escHtml(bi(clinic.when))}</div>
-          <div class="place-meta">${escHtml(bi(clinic.note))}</div>
-          <div class="place-actions"><a class="btn-soft" href="tel:${clinic.phone.replace(/[^0-9]/g, '')}">📞 ${clinic.phone}</a></div>
-        </div>`;
-      });
+      const isUr = (currentLang === 'ur');
+      const L = {
+        segSymptom: isUr ? 'علامت کے مطابق ہسپتال' : '증상별 병원·문진',
+        segFree: isUr ? 'مفت کلینک' : '무료진료소',
+        intro: isUr ? 'اپنی علامت منتخب کریں۔ ریسپشن کے لیے کورین جملہ بڑے حروف میں کھل جائے گا۔' : '증상을 고르면 접수처에서 보여 줄 한국어 문장을 큰 글씨로 띄워 드립니다.',
+        deptLabel: isUr ? 'شعبہ' : '진료과',
+        bigShow: isUr ? 'بڑا دکھائیں' : '큰 글씨',
+        listen: isUr ? 'آواز' : '소리',
+        other: isUr ? 'دوسرا جملہ' : '다른 문장',
+        prepLabel: isUr ? 'ساتھ لے جائیں' : '준비물',
+        nearby: isUr ? 'قریب تلاش کریں' : '주변 찾기',
+        naver: isUr ? 'نیور نقشہ' : '네이버지도',
+        kakao: isUr ? 'کاکاؤ نقشہ' : '카카오맵',
+        pharmacy: isUr ? 'قریبی فارمیسی' : '주변 약국',
+        call119: isUr ? '119 فوراً کال کریں' : '119 바로 전화',
+        interpret: isUr ? 'زبان کی مشکل ہو تو 1345 پر کال کریں (مفت، 24 گھنٹے) — تین فریقی ترجمانی ہوتی ہے۔' : '말이 어려우면 1345(무료·24시간)에 전화해 3자 통역을 요청하세요.',
+        call: isUr ? 'کال' : '전화',
+        freeTitle: isUr ? 'غیر ملکیوں کے مفت کلینک' : '외국인 무료진료소',
+        freeNote: isUr ? 'میعاد اور اوقات بدل سکتے ہیں — جانے سے پہلے فون کریں۔' : '진료 시간은 바뀔 수 있으니 방문 전에 전화로 확인하세요.'
+      };
+
+      const seg = (id, label) => `<button class="seg-btn ${clinicView === id ? 'active' : ''}" onclick="setClinicView('${id}')">${escHtml(label)}</button>`;
+      let html = `<div class="seg-row">${seg('symptom', L.segSymptom)}${seg('free', L.segFree)}</div>`;
+
+      if (clinicView === 'free') {
+        html += `<div class="place-meta" style="margin-bottom:8px;">${escHtml(L.freeNote)}</div>`;
+        CLINICS.forEach(clinic => {
+          html += `<div class="place-item">
+            <div class="place-name">${escHtml(bi(clinic.name))}</div>
+            <div class="place-meta">${escHtml(clinic.address)}</div>
+            <div class="place-meta">🕒 ${escHtml(bi(clinic.when))}</div>
+            <div class="place-meta">${escHtml(bi(clinic.note))}</div>
+            <div class="place-actions"><a class="btn-soft" href="tel:${clinic.phone.replace(/[^0-9]/g, '')}">📞 ${clinic.phone}</a></div>
+          </div>`;
+        });
+      } else {
+        html += `<div class="place-meta" style="margin-bottom:8px;">${escHtml(L.intro)}</div>`;
+        html += `<div class="info-box">☎️ ${escHtml(L.interpret)} <a class="btn-soft" href="tel:1345">📞 1345 ${escHtml(L.call)}</a></div>`;
+
+        SYMPTOMS.forEach(sym => {
+          const first = sym.phrases[0];
+          const prep = sym.prep.map(p => `<span class="tag soft">${escHtml(bi(p))}</span>`).join('');
+          const mapQuery = encodeURIComponent(sym.query);
+          const emergencyBtn = sym.urgent ? `<a class="btn-soft danger-link" href="tel:119">🚑 ${escHtml(L.call119)}</a>` : '';
+          html += `<div class="sym-card${sym.urgent ? ' urgent' : ''}">
+            <div class="sym-head">
+              <span class="sym-emoji" aria-hidden="true">${sym.emoji}</span>
+              <div class="sym-head-text">
+                <div class="sym-title">${escHtml(bi(sym.title))}</div>
+                <div class="sym-dept"><span class="sym-dept-label">${escHtml(L.deptLabel)}</span>${escHtml(bi(sym.dept))}</div>
+              </div>
+            </div>
+            <div class="sym-phrase">
+              <div class="sym-phrase-ko" lang="ko" dir="ltr">${escHtml(first.ko)}</div>
+              <div class="sym-phrase-ur" dir="rtl" lang="ur">${escHtml(first.ur)}</div>
+            </div>
+            <div class="sym-actions">
+              <button class="btn-soft" onclick="openSymptomPhrase('${sym.id}',0)">🔍 ${escHtml(L.bigShow)}</button>
+              <button class="btn-soft" onclick="speakSymptom('${sym.id}',0)">🔊 ${escHtml(L.listen)}</button>
+              ${sym.phrases.length > 1 ? `<button class="btn-soft" onclick="openSymptomPhrase('${sym.id}',1)">💬 ${escHtml(L.other)}</button>` : ''}
+              ${emergencyBtn}
+            </div>
+            <div class="sym-prep"><b>${escHtml(L.prepLabel)}</b>${prep}</div>
+            <div class="sym-note">💡 ${escHtml(bi(sym.note))}</div>
+            <div class="sym-maps">
+              <span class="sym-maps-label">${escHtml(L.nearby)}</span>
+              <a class="btn-soft" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${mapQuery}">🗺️ ${escHtml(L.naver)}</a>
+              <a class="btn-soft" target="_blank" rel="noopener" href="https://map.kakao.com/link/search/${mapQuery}">🗺️ ${escHtml(L.kakao)}</a>
+              <a class="btn-soft" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${encodeURIComponent('약국')}">💊 ${escHtml(L.pharmacy)}</a>
+            </div>
+          </div>`;
+        });
+      }
       root.innerHTML = html;
     }
 
@@ -4149,6 +4527,16 @@
         legendWork: isUr ? 'کام' : '출근',
         legendSpecial: isUr ? 'خاص کام' : '특근',
         legendOff: isUr ? 'چھٹی' : '휴무',
+        legendHoliday: isUr ? 'قومی چھٹی' : '공휴일',
+        legendEid: isUr ? 'عید / رمضان' : '이드·라마단',
+        holidayTitle: isUr ? 'اس ماہ کی قومی چھٹیاں اور عیدیں' : '이번 달 공휴일·이드',
+        noHoliday: isUr ? 'اس ماہ کوئی قومی چھٹی یا بڑی عید نہیں۔' : '이번 달에는 공휴일·이드가 없습니다.',
+        holidayPay: isUr
+          ? 'قومی چھٹی کے دن کام کریں تو 5 یا زیادہ ملازمین والی کمپنی میں 1.5 گنا اضافی اجرت (휴일근로수당) ملنی چاہیے۔ عید کی تاریخیں چاند دیکھنے پر ±1 دن بدل سکتی ہیں۔'
+          : '공휴일 근무 시 1.5배 휴일근로수당 대상(5인 이상 사업장). 이드 날짜는 초승달 관측에 따라 ±1일 달라질 수 있습니다.',
+        holidayRecord: isUr ? 'خاص کام (چھٹی کے دن) کے طور پر لکھیں' : '특근(휴일근로)으로 기록',
+        eidNote: isUr ? 'کوریا کی قانونی چھٹی نہیں — کمپنی کے قاعدے کے مطابق چھٹی مل سکتی ہے۔' : '한국 법정공휴일은 아닙니다. 회사 규칙·단체협약에 따라 유급휴가를 주는 곳도 있습니다.',
+        eidShift: isUr ? 'عید و رمضان کی تاریخ چاند دیکھنے پر ±1 دن بدل سکتی ہے۔' : '이드·라마단 날짜는 초승달 관측에 따라 ±1일 달라질 수 있습니다.',
         hours: isUr ? 'گھنٹے' : '시간'
       };
 
@@ -4157,31 +4545,62 @@
       const today = new Date();
       const todayKey = attKey(today.getFullYear(), today.getMonth() + 1, today.getDate());
 
+      const weekdayKo = isUr
+        ? ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ']
+        : ['일', '월', '화', '수', '목', '금', '토'];
       let cells = '';
       for (let i = 0; i < attFirstWeekday(attendanceYear, attendanceMonth); i++) {
         cells += '<button class="cal-day" disabled aria-hidden="true"></button>';
       }
+      const monthEvents = [];
       for (let d = 1; d <= attDaysInMonth(attendanceYear, attendanceMonth); d++) {
         const key = attKey(attendanceYear, attendanceMonth, d);
         const record = attendance[key];
+        const info = holidayInfo(key);
         const classes = ['cal-day'];
+        if (info && info.kind !== 'eid') classes.push('holiday');
         if (record && record.type === 'work') classes.push('work');
         if (record && record.type === 'special') classes.push('special');
         if (key === todayKey) classes.push('today');
         if (key === selectedDate) classes.push('selected');
         const hours = record ? (numVal(record.regular) + numVal(record.overtime) + numVal(record.night) + numVal(record.holiday)) : 0;
-        cells += `<button class="${classes.join(' ')}" onclick="openAttendanceDay('${key}')" title="${escHtml(key + ' · ' + hours + 'h')}">${d}</button>`;
+        const weekday = weekdayKo[new Date(attendanceYear, attendanceMonth - 1, d).getDay()];
+        const titleBits = [key + ' (' + weekday + ')'];
+        if (info) titleBits.push(holidayLabel(info));
+        if (hours) titleBits.push(hours + 'h');
+        const eidBadge = (info && info.kind !== 'kr') ? '<span class="cal-eid" aria-hidden="true">🌙</span>' : '';
+        cells += `<button class="${classes.join(' ')}" onclick="openAttendanceDay('${key}')" title="${escHtml(titleBits.join(' · '))}">${d}${eidBadge}</button>`;
+        if (info) {
+          if (info.kind !== 'eid') monthEvents.push({ day: d, info: { kind: 'kr', name: info.name, sub: info.sub, note: null } });
+          if (info.kind !== 'kr') monthEvents.push({ day: d, info: { kind: 'eid', name: info.eidName, sub: null, note: info.note } });
+        }
       }
 
       let editor = '';
       if (selectedDate) {
         const record = attendance[selectedDate] || emptyDayRecord('off');
         const dayTitle = isUr ? (selectedDate + ' کا ریکارڈ') : (selectedDate + ' 기록');
+        const dayInfo = holidayInfo(selectedDate);
+        const isKrDay = !!dayInfo && dayInfo.kind !== 'eid';
+        const isEidDay = !!dayInfo && dayInfo.kind !== 'kr';
+        const holidayBanner = dayInfo ? `
+          <div class="holiday-banner${isKrDay ? '' : ' eid'}">
+            ${isKrDay ? `<div class="holiday-banner-name">🎉 ${escHtml(holidayLabel(dayInfo, 'ko'))}</div>
+            <div class="holiday-banner-ur" dir="rtl" lang="ur">${escHtml(holidayLabel(dayInfo, 'ur'))}</div>
+            <div class="holiday-banner-pay">${escHtml(isUr ? 'قومی چھٹی کے دن کام کریں تو 1.5 گنا اضافی اجرت (휴일근로수당) — 5 یا زیادہ ملازمین والی کمپنی' : '공휴일 근무 시 1.5배 휴일근로수당 대상(5인 이상 사업장)')}</div>` : ''}
+            ${isEidDay ? `<div class="holiday-banner-name">🌙 ${escHtml(dayInfo.eidName.ko)}</div>
+            <div class="holiday-banner-ur" dir="rtl" lang="ur">${escHtml(dayInfo.eidName.ur)}</div>
+            <div class="holiday-banner-pay">${escHtml(L.eidNote)}</div>` : ''}
+            ${dayInfo.note ? `<div class="holiday-banner-note">🗓️ ${escHtml(bi(dayInfo.note))}</div>` : ''}
+            ${isEidDay ? `<div class="holiday-banner-note">${escHtml(L.eidShift)}</div>` : ''}
+            ${isKrDay ? `<button class="btn-soft" onclick="setDayType('special')">⏰ ${escHtml(L.holidayRecord)}</button>` : ''}
+          </div>` : '';
         const typeBtn = (type, label) =>
           `<button class="type-chip ${draftType === type ? 'active' : ''}" onclick="setDayType('${type}')">${escHtml(label)}</button>`;
         editor = `
           <div class="tool-card" id="day-editor">
             <div class="tool-card-title">${escHtml(dayTitle)}</div>
+            ${holidayBanner}
             <div class="type-row">
               ${typeBtn('work', L.work)}${typeBtn('off', L.off)}${typeBtn('special', L.special)}
             </div>
@@ -4196,6 +4615,21 @@
             ${attendanceNotice ? `<div class="place-meta" style="color:var(--primary);font-weight:700;margin-top:8px;">${escHtml(attendanceNotice)}</div>` : ''}
           </div>`;
       }
+
+      const holidayRows = monthEvents.map(ev => {
+        const weekday = weekdayKo[new Date(attendanceYear, attendanceMonth - 1, ev.day).getDay()];
+        const badge = ev.info.kind === 'eid' ? '🌙' : '🎉';
+        const tag = ev.info.kind === 'eid'
+          ? `<span class="tag soft">${escHtml(isUr ? '±1 دن' : '±1일')}</span>`
+          : `<span class="tag">${escHtml(isUr ? '1.5 گنا' : '1.5배')}</span>`;
+        return `<div class="cal-holiday-row"><b>${pad2(attendanceMonth)}/${pad2(ev.day)}(${weekday})</b> ${badge} ${escHtml(holidayLabel(ev.info))} ${tag}</div>`;
+      }).join('');
+      const holidayBox = `
+          <div class="cal-holiday-box">
+            <div class="cal-holiday-title">📆 ${escHtml(L.holidayTitle)}</div>
+            ${monthEvents.length ? holidayRows : `<div class="place-meta">${escHtml(L.noHoliday)}</div>`}
+            <div class="place-meta" style="margin-top:6px;">${escHtml(L.holidayPay)}</div>
+          </div>`;
 
       const hasData = totals.workDays > 0 || (totals.regular + totals.overtime + totals.night + totals.holiday) > 0;
       const summaryRows = [
@@ -4213,13 +4647,16 @@
             <div class="cal-title">${attendanceYear}. ${pad2(attendanceMonth)}</div>
             <button class="cal-nav" onclick="shiftAttendanceMonth(1)" aria-label="${isUr ? 'اگلا مہینہ' : '다음 달'}">›</button>
           </div>
-          <div class="cal-week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+          <div class="cal-week">${weekdayKo.map(w => `<span>${w}</span>`).join('')}</div>
           <div class="cal-grid">${cells}</div>
           <div class="cal-legend">
             <span><i style="background:var(--primary);"></i>${escHtml(L.legendWork)}</span>
             <span><i style="background:#F59E0B;"></i>${escHtml(L.legendSpecial)}</span>
             <span><i style="background:var(--border);"></i>${escHtml(L.legendOff)}</span>
+            <span><i style="background:#FEF2F2;border:1px solid #FCA5A5;"></i>${escHtml(L.legendHoliday)}</span>
+            <span>🌙 ${escHtml(L.legendEid)}</span>
           </div>
+          ${holidayBox}
         </div>
         ${editor}
         <div class="tool-card">
@@ -4762,27 +5199,47 @@
       }
     }
 
+    /* 범용 큰 글씨 문장 모달 — 소리 카드와 증상별 병원 문진 카드가 함께 사용합니다. */
+    let bigCardPhrase = null;
+
+    function showPhraseModal(data) {
+      const isUr = currentLang === 'ur';
+      bigCardPhrase = data;
+      document.getElementById('speak-modal-hint').textContent = data.hint || (isUr
+        ? 'یہ سکرین کورین شخص کو دکھائیں — بڑے حروف میں کورین جملہ لکھا ہے۔'
+        : '한국인에게 이 화면을 그대로 보여 주세요. 큰 글씨로 한국어 문장이 보입니다.');
+      document.getElementById('speak-modal-ko').textContent = data.ko;
+      document.getElementById('speak-modal-roman').textContent = data.roman || '';
+      document.getElementById('speak-modal-ur').textContent = data.ur || '';
+      document.getElementById('speak-modal-btn-text').textContent = isUr ? 'آواز سنیں' : '소리 듣기';
+      document.getElementById('speak-modal').classList.add('open');
+    }
+
     function openBigCard(id) {
       const card = findSpeakCard(id);
       if (!card) return;
       bigCardId = id;
-      const isUr = currentLang === 'ur';
-      document.getElementById('speak-modal-hint').textContent = isUr
-        ? 'یہ سکرین کورین شخص کو دکھائیں — بڑے حروف میں کورین جملہ لکھا ہے۔'
-        : '한국인에게 이 화면을 그대로 보여 주세요. 큰 글씨로 한국어 문장이 보입니다.';
-      document.getElementById('speak-modal-ko').textContent = card.ko;
-      document.getElementById('speak-modal-roman').textContent = card.roman;
-      document.getElementById('speak-modal-ur').textContent = card.ur;
-      document.getElementById('speak-modal-btn-text').textContent = isUr ? 'آواز سنیں' : '소리 듣기';
-      document.getElementById('speak-modal').classList.add('open');
+      showPhraseModal({
+        ko: card.ko,
+        roman: card.roman,
+        ur: card.ur,
+        hint: currentLang === 'ur'
+          ? 'یہ سکرین کورین شخص کو دکھائیں — بڑے حروف میں کورین جملہ لکھا ہے۔'
+          : '한국인에게 이 화면을 그대로 보여 주세요. 큰 글씨로 한국어 문장이 보입니다.'
+      });
     }
 
     function closeBigCard() {
       document.getElementById('speak-modal').classList.remove('open');
       bigCardId = null;
+      bigCardPhrase = null;
     }
 
     function speakModalAgain() {
+      if (bigCardPhrase && bigCardPhrase.ko) {
+        speakKorean(bigCardPhrase.ko);
+        return;
+      }
       if (bigCardId) speakCard(bigCardId);
     }
 
@@ -6190,8 +6647,8 @@
         ko: '한국 생활에 필요한 앱·교통·말하기·퀴즈·주의사항·체크리스트를 골라 보세요.'
       },
       lifeHubSub: {
-        ur: 'حلال ریستوران، مسجد، اوقات نماز اور مفت کلینک — قریب سے تلاش کریں۔',
-        ko: '할랄 식당·모스크·예배시간·무료진료소를 가까운 곳부터 찾아보세요.'
+        ur: 'علامت کے مطابق ہسپتال، کورین جملے، مفت کلینک، حلال ریستوران، مسجد اور اوقات نماز — قریب سے تلاش کریں۔',
+        ko: '증상별 병원·접수처 문진 문장, 무료진료소, 할랄 식당·모스크·예배시간을 한곳에서 찾아보세요.'
       },
       safetyHubSub: {
         ur: 'خطرے میں فوراً کال کریں۔ سوال ہو تو AI سے پوچھیں۔',
@@ -6297,9 +6754,9 @@
         { key: 'prayer', emoji: '🕰️', tag: '2026',
           title: { ur: 'آج کے اوقات نماز', ko: '오늘의 예배시간' },
           desc: { ur: 'علاقے اور مہینے کے مطابق اوقات', ko: '지역·월별 예배 시간표' } },
-        { key: 'clinic', emoji: '🏥', tag: 'FREE',
-          title: { ur: 'غیر ملکیوں کے مفت کلینک', ko: '외국인 무료진료소' },
-          desc: { ur: 'مفت علاج اور مشورہ', ko: '무료 진료·상담 연락처' } }
+        { key: 'clinic', emoji: '🏥', tag: '7',
+          title: { ur: 'ہسپتال · کورین جملے · مفت کلینک', ko: '병원·문진·무료진료소' },
+          desc: { ur: 'علامت کے مطابق شعبہ، ریسپشن کے لیے کورین جملہ اور مفت علاج', ko: '증상별 진료과·접수처 한국어 문장·무료 진료' } }
       ],
       safety: [
         { key: 'chat', emoji: '💬', tag: 'AI',
