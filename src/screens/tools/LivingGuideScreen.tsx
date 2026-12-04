@@ -8,13 +8,14 @@ import { LIVING_TOPICS } from '../../data/livingGuide';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { colors, radius, shadow, spacing, urduText } from '../../theme/theme';
 
-type Props = { onBack: () => void };
+type Props = { onBack: () => void; onOpenAppGuide?: () => void };
 
 /**
  * 🚌 한국 생활 실전 가이드
  * 교통카드 · ATM · 택배 · 약국/병원 · KTX/고속버스 5개 주제를 단계별로 안내합니다.
+ * 맨 위에서 📱 한국 생활 필수 앱 가이드(5개 카테고리·14개 앱)로 이동할 수 있습니다.
  */
-export function LivingGuideScreen({ onBack }: Props) {
+export function LivingGuideScreen({ onBack, onOpenAppGuide }: Props) {
   const { t, bi, isRTL } = useLanguage();
   const [openId, setOpenId] = useState<string | null>(LIVING_TOPICS[0]?.id ?? null);
 
@@ -30,6 +31,25 @@ export function LivingGuideScreen({ onBack }: Props) {
       />
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+        {onOpenAppGuide ? (
+          <Pressable
+            onPress={onOpenAppGuide}
+            accessibilityRole="button"
+            style={({ pressed }) => [
+              styles.appLink,
+              { flexDirection: isRTL ? 'row-reverse' : 'row' },
+              pressed && { opacity: 0.9 },
+            ]}
+          >
+            <Text style={styles.appLinkEmoji}>📱</Text>
+            <View style={styles.appLinkBox}>
+              <Text style={[styles.appLinkTitle, { textAlign }, textDir]}>{t('appGuideTitle')}</Text>
+              <Text style={[styles.appLinkDesc, { textAlign }, textDir]}>{t('appGuideDesc')}</Text>
+            </View>
+            <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={17} color={colors.primaryDark} />
+          </Pressable>
+        ) : null}
+
         <Text style={[styles.intro, { textAlign }, textDir]}>{t('livingIntro')}</Text>
 
         {LIVING_TOPICS.map((topic) => {
@@ -91,6 +111,20 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   scroll: { flex: 1 },
   content: { padding: spacing.lg, paddingBottom: spacing.xxl },
+  appLink: {
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: colors.primarySoft,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+  },
+  appLinkEmoji: { fontSize: 24 },
+  appLinkBox: { flex: 1 },
+  appLinkTitle: { fontSize: 14, fontWeight: '800', color: colors.primaryDark },
+  appLinkDesc: { fontSize: 11.5, lineHeight: 17, color: colors.textMuted, marginTop: 2 },
   intro: { fontSize: 12.5, lineHeight: 20, color: colors.textMuted, marginBottom: spacing.md },
   card: {
     backgroundColor: colors.surface,

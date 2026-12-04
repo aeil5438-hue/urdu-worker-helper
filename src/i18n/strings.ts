@@ -574,6 +574,20 @@ export const STRINGS = {
   livingSteps: { ur: '{count} مراحل', ko: '{count}단계' },
   livingPhrase: { ur: 'جگہ پر کہنے کے لیے جملہ', ko: '현장 한마디' },
 
+  // 📱 한국 생활 필수 앱 가이드
+  appGuideTitle: { ur: 'کوریا میں ضروری ایپس کی گائیڈ', ko: '한국 생활 필수 앱 가이드' },
+  appGuideSubtitle: { ur: '5 زمرے · مرحلہ وار', ko: '5개 카테고리 단계별' },
+  appGuideDesc: {
+    ur: 'بات چیت، نقشہ، ڈیلیوری، بینک، سہولت — 14 ایپس مرحلہ وار',
+    ko: '소통·지도·배달·금융·편의 14개 앱 단계별 안내',
+  },
+  appGuideCount: { ur: '{count} ایپس · 5 زمرے', ko: '앱 {count}개 · 5개 카테고리' },
+  appGuideInstall: { ur: 'نصب اور رجسٹریشن کی شرط', ko: '설치·가입 조건' },
+  appGuideHowTo: { ur: 'استعمال کا طریقہ', ko: '사용 방법' },
+  appGuideCaution: { ur: 'غیر ملکی کارکن کے لیے احتیاط', ko: '외국인 근로자 주의점' },
+  appGuidePhrase: { ur: 'یہ کورین جملہ دکھائیں', ko: '한국어로 보여주기' },
+  appGuideOpen: { ur: 'ایپس کی گائیڈ کھولیں', ko: '필수 앱 가이드 열기' },
+
   // 🏆 뱃지·공유
   badgeTitle: { ur: 'میرا لیول', ko: '나의 레벨' },
   badgeNext: { ur: 'اگلا لیول', ko: '다음 단계' },

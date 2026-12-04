@@ -3,7 +3,7 @@
     "name": "우르두어 근무 도우미",
     "slug": "urdu-worker-helper",
     "owner": "min9424s-team",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "urduworkerhelper",
@@ -23,7 +23,7 @@
     },
     "android": {
       "package": "com.kongbomin.urduworkerhelper",
-      "versionCode": 1,
+      "versionCode": 2,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#02744E"

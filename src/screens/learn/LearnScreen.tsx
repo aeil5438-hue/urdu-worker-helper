@@ -13,11 +13,12 @@ import { colors, radius, shadow, spacing, urduText } from '../../theme/theme';
 import { ChecklistScreen } from './ChecklistScreen';
 import { ContractScreen } from '../tools/ContractScreen';
 import { GuidesScreen } from '../GuidesScreen';
+import { AppGuideScreen } from '../tools/AppGuideScreen';
 import { LivingGuideScreen } from '../tools/LivingGuideScreen';
 import { QuizScreen } from '../tools/QuizScreen';
 import { SpeakScreen } from '../tools/SpeakScreen';
 
-type LearnView = 'home' | 'quiz' | 'guides' | 'contract' | 'checklist' | 'speak' | 'living';
+type LearnView = 'home' | 'quiz' | 'guides' | 'contract' | 'checklist' | 'speak' | 'living' | 'apps';
 
 /**
  * 🇰🇷 한국어·가이드 탭
@@ -33,7 +34,8 @@ export function LearnScreen() {
   if (view === 'contract') return <ContractScreen onBack={() => setView('home')} />;
   if (view === 'checklist') return <ChecklistScreen onBack={() => setView('home')} />;
   if (view === 'speak') return <SpeakScreen onBack={() => setView('home')} />;
-  if (view === 'living') return <LivingGuideScreen onBack={() => setView('home')} />;
+  if (view === 'living') return <LivingGuideScreen onBack={() => setView('home')} onOpenAppGuide={() => setView('apps')} />;
+  if (view === 'apps') return <AppGuideScreen onBack={() => setView('home')} />;
 
   const textAlign = isRTL ? 'right' : 'left';
   const textDir = isRTL ? urduText : null;
@@ -93,6 +95,13 @@ export function LearnScreen() {
           description={t('livingDesc')}
           onPress={() => setView('living')}
           badge="5"
+        />
+        <ToolCard
+          icon="phone-portrait-outline"
+          title={t('appGuideTitle')}
+          description={t('appGuideDesc')}
+          onPress={() => setView('apps')}
+          badge="14"
         />
         <ToolCard
           icon="book-outline"
