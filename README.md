@@ -278,7 +278,7 @@ EXPO_PUBLIC_GOOGLE_PLACES_API_KEY=   # Google Cloud > Places API
 | **공단 상권 스폰서** | 예배·할랄 → 할랄 목록 최상단 | `src/data/sponsors.ts` | 등록 업소 없음 → `[추천 · Sponsor]` 입점 안내 카드 + **`[입점 예시 쿠폰]` 카드**(실제 쿠폰 아님) 표시 |
 | **🎟️ 매장 할인 쿠폰** | 예배·할랄 → 할랄 목록 최상단 스폰서 카드 | `SponsorSlot.tsx` + `sponsors.ts` | 쿠폰 버튼 → 큰 화면 모달: 매장명(한/우르두) · 혜택 · 유효 안내 · “가게 사장님께 이 화면을 보여주세요 / یہ اسکرین دکاندار کو دکھائیں” |
 | **AdMob 배너** | 도구 탭 맨 아래(비어 있으면 아무것도 안 그림) | `src/components/AdBannerSlot.tsx` | `EXPO_PUBLIC_ADMOB_BANNER_ID` 없으면 `null` 반환. SDK 연동 전에는 빈 공간도 만들지 않음 |
-| **🛒 쿠팡 파트너스** | 입국 첫 주 → 필수 앱 14선 맨 아래 | `src/data/partners.ts` | 추적 ID `AF7910213` 기록(2026-12-04). 상품 링크가 아직 없어 `COUPANG_PARTNERS_ITEMS` 는 **빈 배열**이고 화면에도 나오지 않음 |
+| **🛒 쿠팡 파트너스** | 필수 앱 14선 맨 아래 + 홈 입국 첫 주 단계 | `src/data/partners.ts` · `CoupangPartners.tsx` | 추적 ID `AF7910213`. 2026-12-04부터 상품 4개(휴지·생수·겨울이불·작업용 핫팩)가 파트너스 링크로 연결되고, 카드에 **[광고] 배지 + 대가성 문구(한·우르두어)** 표시. 목록이 비면 카드가 나오지 않음 |
 
 **제휴 링크 채우는 법** — `src/data/partners.ts` 에서 해당 항목만 수정합니다.
 
