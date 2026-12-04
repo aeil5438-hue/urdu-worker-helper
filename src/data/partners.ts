@@ -1,20 +1,21 @@
 import type { Bi } from '../i18n/strings';
 
 /**
- * 해외송금 · 알뜰폰/유심 제휴(Affiliate) 링크
+ * 해외송금 · 알뜰폰/유심 제휴(Affiliate) 링크 — 2026-12-04 실제 조사 반영
  *
- * 구조
+ * 구조 (미니앱 index.html 의 AFFILIATE_CONFIG 와 같은 내용)
  *  - 화면에는 PARTNER_LINKS 중 enabled === true 인 항목만 나옵니다.
- *  - affiliateUrl 이 비어 있으면 officialUrl(공식 홈페이지) 로 연결됩니다.
- *    → 지금은 공식 사이트로만 안전하게 보내고, 제휴가 확정되면
- *      affiliateUrl 과 referralCode 만 채우면 바로 적용됩니다.
- *  - referralCode 는 화면에 "추천인 코드"로 표시만 합니다.
- *    (서비스마다 코드를 넣는 URL 규칙이 달라 자동으로 붙이지 않습니다.
- *     제휴처에서 URL 규칙을 받으면 partnerUrl() 에서 붙여 주세요.)
+ *  - referralUrl(우리 추천 링크) → affiliateUrl(구 제휴 링크) → officialUrl(공식 홈페이지)
+ *    순서로 연결합니다. 지금은 공식 사이트로만 안전하게 보내고, 제휴가 확정되면
+ *    referralUrl 과 referralCode 만 채우면 바로 적용됩니다.
+ *  - referralNote 는 "코드를 어디서 찾는지 / 언제 입력하는지" 한 줄입니다.
+ *  - referralCode 는 화면에 "추천인 코드"로 표시만 합니다. (서비스마다 코드를 넣는
+ *    URL 규칙이 달라 자동으로 붙이지 않습니다. 규칙을 받으면 partnerUrl() 에서 붙여 주세요.)
  *
  * ⚠️ 광고 표시 의무: 제휴 링크로 가입하면 운영자에게 수수료가 지급될 수 있다는
  *    사실을 화면(PartnerSection)에 항상 함께 표시합니다. 공익 정보(1350·모스크·
  *    무료진료소)와 섞이지 않도록 별도 카드로 분리해 두었습니다.
+ * ⚠️ 금융당국에 등록된 소액해외송금업자만 넣습니다. 환치기(사설 송금)는 절대 금지.
  */
 
 export type PartnerCategory = 'remittance' | 'sim';
@@ -26,10 +27,14 @@ export type PartnerLink = {
   name: Bi;
   /** 한 줄 설명 (우르두어/한국어) */
   summary: Bi;
-  /** 제휴·추천인 링크. 비어 있으면 officialUrl 사용 */
+  /** 우리(운영자) 추천 링크. 비어 있으면 affiliateUrl → officialUrl 사용 */
+  referralUrl: string;
+  /** 제휴 링크. 비어 있으면 officialUrl 사용 */
   affiliateUrl: string;
   /** 추천인 코드. 비어 있으면 표시하지 않음 */
   referralCode: string;
+  /** 코드를 찾는 위치·입력 시점 안내 */
+  referralNote?: Bi;
   /** 제휴 전에도 안전하게 연결할 공식 홈페이지 */
   officialUrl: string;
   /** false 로 바꾸면 목록에서 숨김 */
@@ -56,8 +61,13 @@ export const PARTNER_LINKS: PartnerLink[] = [
       ur: 'پاسپورٹ یا ARC سے موبائل پر رجسٹر کریں، 50 سے زیادہ ممالک میں ترسیل۔ 15 زبانوں میں معاونت (پاکستانی زبان شامل)۔',
       ko: '여권·외국인등록증으로 앱 가입, 50개국 이상 송금. 파키스탄어 포함 15개 언어 상담.',
     },
+    referralUrl: '',
     affiliateUrl: '',
     referralCode: '',
+    referralNote: {
+      ur: 'کوڈ کہاں ہے: MY ٹیب → دوستوں کو دعوت → میرا کوڈ',
+      ko: '코드 위치: MY 탭 → 친구 초대 → 내 초대코드',
+    },
     officialUrl: 'https://www.sentbe.com',
     enabled: true,
   },
@@ -69,8 +79,13 @@ export const PARTNER_LINKS: PartnerLink[] = [
       ur: 'پاکستان، نیپال، بنگلہ دیش اور سری لنکا کے لیے سستا اور تیز۔ کوریا میں دفتر بھی موجود ہے۔',
       ko: '파키스탄·네팔·방글라데시·스리랑카 송금에 강점. 한국 내 지점 상담 가능.',
     },
+    referralUrl: '',
     affiliateUrl: '',
     referralCode: '',
+    referralNote: {
+      ur: 'کوڈ: پہلی ترسیل کے بعد ایپ میں «دوستوں کو دعوت»',
+      ko: '코드 위치: 첫 송금 후 앱 → 친구 초대(추천 링크)',
+    },
     officialUrl: 'https://www.gmeremit.com',
     enabled: true,
   },
@@ -82,22 +97,68 @@ export const PARTNER_LINKS: PartnerLink[] = [
       ur: '200 سے زیادہ ممالک، اوسطاً 3 منٹ میں ترسیل۔ غیر ملکیوں کے لیے پری پیڈ کارڈ اور انتظامی مشورہ بھی۔',
       ko: '200개국 이상, 평균 3분 송금. 외국인 전용 선불카드·행정상담도 제공.',
     },
+    referralUrl: '',
     affiliateUrl: '',
     referralCode: '',
+    referralNote: {
+      ur: 'کوڈ: اکاؤنٹ بناتے وقت «ریفرل کوڈ» خانہ (بعد میں شامل نہیں ہوتا)',
+      ko: '코드 입력: 가입 신청서의 추천인 코드 칸(가입 후에는 추가 불가)',
+    },
     officialUrl: 'https://www.hanpass.com/kr',
     enabled: true,
   },
   {
-    id: 'mvno-sim',
+    id: 'hello-mobile',
     category: 'sim',
-    name: { ur: 'کوریا سِم رہنما (MVNO Hub)', ko: '한국 유심·알뜰폰 안내' },
+    name: { ur: 'ایل جی ہیلو موبائل — غیر ملکی پلان', ko: 'LG헬로모바일 외국인 요금제' },
     summary: {
-      ur: 'ایئرپورٹ یا کنبنی اسٹور سے پاسپورٹ پر پری پیڈ سِم لیں۔ ARC ملنے کے بعد اسی نمبر کو اپنے نام پر بدلوائیں۔',
-      ko: '공항·편의점에서 여권으로 선불 유심 구매. ARC 발급 후 같은 번호를 본인 명의로 전환. 알뜰폰 요금제 비교.',
+      ur: 'ARC (اقامت 30 دن سے زیادہ) اور اپنے نام کا کارڈ ہو تو کال کے بغیر خود سم/ای سم کھولیں۔ ماہانہ 22,900 وون (7GB + 3Mbps)۔',
+      ko: '외국인등록증(체류 30일 이상)+본인 명의 카드로 상담 없이 셀프개통. 월 22,900원(7GB+3Mbps) 요금제 있음.',
     },
+    referralUrl: '',
     affiliateUrl: '',
     referralCode: '',
-    officialUrl: 'https://www.mvnohub.kr',
+    referralNote: {
+      ur: 'کوڈ: دوست کا ریفرل لنک کھولیں، درخواست کے نیچے LT سے شروع ہونے والا نمبر',
+      ko: '코드 위치: 추천 링크로 들어가 신청서 맨 아래 LT로 시작하는 추천인 ID',
+    },
+    officialUrl: 'https://direct.lghellovision.net',
+    enabled: true,
+  },
+  {
+    id: 'freet',
+    category: 'sim',
+    name: { ur: 'فریٹی (FreeT)', ko: '프리티(FreeT)' },
+    summary: {
+      ur: 'ARC اور اپنے کارڈ سے غیر ملکی پوسٹ پےڈ ایک لائن۔ ریفرل: دوست 5,000 پوائنٹ، نیا صارف 1,000 پوائنٹ (پوسٹ پےڈ، 120 دن)۔',
+      ko: '외국인 후불 1회선(ARC+본인 카드). 추천 시 추천인 5,000P·피추천인 1,000P(5천원 이상 후불, 120일 유지).',
+    },
+    referralUrl: '',
+    affiliateUrl: '',
+    referralCode: '',
+    referralNote: {
+      ur: 'کوڈ: مائی پیج → دوستوں کو دعوت (RC سے شروع ہونے والا کوڈ)',
+      ko: '코드 위치: 마이페이지 → 친구 추천(RC로 시작하는 코드)',
+    },
+    officialUrl: 'https://www.freet.co.kr',
+    enabled: true,
+  },
+  {
+    id: 'dosirak-mobile',
+    category: 'sim',
+    name: { ur: 'ڈوسرک موبائل (وائی فائی ڈوسرک)', ko: '도시락모바일(와이드모바일)' },
+    summary: {
+      ur: 'انچیون/گمہے ایئرپورٹ رومنگ سینٹر پر پاسپورٹ سے فوری پری پیڈ سم (90 دن)۔ ARC ملنے پر اسی نمبر کا نام تبدیل کریں۔',
+      ko: '인천·김해공항 로밍센터에서 여권으로 입국 즉시 선불유심 개통(90일). ARC 발급 후 같은 번호 명의변경.',
+    },
+    referralUrl: '',
+    affiliateUrl: '',
+    referralCode: '',
+    referralNote: {
+      ur: 'ٹریول ایجنسی/ایئرلائن کے لیے B2B پارٹنرشپ دستیاب ہے (ذاتی ریفرل کوڈ نہیں)۔',
+      ko: '개인 추천인 코드는 없고, 여행사·항공사 대상 B2B 제휴 창구만 있습니다.',
+    },
+    officialUrl: 'https://www.wifidosirak.com',
     enabled: true,
   },
 ];
@@ -108,10 +169,9 @@ export function activePartners(): PartnerLink[] {
 }
 
 /**
- * 열어야 할 주소. 제휴 링크가 있으면 그쪽으로, 없으면 공식 홈페이지로.
+ * 열어야 할 주소. 우리 추천 링크 → 제휴 링크 → 공식 홈페이지 순서.
  * 제휴처가 "?ref=코드" 같은 규칙을 주면 이 함수에서 붙이세요.
  */
 export function partnerUrl(link: PartnerLink): string {
-  const base = link.affiliateUrl.trim() || link.officialUrl.trim();
-  return base;
+  return (link.referralUrl || link.affiliateUrl || link.officialUrl).trim();
 }

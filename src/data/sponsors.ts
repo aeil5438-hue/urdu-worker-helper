@@ -27,6 +27,21 @@ import type { Bi } from '../i18n/strings';
 
 export type SponsorKind = 'restaurant' | 'mart' | 'agency' | 'phone';
 
+/**
+ * 매장 안에서 보여 주는 쿠폰 (2026-12 추가)
+ *  · 실제 입점 매장에 coupon 을 넣으면 카드에 [🎟️ 할인 쿠폰] 버튼이 생기고,
+ *    누르면 큰 화면 모달로 매장명·혜택·"사장님께 이 화면을 보여주세요"가 뜹니다.
+ *  · 입점 전에는 SAMPLE_COUPON 이 [입점 예시 쿠폰] 배지와 함께 나옵니다.
+ */
+export type SponsorCoupon = {
+  /** 화면 가운데 크게 보이는 혜택 (예: 음료 1캔 무료 / 5% 할인) */
+  benefit: Bi;
+  /** 유효·이용 조건 한 줄 */
+  valid?: Bi;
+  /** 하단 작은 안내 */
+  note?: Bi;
+};
+
 export type SponsorPlace = {
   id: string;
   kind: SponsorKind;
@@ -37,10 +52,49 @@ export type SponsorPlace = {
   address: string;
   phone?: string;
   url?: string;
+  /** 있으면 카드에 할인 쿠폰 버튼이 생깁니다. */
+  coupon?: SponsorCoupon;
   enabled: boolean;
 };
 
 export const SPONSOR_PLACES: SponsorPlace[] = [];
+
+/** 입점 전에 보여 주는 예시 쿠폰 — 실제 매장이 아닙니다. 배지로 오해를 막습니다. */
+export const SAMPLE_COUPON = {
+  id: 'sample-coupon',
+  badge: { ur: 'داخل ہونے کی مثال · نمونہ کوپن', ko: '입점 예시 쿠폰' } as Bi,
+  name: { ur: 'نمونہ پارٹنر (مثال)', ko: '샘플 파트너 (입점 예시)' } as Bi,
+  benefit: { ur: 'مفت ایک کین مشروب / 5% رعایت', ko: '음료 1캔 무료 / 5% 할인' } as Bi,
+  valid: { ur: 'یہ صرف مثال ہے — اصل کوپن نہیں', ko: '실제 쿠폰이 아닌 화면 예시입니다' } as Bi,
+  note: {
+    ur: 'جب کوئی دکان شامل ہو گی تو یہاں اس کا نام اور اصل کوپن آئے گا۔',
+    ko: '실제 매장이 입점하면 이 자리에 매장 이름과 실제 쿠폰이 표시됩니다.',
+  } as Bi,
+};
+
+/** couponId 로 쿠폰 찾기 ('<placeId>-coupon' 또는 'sample-coupon') */
+export function couponById(couponId: string): {
+  id: string;
+  badge: Bi;
+  name: Bi;
+  benefit: Bi;
+  valid?: Bi;
+  note?: Bi;
+} | null {
+  if (!couponId) return null;
+  if (couponId === SAMPLE_COUPON.id) return SAMPLE_COUPON;
+  const base = couponId.replace(/-coupon$/, '');
+  const place = SPONSOR_PLACES.find((item) => item.id === base && item.coupon);
+  if (!place || !place.coupon) return null;
+  return {
+    id: `${place.id}-coupon`,
+    badge: { ur: 'اسپانسر · رعایت کوپن', ko: '스폰서 · 할인 쿠폰' },
+    name: place.name,
+    benefit: place.coupon.benefit,
+    valid: place.coupon.valid || { ur: 'شرائط دکان پر پوچھیں', ko: '자세한 조건은 매장에서 확인하세요' },
+    note: place.coupon.note,
+  };
+}
 
 /** 스폰서가 없을 때 입점·제휴 안내 카드를 보여 줄지 */
 export const SHOW_SPONSOR_CTA = true;

@@ -274,8 +274,9 @@ EXPO_PUBLIC_GOOGLE_PLACES_API_KEY=   # Google Cloud > Places API
 
 | 구조 | 화면 위치 | 파일 | 지금 상태 |
 |---|---|---|---|
-| **해외송금·유심 제휴(Affiliate)** | 도구 탭 맨 아래 `추천·제휴 서비스` 카드 | `src/data/partners.ts` | 센트비·GME·한패스·유심 안내 4개가 **공식 홈페이지**로 연결. `affiliateUrl`·`referralCode` 를 채우면 제휴 링크로 교체 |
-| **공단 상권 스폰서** | 예배·할랄 → 할랄 목록 최상단 | `src/data/sponsors.ts` | 등록 업소 없음 → `[추천 · Sponsor]` 배지의 **입점·제휴 안내 카드**만 표시(`SHOW_SPONSOR_CTA`) |
+| **해외송·유심 제휴(Affiliate)** | 도구 탭 맨 아래 `추천·제휴 서비스` 카드 | `src/data/partners.ts` | 송금 3곳(센트비·GME·한패스) + 유심 3곳(LG헬로모바일 외국인 요금제·프리티·도시락모바일)이 **공식 홈페이지**로 연결. 항목마다 `referralUrl`·`referralCode`·`referralNote`(코드 위치 안내) 칸이 있음 |
+| **공단 상권 스폰서** | 예배·할랄 → 할랄 목록 최상단 | `src/data/sponsors.ts` | 등록 업소 없음 → `[추천 · Sponsor]` 입점 안내 카드 + **`[입점 예시 쿠폰]` 카드**(실제 쿠폰 아님) 표시 |
+| **🎟️ 매장 할인 쿠폰** | 예배·할랄 → 할랄 목록 최상단 스폰서 카드 | `SponsorSlot.tsx` + `sponsors.ts` | 쿠폰 버튼 → 큰 화면 모달: 매장명(한/우르두) · 혜택 · 유효 안내 · “가게 사장님께 이 화면을 보여주세요 / یہ اسکرین دکاندار کو دکھائیں” |
 | **AdMob 배너** | 도구 탭 맨 아래(비어 있으면 아무것도 안 그림) | `src/components/AdBannerSlot.tsx` | `EXPO_PUBLIC_ADMOB_BANNER_ID` 없으면 `null` 반환. SDK 연동 전에는 빈 공간도 만들지 않음 |
 
 **제휴 링크 채우는 법** — `src/data/partners.ts` 에서 해당 항목만 수정합니다.
@@ -283,13 +284,15 @@ EXPO_PUBLIC_GOOGLE_PLACES_API_KEY=   # Google Cloud > Places API
 ```ts
 {
   id: 'sentbe',
-  affiliateUrl: 'https://제휴처가-준-링크',   // 비어 있으면 officialUrl 사용
-  referralCode: 'BOMIN2026',                // 화면에 "추천인 코드"로 표시
+  referralUrl: 'https://내-추천-링크',        // 있으면 officialUrl 대신 이 주소로 연결
+  affiliateUrl: 'https://제휴처가-준-링크',   // (구) 제휴 링크 — referralUrl 다음 순위
+  referralCode: 'BOMIN2026',                // 화면에 선택 가능한 "추천인 코드" 칩으로 표시
+  referralNote: { ur: '...', ko: '코드 위치: MY 탭 → 친구 초대' },
   enabled: true,                            // false 면 목록에서 숨김
 }
 ```
 
-**스폰서 업소 추가** — `src/data/sponsors.ts` 의 `SPONSOR_PLACES` 에 한 줄 추가하면 할랄 목록 맨 위에 카드가 나옵니다(`kind`: restaurant·mart·agency·phone).
+**스폰서 업소 추가** — `src/data/sponsors.ts` 의 `SPONSOR_PLACES` 에 한 줄 추가하면 할랄 목록 맨 위에 카드가 나옵니다(`kind`: restaurant·mart·agency·phone). `coupon: { benefit, valid }` 를 넣으면 `[🎟️ 할인 쿠폰]` 버튼과 큰 쿠폰 화면이 함께 생깁니다.
 
 **광고 연동 순서** — ① `npx expo install react-native-google-mobile-ads` ② `app.json` plugins 에 앱 ID 추가 ③ `AdBannerSlot.tsx` 의 `ADMOB_SDK_LINKED = true` + `<BannerAd />` 주석 해제 ④ `.env` 에 `EXPO_PUBLIC_ADMOB_BANNER_ID=...`.
 

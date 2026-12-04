@@ -19,6 +19,8 @@ import { colors, radius, spacing, urduText } from '../theme/theme';
  * · 1350·모스크·무료진료소 같은 공익 정보와 섞이지 않도록 점선 테두리의
  *   별도 카드로 그리고, 머리말에 [추천·제휴 · Partner] 배지를 항상 표시합니다.
  * · affiliateUrl 이 비어 있으면 공식 홈페이지로 연결합니다(현재 상태).
+ * · 추천인 코드가 있으면 코드 칩이 생기고, 길게 눌러 선택·복사할 수 있습니다.
+ *   (브라우저 클립보드 API 를 쓰지 않아 미니앱·웹·앱에서 같게 동작합니다.)
  */
 export function PartnerSection({ only }: { only?: PartnerCategory } = {}) {
   const { t, bi, isRTL } = useLanguage();
@@ -51,10 +53,16 @@ export function PartnerSection({ only }: { only?: PartnerCategory } = {}) {
               </Text>
             </View>
             <Text style={[styles.itemDesc, { textAlign }, textDir]}>{bi(link.summary)}</Text>
+            {link.referralNote ? (
+              <Text style={[styles.note, { textAlign }, textDir]}>💡 {bi(link.referralNote)}</Text>
+            ) : null}
             {link.referralCode ? (
-              <Text style={[styles.code, { textAlign }, textDir]}>
-                {t('partnerReferralCode', { code: link.referralCode })}
-              </Text>
+              <>
+                <Text selectable style={[styles.codeChip, { textAlign }, textDir]}>
+                  🎟️ {t('partnerReferralCode', { code: link.referralCode })}
+                </Text>
+                <Text style={[styles.codeHint, { textAlign }, textDir]}>{t('partnerCodeTapHint')}</Text>
+              </>
             ) : null}
             <Pressable
               onPress={() => open(link)}
@@ -126,6 +134,23 @@ const styles = StyleSheet.create({
   itemName: { flex: 1, fontSize: 13, fontWeight: '800', color: colors.text, lineHeight: 19 },
   itemDesc: { fontSize: 11.5, lineHeight: 18, color: colors.textMuted, marginTop: 2 },
   code: { fontSize: 11, fontWeight: '700', color: '#92400E', marginTop: 4 },
+  note: { fontSize: 10.5, lineHeight: 16, color: colors.textFaint, marginTop: 4 },
+  codeChip: {
+    alignSelf: 'flex-start',
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#92400E',
+    backgroundColor: '#FFFBEB',
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: '#E4C87E',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: radius.pill,
+    marginTop: 6,
+    overflow: 'hidden',
+  },
+  codeHint: { fontSize: 10, color: colors.textFaint, marginTop: 4 },
   linkButton: {
     flexDirection: 'row',
     alignItems: 'center',
