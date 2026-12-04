@@ -4584,6 +4584,7 @@
           ? 'قومی چھٹی کے دن کام کریں تو 5 یا زیادہ ملازمین والی کمپنی میں 1.5 گنا اضافی اجرت (휴일근로수당) ملنی چاہیے۔ عید کی تاریخیں چاند دیکھنے پر ±1 دن بدل سکتی ہیں۔'
           : '공휴일 근무 시 1.5배 휴일근로수당 대상(5인 이상 사업장). 이드 날짜는 초승달 관측에 따라 ±1일 달라질 수 있습니다.',
         holidayRecord: isUr ? 'خاص کام (چھٹی کے دن) کے طور پر لکھیں' : '특근(휴일근로)으로 기록',
+        tempHoliday: isUr ? 'عبوری چھٹی (انتخابات وغیرہ) شامل ہو تو یہ فہرست بدل سکتی ہے۔' : '정부가 임시공휴일(선거일 등)을 추가 지정하면 목록이 달라질 수 있습니다.',
         eidNote: isUr ? 'کوریا کی قانونی چھٹی نہیں — کمپنی کے قاعدے کے مطابق چھٹی مل سکتی ہے۔' : '한국 법정공휴일은 아닙니다. 회사 규칙·단체협약에 따라 유급휴가를 주는 곳도 있습니다.',
         eidShift: isUr ? 'عید و رمضان کی تاریخ چاند دیکھنے پر ±1 دن بدل سکتی ہے۔' : '이드·라마단 날짜는 초승달 관측에 따라 ±1일 달라질 수 있습니다.',
         hours: isUr ? 'گھنٹے' : '시간'
@@ -4678,6 +4679,7 @@
             <div class="cal-holiday-title">📆 ${escHtml(L.holidayTitle)}</div>
             ${monthEvents.length ? holidayRows : `<div class="place-meta">${escHtml(L.noHoliday)}</div>`}
             <div class="place-meta" style="margin-top:6px;">${escHtml(L.holidayPay)}</div>
+            <div class="place-meta" style="margin-top:4px;">${escHtml(L.tempHoliday)}</div>
           </div>`;
 
       const hasData = totals.workDays > 0 || (totals.regular + totals.overtime + totals.night + totals.holiday) > 0;
