@@ -3283,8 +3283,28 @@
          referralNote : 코드를 찾는 위치·입력 시점 안내(한 줄)
        두 칸이 비어 있으면 공식 홈페이지로만 연결하고 코드 칩은 나오지 않습니다.
        ※ 제휴 링크로 가입 시 수수료가 지급될 수 있다는 문구는 화면에 항상 함께 표시합니다.
-       ※ 금융당국에 등록된 소액해외송금업자만 넣습니다. 환치기(사설 송금)는 넣지 않습니다. */
+       ※ 금융당국에 등록된 소액해외송금업자만 넣습니다. 환치기(사설 송금)는 넣지 않습니다.
+       ── 쿠팡 파트너스(Coupang Partners) ──
+       보민님 쿠팡 파트너스 추적 ID: AF7910213 (2026-12-04 등록)
+         · 상품 링크는 쿠팡 파트너스 대시보드 → [상품 링크]에서 복사한
+           https://link.coupang.com/... 짧은 링크를 아래 coupangPartnersItems 에 넣습니다.
+           (이 ID가 포함된 링크라야 수수료가 잡힙니다. 직접 상품 주소는 넣지 않습니다.)
+         · coupangPartnersItems 가 비어 있으면 화면에는 아무것도 나오지 않습니다.
+           한 줄을 넣으면 홈 「2️⃣ 입국 첫 주」가 여는 「필수 앱 14선」 화면 맨 아래에
+           대가성 문구와 함께 자동으로 표시됩니다. (안전장치: link.coupang.com 링크만 그림)
+       {
+         id: 'sim-prepaid', emoji: '📶',
+         title: { ko: '외국인 선불유심', ur: 'غیر ملکی پری پیڈ سم' },
+         price: { ko: '9,900원', ur: '9,900 وون' },
+         note: { ko: '입국 전 미리 구매 가능', ur: '...' },
+         url: 'https://link.coupang.com/a/...'
+       }  ← 이 형식으로 추가
+    */
     const AFFILIATE_CONFIG = {
+      /* 쿠팡 파트너스 운영자 추적 ID (화면에 보이지 않음 — 링크 발급·정산 확인용 기록) */
+      coupangPartnersId: 'AF7910213',
+      /* 쿠팡 파트너스 상품 목록 — 검증된 링크가 아직 없으므로 비워 둔다. */
+      coupangPartnersItems: [],
       remittance: [
         {
           id: 'sentbe', category: 'remittance',
@@ -3356,6 +3376,43 @@
     }
 
     const PARTNER_LINKS = AFFILIATE_CONFIG.remittance.concat(AFFILIATE_CONFIG.sim);
+
+    /* ── 쿠팡 파트너스 대가성 문구 (전자상거래법·공정거래위 추천·보증 심사지침) ──
+       한국어 문구는 쿠팡 파트너스가 안내하는 표준 문구를 그대로 쓰고, 우르두어로 같은 뜻을 전달합니다. */
+    const COUPANG_DISCLOSURE = {
+      ko: '이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.',
+      ur: 'یہ پوسٹ کوپنگ پارٹنرز کی سرگرمی کا حصہ ہے، جس کے بدلے ہمیں ایک مقررہ کمیشن دیا جاتا ہے۔'
+    };
+
+    /* 쿠팡 파트너스 상품 카드. link.coupang.com 링크가 없으면 빈 문자열을 돌려
+       아무 화면도 그리지 않는다. (가짜·미검증 링크 노출 방지) */
+    function coupangPartnersHtml() {
+      const all = (AFFILIATE_CONFIG.coupangPartnersItems || []);
+      const items = all.filter(function (item) {
+        return item && typeof item.url === 'string' && /^https:\/\/link\.coupang\.com\//.test(item.url.trim()) && item.title;
+      });
+      if (items.length === 0) return '';
+      const isUr = currentLang === 'ur';
+      let html = '<div class="partner-card" id="coupang-partner-card">';
+      html += '<div class="partner-head"><span class="partner-title">🛒 ' + escHtml(isUr ? 'خریداری کی تجاویز' : '구매 추천') + '</span>' +
+        '<span class="partner-badge">' + escHtml(isUr ? 'اشتہار' : '광고') + '</span></div>';
+      html += '<div class="partner-intro">' + escHtml(isUr
+        ? 'کوریا میں پہلے مہینے کی ضروری چیزیں — قیمت اور ترسیل کی شرائط کوپنگ پر تصدیق کریں۔'
+        : '한국 생활 첫달에 필요한 물건입니다. 가격·배송 조건은 쿠팡 상품 페이지에서 확인하세요.') + '</div>';
+      items.forEach(function (item) {
+        const price = item.price ? bi(item.price) : '';
+        html += '<div class="partner-item">' +
+          '<div class="partner-name">' + escHtml((item.emoji ? item.emoji + ' ' : '') + bi(item.title)) + '</div>' +
+          (price ? '<div class="partner-desc">' + escHtml(price) + '</div>' : '') +
+          (item.note ? '<div class="partner-note">💡 ' + escHtml(bi(item.note)) + '</div>' : '') +
+          '<div class="place-actions"><a class="btn-soft" target="_blank" rel="sponsored noopener" href="' + escHtml(item.url.trim()) + '">🛒 ' +
+          escHtml(isUr ? 'کوپنگ پر دیکھیں' : '쿠팡에서 보기') + '</a></div>' +
+          '</div>';
+      });
+      html += '<div class="partner-disclosure">' + escHtml(isUr ? COUPANG_DISCLOSURE.ur : COUPANG_DISCLOSURE.ko) + '</div>';
+      html += '</div>';
+      return html;
+    }
 
     /* ── 공단 상권 스폰서 (할랄 목록 최상단) ──
        실제 입점 업소가 생기면 아래 형식으로 추가하고 enabled: true 로 두세요.
@@ -6864,6 +6921,9 @@
           html += '</div></div>';
         });
       });
+
+      /* 쿠팡 파트너스 상품(상품 링크가 있을 때만) — 「2️⃣ 입국 첫 주」가 여는 「필수 앱 14선」 화면 맨 아래 */
+      html += coupangPartnersHtml();
 
       html += '<div class="place-meta" style="margin-top:10px;">' + escHtml(isUr
         ? 'یہ گائیڈ صرف عام معلومات کے لیے ہے۔ ایپ کے شرائط، فیس اور اجازتیں وقت کے ساتھ بدل سکتی ہیں — اہم معاملے میں 1345 (مفت مترجم) سے تصدیق کریں۔'
