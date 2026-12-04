@@ -2388,6 +2388,7 @@
           <div class="hub-sub" id="hub-pay-sub">출근 기록부터 급여·퇴직금 계산, 계약서 점검, 해외송금까지 한곳에서.</div>
         </div>
         <div class="hub-grid" id="grid-pay"></div>
+        <div id="pay-summary"></div>
       </div>
 
       <div class="drill" id="drill-pay-calendar">
@@ -2895,7 +2896,40 @@
     function switchPayTool(toolId) { openDrill('pay', toolId === 'payslip' ? 'doc' : toolId); }
     function switchLearnTool(toolId) { openDrill('learn', toolId); }
 
+    /* ── 근무·월급 허브의 이번 달 요약 ── */
+    function renderPaySummary() {
+      const box = document.getElementById('pay-summary');
+      if (!box) return;
+      const isUr = currentLang === 'ur';
+      const totals = attTotals(attendanceYear, attendanceMonth);
+      const estimate = attEstimate(totals, numVal(payState.hourly) || 10320);
+      const title = isUr ? 'اس مہینے کا خلاصہ' : '이번 달 요약';
+      const empty = isUr ? 'اس مہینے کی حاضری ابھی درج نہیں ہے۔' : '이번 달 기록이 아직 없습니다.';
+      const workLabel = isUr ? 'حاضری' : '출근';
+      const otLabel = isUr ? 'اوور ٹائم' : '잔업';
+      const nightLabel = isUr ? 'رات' : '야간';
+      const payLabel = isUr ? 'تخمینی تنخواہ' : '예상 급여';
+      const openLabel = isUr ? 'کیلنڈر کھولیں' : '달력 열기';
+
+      box.innerHTML = `<div class="card">
+        <div class="card-head"><span>🗓️</span><span class="t">${title}</span><span class="m">${attendanceYear}. ${pad2(attendanceMonth)}</span></div>
+        ${totals.workDays === 0 ? `<div class="card-sub" style="margin-bottom:9px;">${empty}</div>` : ''}
+        <div class="stat-row">
+          <div class="stat-box"><div class="stat-value">${totals.workDays}</div><div class="stat-label">${workLabel}</div></div>
+          <div class="stat-box"><div class="stat-value">${Math.round(totals.overtime)}h</div><div class="stat-label">${otLabel}</div></div>
+          <div class="stat-box"><div class="stat-value">${Math.round(totals.night)}h</div><div class="stat-label">${nightLabel}</div></div>
+        </div>
+        ${
+          totals.workDays > 0
+            ? `<div class="res-row strong"><span>${payLabel}</span><span>${wonFmt(estimate.gross)}</span></div>`
+            : ''
+        }
+        <button class="btn-soft" style="width:100%;justify-content:center;margin-top:10px;margin-inline-start:0;" onclick="openDrill('pay','calendar')">📅 ${openLabel}</button>
+      </div>`;
+    }
+
     function renderPayTab() {
+      renderPaySummary();
       renderCalendarPanel();
       renderPayPanel();
       renderRemitPanel();
