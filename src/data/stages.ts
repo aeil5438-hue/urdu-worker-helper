@@ -204,9 +204,9 @@ export const HUB_CARDS: Record<HubTab, HubCard[]> = {
       key: 'clinic',
       emoji: '🏥',
       icon: 'medkit-outline',
-      tag: 'FREE',
-      title: { ur: 'غیر ملکیوں کے مفت کلینک', ko: '외국인 무료진료소' },
-      desc: { ur: 'مفت علاج اور مشورہ', ko: '무료 진료·상담 연락처' },
+      tag: '7',
+      title: { ur: 'ہسپتال · کورین جملے · مفت کلینک', ko: '병원·문진·무료진료소' },
+      desc: { ur: 'علامت کے مطابق شعبہ، ریسپشن کے لیے کورین جملہ اور مفت علاج', ko: '증상별 진료과·접수처 한국어 문장·무료 진료' },
     },
   ],
   safety: [

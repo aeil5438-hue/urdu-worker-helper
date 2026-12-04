@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { BackButton } from '../../components/BackButton';
 import { FormField } from '../../components/FormField';
 import { Header } from '../../components/Header';
+import { holidayFor, holidayLabel, isEidDay, isKoreanHoliday, monthEvents } from '../../data/holidays';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import {
   daysInMonth,
@@ -38,6 +39,7 @@ type Props = {
 };
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+const WEEKDAYS_UR = ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ'];
 
 function toText(value: number): string {
   return String(Math.round(value * 10) / 10);
@@ -45,7 +47,7 @@ function toText(value: number): string {
 
 /** 월간 달력에서 날짜를 눌러 출근·연장·야간·휴일 시간을 기록하고 월 급여를 합산합니다. */
 export function AttendanceScreen({ onBack, onSendToPayCalc }: Props) {
-  const { t, isRTL } = useLanguage();
+  const { t, bi, isRTL } = useLanguage();
   const today = useMemo(() => new Date(), []);
   const [year, setYear] = useState(today.getFullYear());
   const [month, setMonth] = useState(today.getMonth() + 1);
@@ -71,6 +73,12 @@ export function AttendanceScreen({ onBack, onSendToPayCalc }: Props) {
   const days = daysInMonth(year, month);
   const firstWeekday = weekdayOfFirst(year, month);
   const todayKey = dateKey(today.getFullYear(), today.getMonth() + 1, today.getDate());
+  const monthHolidays = useMemo(() => monthEvents(year, month), [year, month]);
+  const weekdayLabels = isRTL ? WEEKDAYS_UR : WEEKDAYS;
+  const selectedInfo = selected ? holidayFor(selected) : null;
+  const selectedKr = Boolean(selectedInfo && selectedInfo.kind === 'kr');
+  const selectedEid = Boolean(selectedInfo && (selectedInfo.kind === 'eid' || selectedInfo.eidName));
+  const selectedEidName = selectedInfo?.eidName ?? (selectedInfo?.kind === 'eid' ? selectedInfo.name : undefined);
 
   const shiftMonth = useCallback(
     (delta: number) => {
@@ -191,7 +199,7 @@ export function AttendanceScreen({ onBack, onSendToPayCalc }: Props) {
           </View>
 
           <View style={styles.weekRow}>
-            {WEEKDAYS.map((label, index) => (
+            {weekdayLabels.map((label, index) => (
               <Text
                 key={label}
                 style={[styles.weekLabel, index === 0 && styles.sunday, index === 6 && styles.saturday]}
@@ -210,17 +218,20 @@ export function AttendanceScreen({ onBack, onSendToPayCalc }: Props) {
               const record = map[key];
               const isSelected = selected === key;
               const isToday = key === todayKey;
+              const krHoliday = isKoreanHoliday(key);
+              const eidDay = isEidDay(key);
               return (
                 <Pressable
                   key={key}
                   onPress={() => openDay(key)}
                   accessibilityRole="button"
-                  accessibilityLabel={`${day}`}
+                  accessibilityLabel={`${day}${krHoliday || eidDay ? ' · ' + holidayLabel(holidayFor(key)?.name ?? { ur: '', ko: '' }, holidayFor(key)?.sub, isRTL ? 'ur' : 'ko') : ''}`}
                   style={({ pressed }) => [styles.cell, pressed && { opacity: 0.7 }]}
                 >
                   <View
                     style={[
                       styles.dayBox,
+                      krHoliday && styles.dayHoliday,
                       record?.type === 'work' && styles.dayWork,
                       record?.type === 'special' && styles.daySpecial,
                       isToday && styles.dayToday,
@@ -230,6 +241,7 @@ export function AttendanceScreen({ onBack, onSendToPayCalc }: Props) {
                     <Text
                       style={[
                         styles.dayText,
+                        krHoliday && !record && styles.dayTextHoliday,
                         record?.type === 'work' && styles.dayTextOnDark,
                         record?.type === 'special' && styles.dayTextOnAccent,
                         isSelected && styles.dayTextSelected,
@@ -238,6 +250,7 @@ export function AttendanceScreen({ onBack, onSendToPayCalc }: Props) {
                     >
                       {day}
                     </Text>
+                    {eidDay ? <Text style={styles.eidDot}>🌙</Text> : null}
                     {record && record.type !== 'off' ? <View style={styles.dot} /> : null}
                   </View>
                 </Pressable>
@@ -258,7 +271,49 @@ export function AttendanceScreen({ onBack, onSendToPayCalc }: Props) {
               <View style={[styles.legendDot, { backgroundColor: colors.border }]} />
               <Text style={styles.legendText}>{t('calLegendOff')}</Text>
             </View>
+            <View style={[styles.legendItem, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
+              <View style={[styles.legendDot, styles.legendDotHoliday]} />
+              <Text style={styles.legendText}>{t('calLegendHoliday')}</Text>
+            </View>
+            <View style={[styles.legendItem, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
+              <Text style={styles.legendText}>🌙</Text>
+              <Text style={styles.legendText}>{t('calLegendEid')}</Text>
+            </View>
           </View>
+        </View>
+
+        <View style={styles.card}>
+          <Text style={[styles.cardTitle, { textAlign }, textDir]}>{t('holidayMonthTitle')}</Text>
+          {monthHolidays.length === 0 ? (
+            <Text style={[styles.hint, { textAlign }, textDir]}>{t('holidayMonthEmpty')}</Text>
+          ) : (
+            monthHolidays.map((event) => (
+              <View
+                key={`${event.dateKey}-${event.info.kind}`}
+                style={[styles.holidayRow, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}
+              >
+                <Text style={styles.holidayDate}>
+                  {`${String(event.day).padStart(2, '0')}(${weekdayLabels[new Date(year, month - 1, event.day).getDay()]})`}
+                </Text>
+                <Text style={styles.holidayEmoji}>{event.info.kind === 'eid' ? '🌙' : '🎉'}</Text>
+                <Text
+                  style={[
+                    styles.holidayName,
+                    event.info.kind === 'eid' && styles.holidayNameEid,
+                    { flex: 1, textAlign },
+                    isRTL ? urduText : null,
+                  ]}
+                  numberOfLines={2}
+                >
+                  {holidayLabel(event.info.name, event.info.sub, isRTL ? 'ur' : 'ko')}
+                </Text>
+                <Text style={[styles.holidayTag, event.info.kind === 'eid' && styles.holidayTagEid]}>
+                  {event.info.kind === 'eid' ? t('holidayEidBadge') : t('holidayPayBadge')}
+                </Text>
+              </View>
+            ))
+          )}
+          <Text style={[styles.footnote, { textAlign }, textDir]}>{t('holidayPayNote')}</Text>
         </View>
 
         {selected ? (
@@ -266,6 +321,48 @@ export function AttendanceScreen({ onBack, onSendToPayCalc }: Props) {
             <Text style={[styles.cardTitle, { textAlign }, textDir]}>
               {t('dayRecordTitle', { date: selected })}
             </Text>
+
+            {selectedInfo ? (
+              <View style={[styles.banner, selectedEid && !selectedKr ? styles.bannerEid : null]}>
+                {selectedKr ? (
+                  <>
+                    <Text style={styles.bannerName}>
+                      {`🎉 ${holidayLabel(selectedInfo.name, selectedInfo.sub, 'ko')}`}
+                    </Text>
+                    <Text style={styles.bannerNameUr}>
+                      {holidayLabel(selectedInfo.name, selectedInfo.sub, 'ur')}
+                    </Text>
+                    <Text style={styles.bannerPay}>{t('holidayPayShort')}</Text>
+                  </>
+                ) : null}
+
+                {selectedEid && selectedEidName ? (
+                  <>
+                    <Text style={[styles.bannerName, styles.bannerNameEid]}>{`🌙 ${selectedEidName.ko}`}</Text>
+                    <Text style={[styles.bannerNameUr, styles.bannerNameUrEid]}>{selectedEidName.ur}</Text>
+                    <Text style={styles.bannerPayEid}>{t('holidayEidNotice')}</Text>
+                  </>
+                ) : null}
+
+                {selectedInfo?.note ? (
+                  <Text style={[styles.bannerNote, { textAlign }, textDir]}>{bi(selectedInfo.note)}</Text>
+                ) : null}
+                {selectedEid ? (
+                  <Text style={[styles.bannerNote, { textAlign }, textDir]}>{t('holidayEidShift')}</Text>
+                ) : null}
+
+                {selectedKr ? (
+                  <Pressable
+                    onPress={() => changeType('special')}
+                    accessibilityRole="button"
+                    style={({ pressed }) => [styles.bannerButton, pressed && { opacity: 0.85 }]}
+                  >
+                    <Ionicons name="time-outline" size={14} color={colors.danger} />
+                    <Text style={styles.bannerButtonText}>{t('holidayRecordSpecial')}</Text>
+                  </Pressable>
+                ) : null}
+              </View>
+            ) : null}
 
             <View style={[styles.typeRow, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
               {(['work', 'off', 'special'] as WorkType[]).map((type) => {
@@ -414,6 +511,9 @@ const styles = StyleSheet.create({
   },
   dayWork: { backgroundColor: colors.primary },
   daySpecial: { backgroundColor: colors.accent },
+  dayHoliday: { backgroundColor: '#FEF2F2' },
+  dayTextHoliday: { color: colors.danger, fontWeight: '800' },
+  eidDot: { position: 'absolute', top: 1, right: 3, fontSize: 8, lineHeight: 10 },
   dayToday: { borderWidth: 1.5, borderColor: colors.primaryDark },
   daySelected: { borderWidth: 2, borderColor: '#111827' },
   dayText: { fontSize: 12.5, fontWeight: '600', color: colors.textMuted },
@@ -422,9 +522,10 @@ const styles = StyleSheet.create({
   dayTextSelected: { color: colors.white },
   dayTextToday: { color: colors.primaryDark, fontWeight: '800' },
   dot: { position: 'absolute', bottom: 3, width: 3, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.8)' },
-  legendRow: { alignItems: 'center', gap: spacing.md, marginTop: spacing.md },
+  legendRow: { alignItems: 'center', gap: spacing.md, marginTop: spacing.md, flexWrap: 'wrap' },
   legendItem: { alignItems: 'center', gap: 5 },
   legendDot: { width: 9, height: 9, borderRadius: 3 },
+  legendDotHoliday: { backgroundColor: '#FEF2F2', borderWidth: 1, borderColor: '#FCA5A5' },
   legendText: { fontSize: 10.5, color: colors.textFaint, fontWeight: '600' },
   cardTitle: { fontSize: 15, fontWeight: '800', color: colors.text, marginBottom: spacing.md },
   typeRow: { gap: spacing.sm, marginBottom: spacing.md },
@@ -478,6 +579,51 @@ const styles = StyleSheet.create({
   payValue: { fontSize: 12, color: colors.text, fontWeight: '600' },
   payValueStrong: { fontSize: 15, fontWeight: '800', color: colors.primaryDark },
   footnote: { fontSize: 10.5, lineHeight: 16, color: colors.textFaint, marginTop: spacing.sm },
+  holidayRow: { alignItems: 'center', gap: 6, paddingVertical: 4 },
+  holidayDate: { fontSize: 11.5, fontWeight: '800', color: colors.text },
+  holidayEmoji: { fontSize: 11 },
+  holidayName: { fontSize: 11.5, color: colors.textMuted, lineHeight: 17 },
+  holidayNameEid: { color: '#5B21B6' },
+  holidayTag: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: colors.primaryDark,
+    backgroundColor: colors.primarySoft,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    overflow: 'hidden',
+  },
+  holidayTagEid: { color: '#5B21B6', backgroundColor: '#F5F3FF' },
+  banner: {
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#FCA5A5',
+    borderRadius: radius.md,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    gap: 2,
+  },
+  bannerEid: { backgroundColor: '#F5F3FF', borderColor: '#DDD6FE' },
+  bannerName: { fontSize: 13.5, fontWeight: '900', color: '#991B1B', lineHeight: 19 },
+  bannerNameEid: { color: '#5B21B6' },
+  bannerNameUr: { fontSize: 12, color: '#7F1D1D', textAlign: 'right', writingDirection: 'rtl' },
+  bannerNameUrEid: { color: '#6D28D9' },
+  bannerPay: { fontSize: 11.5, fontWeight: '800', color: '#991B1B', marginTop: 4, lineHeight: 17 },
+  bannerPayEid: { fontSize: 11, fontWeight: '700', color: '#5B21B6', marginTop: 4, lineHeight: 17 },
+  bannerNote: { fontSize: 10.5, lineHeight: 16, color: colors.textMuted, marginTop: 2 },
+  bannerButton: {
+    marginTop: spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 5,
+    backgroundColor: colors.white,
+    borderRadius: radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  bannerButtonText: { fontSize: 11, fontWeight: '800', color: colors.danger },
   sendButton: {
     marginTop: spacing.md,
     flexDirection: 'row',

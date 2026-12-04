@@ -28,6 +28,7 @@ import {
 } from '../../services/halalPlacesService';
 import { colors, radius, shadow, spacing, urduText } from '../../theme/theme';
 import { placeCall } from '../../utils/call';
+import { SymptomHospital } from './SymptomHospital';
 
 export type WorshipSection = 'all' | 'prayer' | 'mosque' | 'clinic' | 'halal';
 
@@ -63,6 +64,8 @@ export function WorshipScreen({ onBack, section = 'all' }: Props) {
   const [apiPlaces, setApiPlaces] = useState<HalalPlace[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [area, setArea] = useState<HalalArea | 'all'>('all');
+  /** clinic 섹션 상단 세그먼트: 증상별 병원·문진 ↔ 무료진료소 */
+  const [clinicView, setClinicView] = useState<'symptom' | 'free'>('symptom');
 
   const region = PRAYER_REGIONS.find((item) => item.id === regionId) ?? PRAYER_REGIONS[0];
   const monthRow = region.months.find((row) => row.month === month) ?? region.months[0];
@@ -244,11 +247,43 @@ export function WorshipScreen({ onBack, section = 'all' }: Props) {
           </View>
         ))}
 
-        {/* 무료 진료 */}
+        {/* 🏥 병원·문진·무료진료소 */}
         {section === 'all' || section === 'clinic' ? (
         <Text style={[styles.sectionTitle, { textAlign }, textDir]}>{t('clinicTitle')}</Text>
         ) : null}
-        {(section === 'all' || section === 'clinic' ? CLINICS : []).map((clinic) => (
+        {section === 'all' || section === 'clinic' ? (
+        <View style={[styles.segment, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
+          {([
+            ['symptom', 'hospitalSegSymptom'],
+            ['free', 'hospitalSegFree'],
+          ] as const).map(([id, key]) => {
+            const active = clinicView === id;
+            return (
+              <Pressable
+                key={id}
+                onPress={() => setClinicView(id)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                style={({ pressed }) => [styles.segmentButton, active && styles.segmentButtonActive, pressed && { opacity: 0.85 }]}
+              >
+                <Text
+                  style={[styles.segmentText, active && styles.segmentTextActive, { textAlign: 'center' }, isRTL ? urduText : null]}
+                >
+                  {t(key)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        ) : null}
+        {section === 'all' || section === 'clinic' ? (
+          clinicView === 'symptom' ? (
+            <SymptomHospital />
+          ) : (
+            <Text style={[styles.helper, { textAlign }, textDir]}>{t('hospitalFreeNote')}</Text>
+          )
+        ) : null}
+        {(section === 'all' || section === 'clinic') && clinicView === 'free' ? CLINICS.map((clinic) => (
           <View key={clinic.id} style={styles.placeCard}>
             <Text style={[styles.placeName, { textAlign }, textDir]}>{bi(clinic.name)}</Text>
             <Text style={[styles.placeAddress, { textAlign }, textDir]}>{clinic.address}</Text>
@@ -275,7 +310,7 @@ export function WorshipScreen({ onBack, section = 'all' }: Props) {
               </Pressable>
             </View>
           </View>
-        ))}
+        )) : null}
 
         {/* 할랄 음식점 */}
         {section === 'all' || section === 'halal' ? (
@@ -484,6 +519,24 @@ const styles = StyleSheet.create({
   halalCard: { marginTop: spacing.md },
   cardTitle: { fontSize: 15, fontWeight: '800', color: colors.text },
   helper: { fontSize: 12, lineHeight: 18, color: colors.textMuted, marginTop: 4, marginBottom: spacing.sm },
+  segment: {
+    backgroundColor: colors.primarySoft,
+    borderRadius: radius.md,
+    padding: 4,
+    gap: 4,
+    marginBottom: spacing.md,
+  },
+  segmentButton: {
+    flex: 1,
+    borderRadius: radius.sm,
+    paddingVertical: 8,
+    paddingHorizontal: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  segmentButtonActive: { backgroundColor: colors.white, ...shadow.card },
+  segmentText: { fontSize: 12, fontWeight: '800', color: colors.primaryDark, lineHeight: 17 },
+  segmentTextActive: { color: colors.primaryDark },
   chipRow: { paddingVertical: 2 },
   monthRow: { paddingVertical: 2, marginBottom: spacing.sm },
   monthChip: {
