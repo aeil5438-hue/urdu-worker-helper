@@ -278,6 +278,7 @@ EXPO_PUBLIC_GOOGLE_PLACES_API_KEY=   # Google Cloud > Places API
 | **공단 상권 스폰서** | 예배·할랄 → 할랄 목록 최상단 | `src/data/sponsors.ts` | 등록 업소 없음 → `[추천 · Sponsor]` 입점 안내 카드 + **`[입점 예시 쿠폰]` 카드**(실제 쿠폰 아님) 표시 |
 | **🎟️ 매장 할인 쿠폰** | 예배·할랄 → 할랄 목록 최상단 스폰서 카드 | `SponsorSlot.tsx` + `sponsors.ts` | 쿠폰 버튼 → 큰 화면 모달: 매장명(한/우르두) · 혜택 · 유효 안내 · “가게 사장님께 이 화면을 보여주세요 / یہ اسکرین دکاندار کو دکھائیں” |
 | **AdMob 배너** | 도구 탭 맨 아래(비어 있으면 아무것도 안 그림) | `src/components/AdBannerSlot.tsx` | `EXPO_PUBLIC_ADMOB_BANNER_ID` 없으면 `null` 반환. SDK 연동 전에는 빈 공간도 만들지 않음 |
+| **🛒 쿠팡 파트너스** | 입국 첫 주 → 필수 앱 14선 맨 아래 | `src/data/partners.ts` | 추적 ID `AF7910213` 기록(2026-12-04). 상품 링크가 아직 없어 `COUPANG_PARTNERS_ITEMS` 는 **빈 배열**이고 화면에도 나오지 않음 |
 
 **제휴 링크 채우는 법** — `src/data/partners.ts` 에서 해당 항목만 수정합니다.
 
@@ -291,6 +292,8 @@ EXPO_PUBLIC_GOOGLE_PLACES_API_KEY=   # Google Cloud > Places API
   enabled: true,                            // false 면 목록에서 숨김
 }
 ```
+
+**쿠팡 파트너스 상품 추가** — `src/data/partners.ts` 의 `COUPANG_PARTNERS_ITEMS` 에 한 줄 추가합니다. `url` 에는 쿠팡 파트너스 대시보드에서 복사한 `https://link.coupang.com/...` 짧은 링크만 넣으세요(직접 상품 주소는 수수료가 잡히지 않고, `activeCoupangItems()` 가 걸러 냅니다). 상품을 그릴 때는 대가성 문구 `COUPANG_DISCLOSURE`("이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다." + 우르두어)를 함께 표시합니다.
 
 **스폰서 업소 추가** — `src/data/sponsors.ts` 의 `SPONSOR_PLACES` 에 한 줄 추가하면 할랄 목록 맨 위에 카드가 나옵니다(`kind`: restaurant·mart·agency·phone). `coupon: { benefit, valid }` 를 넣으면 `[🎟️ 할인 쿠폰]` 버튼과 큰 쿠폰 화면이 함께 생깁니다.
 
@@ -329,6 +332,7 @@ EXPO_PUBLIC_GOOGLE_PLACES_API_KEY=   # Google Cloud > Places API
 | 증상별 병원·접수처 문진 문장 | `src/data/hospital.ts` |
 | 공휴일·대체공휴일·이드 달력 | `src/data/holidays.ts` |
 | 제휴 링크(해외송금·유심) | `src/data/partners.ts` |
+| 쿠팡 파트너스 상품·대가성 문구 | `src/data/partners.ts` (`COUPANG_PARTNERS_ITEMS`·`COUPANG_DISCLOSURE`) |
 | 스폰서 업소 | `src/data/sponsors.ts` |
 | 광고 단위 ID | `.env` 의 `EXPO_PUBLIC_ADMOB_BANNER_ID` |
 | 급여 계산 기준(최저임금·보험료율) | `src/services/payroll.ts` |
