@@ -314,6 +314,7 @@ export function AttendanceScreen({ onBack, onSendToPayCalc }: Props) {
             ))
           )}
           <Text style={[styles.footnote, { textAlign }, textDir]}>{t('holidayPayNote')}</Text>
+          <Text style={[styles.footnote, { textAlign }, textDir]}>{t('holidayTempNote')}</Text>
         </View>
 
         {selected ? (
