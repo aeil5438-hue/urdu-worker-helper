@@ -1275,6 +1275,139 @@
       margin-top: 2px;
     }
 
+    .partner-note {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-top: 4px;
+    }
+
+    .partner-code-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px dashed #E4C87E;
+      background: #FFFBEB;
+      color: #92400E;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-top: 6px;
+      cursor: pointer;
+    }
+
+    /* ── 🎟️ 할인 쿠폰 (스폰서 매장) ── */
+    .coupon-card {
+      border: 1.5px dashed #E4C87E;
+      background: #FFFDF5;
+    }
+
+    .coupon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid #F59E0B;
+      background: #FEF3C7;
+      color: #92400E;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .coupon-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9100;
+      background: rgba(15, 23, 42, 0.94);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .coupon-modal.open { display: flex; }
+    .coupon-modal-inner {
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 22px;
+      padding: 22px 18px calc(20px + env(safe-area-inset-bottom));
+      position: relative;
+      text-align: center;
+    }
+    .coupon-close {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      border: none;
+      background: #F1F5F9;
+      color: var(--text-sub);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .coupon-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #92400E;
+      background: #FEF3C7;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+    .coupon-store-ko { font-size: 22px; font-weight: 900; color: var(--text-main); margin-top: 12px; line-height: 1.3; }
+    .coupon-store-ur { font-size: 17px; font-weight: 800; color: var(--primary-dark); margin-top: 4px; direction: rtl; line-height: 1.6; }
+    .coupon-benefit {
+      font-size: 25px;
+      font-weight: 900;
+      color: #B45309;
+      background: #FFFBEB;
+      border: 1.5px dashed #E4C87E;
+      border-radius: 14px;
+      padding: 15px 10px;
+      margin: 14px 0 10px;
+      line-height: 1.32;
+      word-break: keep-all;
+    }
+    .coupon-valid { font-size: 11.5px; color: var(--text-muted); line-height: 1.55; }
+    .coupon-show {
+      font-size: 15px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: var(--primary);
+      border-radius: 12px;
+      padding: 13px 12px;
+      margin-top: 16px;
+      line-height: 1.45;
+    }
+    .coupon-show-ur { direction: rtl; font-size: 14px; margin-top: 6px; background: var(--primary-dark); }
+    .coupon-note { font-size: 10.5px; color: var(--text-faint); line-height: 1.55; margin-top: 12px; }
+
+    /* 추천인 코드 모달 (선택 복사 — 브라우저 클립보드 API 미사용) */
+    .code-service { font-size: 14px; font-weight: 800; color: var(--text-main); margin-top: 12px; }
+    .code-input {
+      width: 100%;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      text-align: center;
+      border: 1.5px dashed #E4C87E;
+      border-radius: 12px;
+      padding: 13px 10px;
+      background: #FFFBEB;
+      color: #92400E;
+      margin-top: 12px;
+      font-family: inherit;
+    }
+    .code-hint { font-size: 11.5px; color: var(--text-muted); line-height: 1.55; margin-top: 10px; }
+    .code-steps { font-size: 11.5px; color: var(--text-sub); line-height: 1.6; margin-top: 10px; background: #F8FAFC; border-radius: 10px; padding: 10px; }
+
     /* ── 방문자 배지 (상단 고정) ── */
     .visitor-strip {
       display: flex;
@@ -2459,6 +2592,33 @@
     </div>
   </div>
 
+  <!-- 🎟️ 할인 쿠폰 (입점 매장 · 가게 사장님께 보여 주는 화면) -->
+  <div class="coupon-modal" id="coupon-modal" onclick="closeCouponModal()">
+    <div class="coupon-modal-inner" onclick="event.stopPropagation()">
+      <button class="coupon-close" onclick="closeCouponModal()" aria-label="close">✕</button>
+      <div class="coupon-badge" id="coupon-badge"></div>
+      <div class="coupon-store-ko" id="coupon-store-ko" lang="ko" dir="ltr"></div>
+      <div class="coupon-store-ur" id="coupon-store-ur" dir="rtl"></div>
+      <div class="coupon-benefit" id="coupon-benefit"></div>
+      <div class="coupon-valid" id="coupon-valid"></div>
+      <div class="coupon-show" id="coupon-show">가게 사장님께 이 화면을 보여주세요</div>
+      <div class="coupon-show coupon-show-ur" id="coupon-show-ur" dir="rtl">یہ اسکرین دکاندار کو دکھائیں</div>
+      <div class="coupon-note" id="coupon-note"></div>
+    </div>
+  </div>
+
+  <!-- 🎟️ 추천인 코드 (탭하면 전체 선택 → 길게 눌러 복사) -->
+  <div class="coupon-modal" id="code-modal" onclick="closeCodeModal()">
+    <div class="coupon-modal-inner" onclick="event.stopPropagation()">
+      <button class="coupon-close" onclick="closeCodeModal()" aria-label="close">✕</button>
+      <div class="coupon-badge" id="code-badge"></div>
+      <div class="code-service" id="code-service"></div>
+      <input class="code-input" id="code-input" type="text" readonly onclick="selectCodeText()" onfocus="selectCodeText()">
+      <div class="code-hint" id="code-hint"></div>
+      <div class="code-steps" id="code-steps"></div>
+    </div>
+  </div>
+
   <!-- Top Header (슬림) -->
   <header class="app-header">
     <div class="header-left">
@@ -3116,48 +3276,107 @@
       busan: { ur: 'بوسان', ko: '부산' }
     };
 
-    /* ── 추천·제휴(Partner) 설정 ──
-       합법 해외송금·유심 안내만 넣습니다. affiliateUrl 이 비어 있으면 officialUrl 로 연결됩니다.
-       제휴가 확정되면 affiliateUrl·referralCode 만 채우면 바로 적용됩니다.
-       ※ 제휴 링크로 가입 시 수수료가 지급될 수 있다는 문구는 화면에 항상 함께 표시합니다. */
-    const PARTNER_LINKS = [
-      {
-        id: 'sentbe', category: 'remittance',
-        name: { ur: 'سینٹ بی (SentBe)', ko: '센트비(SentBe)' },
-        summary: { ur: 'پاسپورٹ یا ARC سے موبائل پر رجسٹر کریں، 50 سے زیادہ ممالک میں ترسیل۔ 15 زبانوں میں معاونت (پاکستانی زبان شامل)۔',
-                   ko: '여권·외국인등록증으로 앱 가입, 50개국 이상 송금. 파키스탄어 포함 15개 언어 상담.' },
-        affiliateUrl: '', referralCode: '', officialUrl: 'https://www.sentbe.com', enabled: true
-      },
-      {
-        id: 'gme', category: 'remittance',
-        name: { ur: 'جی ایم ای (GME Remittance)', ko: 'GME 리미턴스' },
-        summary: { ur: 'پاکستان، نیپال، بنگلہ دیش اور سری لنکا کے لیے سستا اور تیز۔ کوریا میں دفتر بھی موجود ہے۔',
-                   ko: '파키스탄·네팔·방글라데시·스리랑카 송금에 강점. 한국 내 지점 상담 가능.' },
-        affiliateUrl: '', referralCode: '', officialUrl: 'https://www.gmeremit.com', enabled: true
-      },
-      {
-        id: 'hanpass', category: 'remittance',
-        name: { ur: 'ہان پاس (Hanpass)', ko: '한패스(Hanpass)' },
-        summary: { ur: '200 سے زیادہ ممالک، اوسطاً 3 منٹ میں ترسیل۔ غیر ملکیوں کے لیے پری پیڈ کارڈ اور انتظامی مشورہ بھی۔',
-                   ko: '200개국 이상, 평균 3분 송금. 외국인 전용 선불카드·행정상담도 제공.' },
-        affiliateUrl: '', referralCode: '', officialUrl: 'https://www.hanpass.com/kr', enabled: true
-      },
-      {
-        id: 'mvno-sim', category: 'sim',
-        name: { ur: 'کوریا سِم رہنما (MVNO Hub)', ko: '한국 유심·알뜰폰 안내' },
-        summary: { ur: 'ایئرپورٹ یا کنبنی اسٹور سے پاسپورٹ پر پری پیڈ سِم لیں۔ ARC ملنے کے بعد اسی نمبر کو اپنے نام پر بدلوائیں۔',
-                   ko: '공항·편의점에서 여권으로 선불 유심 구매. ARC 발급 후 같은 번호를 본인 명의로 전환. 알뜰폰 요금제 비교.' },
-        affiliateUrl: '', referralCode: '', officialUrl: 'https://www.mvnohub.kr', enabled: true
-      }
-    ];
+    /* ══════════ 제휴·추천인 설정 (AFFILIATE_CONFIG) ══════════
+       송금·유심 제휴 주소와 추천인 코드는 여기 한 곳에서만 고치면 됩니다. (2026-12-04 조사 반영)
+         referralUrl  : 우리(운영자) 추천 링크 — 있으면 officialUrl 대신 이 주소로 연결
+         referralCode : 가입 화면에 입력하는 추천인 코드 — 있으면 '추천인 코드' 칩이 생김
+         referralNote : 코드를 찾는 위치·입력 시점 안내(한 줄)
+       두 칸이 비어 있으면 공식 홈페이지로만 연결하고 코드 칩은 나오지 않습니다.
+       ※ 제휴 링크로 가입 시 수수료가 지급될 수 있다는 문구는 화면에 항상 함께 표시합니다.
+       ※ 금융당국에 등록된 소액해외송금업자만 넣습니다. 환치기(사설 송금)는 넣지 않습니다. */
+    const AFFILIATE_CONFIG = {
+      remittance: [
+        {
+          id: 'sentbe', category: 'remittance',
+          name: { ur: 'سینٹ بی (SentBe)', ko: '센트비(SentBe)' },
+          summary: { ur: 'پاسپورٹ یا ARC سے موبائل پر رجسٹر کریں، 50 سے زیادہ ممالک میں ترسیل۔ 15 زبانوں میں معاونت (پاکستانی زبان شامل)۔',
+                     ko: '여권·외국인등록증으로 앱 가입, 50개국 이상 송금. 파키스탄어 포함 15개 언어 상담.' },
+          officialUrl: 'https://www.sentbe.com',
+          referralUrl: '', referralCode: '',
+          referralNote: { ur: 'کوڈ کہاں ہے: MY ٹیب → دوستوں کو دعوت → میرا کوڈ', ko: '코드 위치: MY 탭 → 친구 초대 → 내 초대코드' },
+          enabled: true
+        },
+        {
+          id: 'gme', category: 'remittance',
+          name: { ur: 'جی ایم ای (GME Remittance)', ko: 'GME 리미턴스' },
+          summary: { ur: 'پاکستان، نیپال، بنگلہ دیش اور سری لنکا کے لیے سستا اور تیز۔ کوریا میں دفتر بھی موجود ہے۔',
+                     ko: '파키스탄·네팔·방글라데시·스리랑카 송금에 강점. 한국 내 지점 상담 가능.' },
+          officialUrl: 'https://www.gmeremit.com',
+          referralUrl: '', referralCode: '',
+          referralNote: { ur: 'کوڈ: پہلی ترسیل کے بعد ایپ میں «دوستوں کو دعوت»', ko: '코드 위치: 첫 송금 후 앱 → 친구 초대(추천 링크)' },
+          enabled: true
+        },
+        {
+          id: 'hanpass', category: 'remittance',
+          name: { ur: 'ہان پاس (Hanpass)', ko: '한패스(Hanpass)' },
+          summary: { ur: '200 سے زیادہ ممالک، اوسطاً 3 منٹ میں ترسیل۔ غیر ملکیوں کے لیے پری پیڈ کارڈ اور انتظامی مشورہ بھی۔',
+                     ko: '200개국 이상, 평균 3분 송금. 외국인 전용 선불카드·행정상담도 제공.' },
+          officialUrl: 'https://www.hanpass.com/kr',
+          referralUrl: '', referralCode: '',
+          referralNote: { ur: 'کوڈ: اکاؤنٹ بناتے وقت «ریفرل کوڈ» خانہ (بعد میں شامل نہیں ہوتا)', ko: '코드 입력: 가입 신청서의 추천인 코드 칸(가입 후에는 추가 불가)' },
+          enabled: true
+        }
+      ],
+      sim: [
+        {
+          id: 'hello-mobile', category: 'sim',
+          name: { ur: 'ایل جی ہیلو موبائل — غیر ملکی پلان', ko: 'LG헬로모바일 외국인 요금제' },
+          summary: { ur: 'ARC (اقامت 30 دن سے زیادہ) اور اپنے نام کا کارڈ ہو تو کال کے بغیر خود سم/ای سم کھولیں۔ ماہانہ 22,900 وون (7GB + 3Mbps)۔',
+                     ko: '외국인등록증(체류 30일 이상)+본인 명의 카드로 상담 없이 셀프개통. 월 22,900원(7GB+3Mbps) 요금제 있음.' },
+          officialUrl: 'https://direct.lghellovision.net',
+          referralUrl: '', referralCode: '',
+          referralNote: { ur: 'کوڈ: دوست کا ریفرل لنک کھولیں، درخواست کے نیچے LT سے شروع ہونے والا نمبر', ko: '코드 위치: 추천 링크로 들어가 신청서 맨 아래 LT로 시작하는 추천인 ID' },
+          enabled: true
+        },
+        {
+          id: 'freet', category: 'sim',
+          name: { ur: 'فریٹی (FreeT)', ko: '프리티(FreeT)' },
+          summary: { ur: 'ARC اور اپنے کارڈ سے غیر ملکی پوسٹ پےڈ ایک لائن۔ ریفرل: دوست 5,000 پوائنٹ، نیا صارف 1,000 پوائنٹ (پوسٹ پےڈ، 120 دن)۔',
+                     ko: '외국인 후불 1회선(ARC+본인 카드). 추천 시 추천인 5,000P·피추천인 1,000P(5천원 이상 후불, 120일 유지).' },
+          officialUrl: 'https://www.freet.co.kr',
+          referralUrl: '', referralCode: '',
+          referralNote: { ur: 'کوڈ: مائی پیج → دوستوں کو دعوت (فون پر RC سے شروع ہونے والا کوڈ)', ko: '코드 위치: 마이페이지 → 친구 추천(RC로 시작하는 코드)' },
+          enabled: true
+        },
+        {
+          id: 'dosirak-mobile', category: 'sim',
+          name: { ur: 'ڈوسرک موبائل (وائی فائی ڈوسرک)', ko: '도시락모바일(와이드모바일)' },
+          summary: { ur: 'انچیون/گمہے ایئرپورٹ رومنگ سینٹر پر پاسپورٹ سے فوری پری پیڈ سم (90 دن)۔ ARC ملنے پر اسی نمبر کا نام تبدیل کریں۔',
+                     ko: '인천·김해공항 로밍센터에서 여권으로 입국 즉시 선불유심 개통(90일). ARC 발급 후 같은 번호 명의변경.' },
+          officialUrl: 'https://www.wifidosirak.com',
+          referralUrl: '', referralCode: '',
+          referralNote: { ur: 'ٹریول ایجنسی/ایئرلائن کے لیے B2B پارٹنرشپ دستیاب ہے (ذاتی ریفرل کوڈ نہیں)۔', ko: '개인 추천인 코드는 없고, 여행사·항공사 대상 B2B 제휴 창구만 있습니다.' },
+          enabled: true
+        }
+      ]
+    };
+
+    function affiliateUrlOf(link) {
+      return ((link && (link.referralUrl || link.affiliateUrl || link.officialUrl)) || '').trim();
+    }
+
+    const PARTNER_LINKS = AFFILIATE_CONFIG.remittance.concat(AFFILIATE_CONFIG.sim);
 
     /* ── 공단 상권 스폰서 (할랄 목록 최상단) ──
        실제 입점 업소가 생기면 아래 형식으로 추가하고 enabled: true 로 두세요.
+       coupon 을 넣으면 매장 카드에 [🎟️ 할인 쿠폰] 버튼이 생기고, 누르면 큰 쿠폰 화면이 열립니다.
        { id: 'changwon-halal-mart', kind: 'mart', area: 'changwon',
          name: { ur: '...', ko: '...' }, description: { ur: '...', ko: '...' },
-         address: '경남 창원시 ...', phone: '055-000-0000', url: '', enabled: true }
-       스폰서가 없으면 SHOW_SPONSOR_CTA 가 true 일 때 입점·제휴 안내 카드만 나옵니다. */
+         address: '경남 창원시 ...', phone: '055-000-0000', url: '', enabled: true,
+         coupon: { benefit: { ur: '...', ko: '음료 1잔 무료' }, valid: { ur: '...', ko: '2027-03-31까지' } } }
+       스폰서가 없으면 SHOW_SPONSOR_CTA 가 true 일 때 입점·제휴 안내 카드와
+       [입점 예시 쿠폰] 카드가 나옵니다. (실제 업소가 아닌 화면 예시) */
     const SPONSOR_PLACES = [];
+
+    /* 입점 전에 보여 주는 예시 쿠폰 — 실제 매장이 아닙니다. 배지로 오해를 막습니다. */
+    const SPONSOR_SAMPLE_COUPON = {
+      id: 'sample-coupon',
+      badge: { ur: 'داخل ہونے کی مثال · نمونہ کوپن', ko: '입점 예시 쿠폰' },
+      name: { ur: 'نمونہ پارٹنر (مثال)', ko: '샘플 파트너 (입점 예시)' },
+      benefit: { ur: 'مفت ایک کین مشروب / 5% رعایت', ko: '음료 1캔 무료 / 5% 할인' },
+      valid: { ur: 'یہ صرف مثال ہے — اصل کوپن نہیں', ko: '실제 쿠폰이 아닌 화면 예시입니다' },
+      note: { ur: 'جب کوئی دکان شامل ہو گی تو یہاں اس کا نام اور اصل کوپن آئے گا۔', ko: '실제 매장이 입점하면 이 자리에 매장 이름과 실제 쿠폰이 표시됩니다.' }
+    };
     const SHOW_SPONSOR_CTA = true;
     const SPONSOR_CONTACT_EMAIL = 'aeil5427@naver.com';
     const SPONSOR_KIND_LABEL = {
@@ -3254,6 +3473,37 @@
     }
 
     /* ── 추천·제휴(Partner): 도구 탭 맨 아래, 공익 정보와 분리 ── */
+    function findPartner(id) {
+      return PARTNER_LINKS.filter(link => link.id === id)[0] || null;
+    }
+
+    /* 추천인 코드 칩 → 큰 모달에서 전체 선택 (브라우저 클립보드 API 미사용) */
+    function showReferralCode(id) {
+      const link = findPartner(id);
+      if (!link || !link.referralCode) return;
+      const isUr = currentLang === 'ur';
+      document.getElementById('code-badge').textContent = isUr ? 'ریفرل کوڈ · رجسٹر کرتے وقت درج کریں' : '추천인 코드 · 가입할 때 입력';
+      document.getElementById('code-service').textContent = bi(link.name);
+      document.getElementById('code-input').value = link.referralCode;
+      document.getElementById('code-hint').textContent = isUr
+        ? 'کوڈ پر دبائیں تو پورا منتخب ہو جائے گا۔ پھر دیر تک دبا کر کاپی کریں۔'
+        : '코드를 누르면 전체가 선택됩니다. 길게 눌러 복사하세요.';
+      document.getElementById('code-steps').textContent = link.referralNote ? bi(link.referralNote) : '';
+      document.getElementById('code-modal').classList.add('open');
+    }
+
+    function selectCodeText() {
+      const input = document.getElementById('code-input');
+      if (!input) return;
+      input.focus();
+      input.select();
+      try { input.setSelectionRange(0, input.value.length); } catch (err) { /* noop */ }
+    }
+
+    function closeCodeModal() {
+      document.getElementById('code-modal').classList.remove('open');
+    }
+
     function renderPartnerSection() {
       const box = document.getElementById('partner-section');
       if (!box) return;
@@ -3283,11 +3533,12 @@
         if (items.length === 0) return;
         html += `<div class="partner-group"><div class="partner-group-title">${escHtml(bi(pair[1]))}</div>`;
         items.forEach(link => {
-          const url = (link.affiliateUrl || '').trim() || link.officialUrl;
+          const url = affiliateUrlOf(link);
           html += `<div class="partner-item">
             <div class="partner-name">${escHtml(bi(link.name))}</div>
             <div class="partner-desc">${escHtml(bi(link.summary))}</div>` +
-            (link.referralCode ? `<div class="partner-code">${escHtml(bi(L.code))}: ${escHtml(link.referralCode)}</div>` : '') +
+            (link.referralNote ? `<div class="partner-note">💡 ${escHtml(bi(link.referralNote))}</div>` : '') +
+            (link.referralCode ? `<button class="partner-code-chip" onclick="showReferralCode('${escHtml(link.id)}')">🎟️ ${escHtml(bi(L.code))}: ${escHtml(link.referralCode)}</button>` : '') +
             `<div class="place-actions"><a class="btn-soft" target="_blank" rel="noopener" href="${escHtml(url)}">🔗 ${escHtml(bi(L.official))}</a></div>
           </div>`;
         });
@@ -3799,7 +4050,7 @@
       box.innerHTML = html;
     }
 
-    /* ── 할랄 목록 최상단 스폰서 슬롯 ── */
+    /* ── 할랄 목록 최상단 스폰서 슬롯 (2026-12: 🎟️ 할인 쿠폰 추가) ── */
     function sponsorSlotHtml() {
       const sponsors = SPONSOR_PLACES.filter(place => place.enabled);
       if (sponsors.length === 0 && !SHOW_SPONSOR_CTA) return '';
@@ -3811,15 +4062,24 @@
                    ko: '공단 지역의 할랄 식당·마트·행정사·휴대폰 매장을 이 앱을 보는 외국인 근로자에게 소개하는 자리입니다. 입점·제휴를 원하시면 연락 주세요.' },
         contact: { ur: 'رابطہ', ko: '문의' },
         noContact: { ur: 'رابطے کے لیے ایپ کے منتظم سے رابطہ کریں۔', ko: '입점 문의는 앱 운영자에게 연락해 주세요.' },
-        more: { ur: 'مزید دیکھیں', ko: '자세히 보기' }
+        more: { ur: 'مزید دیکھیں', ko: '자세히 보기' },
+        coupon: { ur: 'رعایت کوپن', ko: '할인 쿠폰' }
       };
 
       if (sponsors.length === 0) {
+        const sample = SPONSOR_SAMPLE_COUPON;
         return `<div class="sponsor-card cta">
           <div class="partner-badge">${escHtml(bi(L.badge))}</div>
           <div class="sponsor-name">📢 ${escHtml(bi(L.ctaTitle))}</div>
           <div class="sponsor-desc">${escHtml(bi(L.ctaBody))}</div>
           <div class="partner-desc" style="margin-top:4px;">${escHtml(SPONSOR_CONTACT_EMAIL ? bi(L.contact) + ': ' + SPONSOR_CONTACT_EMAIL : bi(L.noContact))}</div>
+        </div>` +
+        `<div class="sponsor-card coupon-card">
+          <div class="partner-head"><span class="partner-badge">${escHtml(bi(sample.badge))}</span><span class="place-meta" style="margin:0;">🎟️</span></div>
+          <div class="sponsor-name">${escHtml(bi(sample.name))}</div>
+          <div class="sponsor-desc">${escHtml(bi(sample.benefit))}</div>
+          <div class="place-meta">${escHtml(bi(sample.valid))}</div>
+          <div class="place-actions"><button class="coupon-btn" onclick="showCouponModal('${escHtml(sample.id)}')">🎟️ ${escHtml(bi(L.coupon))}</button></div>
         </div>`;
       }
 
@@ -3827,14 +4087,49 @@
         const kind = SPONSOR_KIND_LABEL[place.kind] || { ur: '', ko: '' };
         const phone = place.phone ? `<a class="btn-soft" href="tel:${escHtml(place.phone.replace(/[^0-9]/g, ''))}">📞 ${escHtml(place.phone)}</a>` : '';
         const url = place.url ? `<a class="btn-soft" target="_blank" rel="noopener" href="${escHtml(place.url)}">🔗 ${escHtml(bi(L.more))}</a>` : '';
-        return `<div class="sponsor-card">
+        const coupon = place.coupon ? `<button class="coupon-btn" onclick="showCouponModal('${escHtml(place.id)}-coupon')">🎟️ ${escHtml(bi(L.coupon))}</button>` : '';
+        return `<div class="sponsor-card${place.coupon ? ' coupon-card' : ''}">
           <div class="partner-head"><span class="partner-badge">${escHtml(bi(L.badge))}</span><span class="place-meta" style="margin:0;">${escHtml(bi(kind))}</span></div>
           <div class="sponsor-name">${escHtml(bi(place.name))}</div>
           <div class="sponsor-desc">${escHtml(bi(place.description))}</div>
+          ${place.coupon ? `<div class="sponsor-desc" style="color:#B45309;font-weight:800;">🎟️ ${escHtml(bi(place.coupon.benefit))}</div>` : ''}
           <div class="place-meta">${escHtml(place.address)}</div>
-          <div class="place-actions">${phone}${url}</div>
+          <div class="place-actions">${coupon}${phone}${url}</div>
         </div>`;
       }).join('');
+    }
+
+    /* ── 🎟️ 쿠폰 데이터 찾기 (실제 스폰서 → 없으면 샘플) ── */
+    function couponById(couponId) {
+      if (!couponId) return null;
+      if (couponId === SPONSOR_SAMPLE_COUPON.id) return SPONSOR_SAMPLE_COUPON;
+      const base = String(couponId).replace(/-coupon$/, '');
+      const place = SPONSOR_PLACES.filter(p => p.id === base && p.coupon)[0];
+      if (!place) return null;
+      return {
+        id: place.id + '-coupon',
+        badge: { ur: 'اسپانسر · رعایت کوپن', ko: '스폰서 · 할인 쿠폰' },
+        name: place.name,
+        benefit: place.coupon.benefit,
+        valid: place.coupon.valid || { ur: 'شرائط دکان پر پوچھیں', ko: '자세한 조건은 매장에서 확인하세요' },
+        note: place.coupon.note || null
+      };
+    }
+
+    function showCouponModal(couponId) {
+      const data = couponById(couponId);
+      if (!data) return;
+      document.getElementById('coupon-badge').textContent = bi(data.badge);
+      document.getElementById('coupon-store-ko').textContent = data.name.ko || '';
+      document.getElementById('coupon-store-ur').textContent = data.name.ur || '';
+      document.getElementById('coupon-benefit').textContent = bi(data.benefit);
+      document.getElementById('coupon-valid').textContent = data.valid ? bi(data.valid) : '';
+      document.getElementById('coupon-note').textContent = data.note ? bi(data.note) : '';
+      document.getElementById('coupon-modal').classList.add('open');
+    }
+
+    function closeCouponModal() {
+      document.getElementById('coupon-modal').classList.remove('open');
     }
 
     function findNearbyHalal() {
@@ -4748,11 +5043,13 @@
     function remitPartnerHtml() {
       const isUr = (currentLang === 'ur');
       return PARTNER_LINKS.filter(link => link.enabled && link.category === 'remittance').map(link => {
-        const url = (link.affiliateUrl || '').trim() || link.officialUrl;
+        const url = affiliateUrlOf(link);
         return `<div class="place-item" style="margin-top:8px;">
           <div class="place-name">${escHtml(isUr ? link.name.ur : link.name.ko)}</div>
-          <div class="place-meta">${escHtml(isUr ? link.summary.ur : link.summary.ko)}</div>
-          <a class="btn-soft" href="${escHtml(url)}" target="_blank" rel="noopener">🔗 ${isUr ? 'سرکاری سائٹ' : '공식 사이트'}</a>
+          <div class="place-meta">${escHtml(isUr ? link.summary.ur : link.summary.ko)}</div>` +
+          (link.referralNote ? `<div class="partner-note">💡 ${escHtml(isUr ? link.referralNote.ur : link.referralNote.ko)}</div>` : '') +
+          (link.referralCode ? `<button class="partner-code-chip" onclick="showReferralCode('${escHtml(link.id)}')">🎟️ ${isUr ? 'ریفرل کوڈ' : '추천인 코드'}: ${escHtml(link.referralCode)}</button>` : '') +
+          `<a class="btn-soft" href="${escHtml(url)}" target="_blank" rel="noopener">🔗 ${isUr ? 'سرکاری سائٹ' : '공식 사이트'}</a>
         </div>`;
       }).join('');
     }
