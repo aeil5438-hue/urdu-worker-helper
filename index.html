@@ -138,13 +138,6 @@
       display: block;
     }
 
-    /* Chat Tab View must be flex column */
-    #tab-chat.tab-view.active {
-      display: flex;
-      flex-direction: column;
-      padding: 0;
-      height: 100%;
-    }
 
     /* Bottom Navigation Bar */
     .bottom-nav {
@@ -4757,10 +4750,6 @@
 
     function speakModalAgain() {
       if (bigCardId) speakCard(bigCardId);
-    }
-
-    function openSpeakFromSafety() {
-      goDrill('learn', 'speak');
     }
 
     // ── 🧾 월급명세서·계약서 해석 ──
