@@ -29,7 +29,9 @@ import {
 import { colors, radius, shadow, spacing, urduText } from '../../theme/theme';
 import { placeCall } from '../../utils/call';
 
-type Props = { onBack?: () => void };
+export type WorshipSection = 'all' | 'prayer' | 'mosque' | 'clinic' | 'halal';
+
+type Props = { onBack?: () => void; section?: WorshipSection };
 
 const MAP_PROVIDERS: { id: MapProvider; label: string }[] = [
   { id: 'google', label: 'Google Maps' },
@@ -39,7 +41,15 @@ const MAP_PROVIDERS: { id: MapProvider; label: string }[] = [
 
 const AREA_ORDER: HalalArea[] = ['seoul', 'ansan', 'hwaseong', 'changwon', 'gimhae', 'busan'];
 
-export function WorshipScreen({ onBack }: Props) {
+const SECTION_TITLE = {
+  all: 'hubLifeTitle',
+  prayer: 'prayerTitle',
+  mosque: 'mosqueTitle',
+  clinic: 'clinicTitle',
+  halal: 'halalTitle',
+} as const;
+
+export function WorshipScreen({ onBack, section = 'all' }: Props) {
   const { t, bi, isRTL } = useLanguage();
   const textAlign = isRTL ? 'right' : 'left';
   const textDir = isRTL ? urduText : null;
@@ -130,13 +140,14 @@ export function WorshipScreen({ onBack }: Props) {
   return (
     <View style={styles.screen}>
       <Header
-        title={t('lifeTabTitle')}
+        title={t(SECTION_TITLE[section])}
         subtitle={t('appName')}
         right={onBack ? <BackButton onPress={onBack} label={t('back')} /> : undefined}
       />
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {/* 예배 시간 */}
+        {section === 'all' || section === 'prayer' ? (
         <View style={styles.card}>
           <Text style={[styles.cardTitle, { textAlign }, textDir]}>{t('prayerTitle')}</Text>
           <Text style={[styles.helper, { textAlign }, textDir]}>{t('prayerHint')}</Text>
@@ -189,10 +200,13 @@ export function WorshipScreen({ onBack }: Props) {
           </View>
           <Text style={[styles.caption, { textAlign }, textDir]}>{t('prayerMethod')}</Text>
         </View>
+        ) : null}
 
         {/* 모스크 */}
+        {section === 'all' || section === 'mosque' ? (
         <Text style={[styles.sectionTitle, { textAlign }, textDir]}>{t('mosqueTitle')}</Text>
-        {MOSQUES.map((mosque) => (
+        ) : null}
+        {(section === 'all' || section === 'mosque' ? MOSQUES : []).map((mosque) => (
           <View key={mosque.id} style={styles.placeCard}>
             <View style={[styles.placeHeader, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
               <Ionicons name="moon-outline" size={18} color={colors.primary} />
@@ -231,8 +245,10 @@ export function WorshipScreen({ onBack }: Props) {
         ))}
 
         {/* 무료 진료 */}
+        {section === 'all' || section === 'clinic' ? (
         <Text style={[styles.sectionTitle, { textAlign }, textDir]}>{t('clinicTitle')}</Text>
-        {CLINICS.map((clinic) => (
+        ) : null}
+        {(section === 'all' || section === 'clinic' ? CLINICS : []).map((clinic) => (
           <View key={clinic.id} style={styles.placeCard}>
             <Text style={[styles.placeName, { textAlign }, textDir]}>{bi(clinic.name)}</Text>
             <Text style={[styles.placeAddress, { textAlign }, textDir]}>{clinic.address}</Text>
@@ -262,6 +278,7 @@ export function WorshipScreen({ onBack }: Props) {
         ))}
 
         {/* 할랄 음식점 */}
+        {section === 'all' || section === 'halal' ? (
         <View style={[styles.card, styles.halalCard]}>
           <View style={[styles.placeHeader, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
             <Ionicons name="location" size={18} color={colors.primary} />
@@ -445,6 +462,7 @@ export function WorshipScreen({ onBack }: Props) {
           </View>
           <Text style={[styles.caption, { textAlign }, textDir]}>{t('halalApiNote')}</Text>
         </View>
+        ) : null}
 
         <Text style={[styles.notice, { textAlign }, textDir]}>{t('disclaimer')}</Text>
       </ScrollView>

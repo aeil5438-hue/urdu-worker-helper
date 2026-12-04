@@ -1,152 +1,85 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { AdBannerSlot } from '../../components/AdBannerSlot';
-import { BadgeStrip } from '../../components/BadgeStrip';
+import { HubGrid, HubTile } from '../../components/HubGrid';
 import { Header } from '../../components/Header';
-import { PartnerSection } from '../../components/PartnerSection';
-import { ToolCard } from '../../components/ToolCard';
-import { VisitorBadge } from '../../components/VisitorBadge';
+import { HUB_CARDS } from '../../data/stages';
 import { useLanguage } from '../../i18n/LanguageProvider';
-import {
-  estimateMonthPay,
-  loadAttendance,
-  monthTotals,
-  type AttendanceMap,
-} from '../../services/attendance';
-import { colors, radius, shadow, spacing, urduText } from '../../theme/theme';
-import { won } from '../../utils/format';
+import { colors, spacing, urduText } from '../../theme/theme';
+import type { OpenRequest } from '../../types/navigation';
 import { AttendanceScreen, type PayCalcPrefill } from '../tools/AttendanceScreen';
+import { ContractScreen } from '../tools/ContractScreen';
 import { DocumentAnalyzerScreen } from '../tools/DocumentAnalyzerScreen';
 import { PayCalcScreen } from '../tools/PayCalcScreen';
 import { RemittanceScreen } from '../tools/RemittanceScreen';
 
-type PayView = 'home' | 'calendar' | 'salary' | 'remit' | 'doc';
+type PayView = 'home' | 'calendar' | 'salary' | 'remit' | 'doc' | 'contract';
+
+const VIEW_BY_KEY: Record<string, PayView> = {
+  calendar: 'calendar',
+  salary: 'salary',
+  doc: 'doc',
+  remit: 'remit',
+};
+
+type Props = { request?: OpenRequest };
 
 /**
- * 📅 출근·급여 탭
- * 출근 달력 · 2026 급여/야근/퇴직금 계산기 · 원화↔PKR 송금 계산기 · 해외송금/유심 제휴 카드
+ * 💼 근무·월급 탭
+ * 2열 카드 4개(출근·잔업 달력 / 급여·퇴직금 계산기 / 계약서·명세서 체크 / PKR 환율·송금)를
+ * 먼저 보여 주고, 카드를 누르면 그 기능만 집중해서 보는 화면으로 들어갑니다.
  */
-export function PayHubScreen() {
-  const { t, isRTL } = useLanguage();
+export function PayHubScreen({ request }: Props) {
+  const { t, bi, isRTL } = useLanguage();
   const [view, setView] = useState<PayView>('home');
   const [prefill, setPrefill] = useState<PayCalcPrefill | null>(null);
-  const [map, setMap] = useState<AttendanceMap>({});
-  const [badgeTick, setBadgeTick] = useState(0);
-  const now = useMemo(() => new Date(), []);
 
   useEffect(() => {
-    if (view !== 'home') return;
-    let mounted = true;
-    loadAttendance().then((loaded) => {
-      if (mounted) setMap(loaded);
-    });
-    return () => {
-      mounted = false;
-    };
-  }, [view]);
-
-  const totals = useMemo(() => monthTotals(map, now.getFullYear(), now.getMonth() + 1), [map, now]);
-  const estimate = useMemo(() => estimateMonthPay(totals), [totals]);
+    if (!request || request.tab !== 'pay') return;
+    const next = VIEW_BY_KEY[request.key];
+    if (next) setView(next);
+  }, [request]);
 
   const sendToPayCalc = useCallback((data: PayCalcPrefill) => {
     setPrefill({ ...data, token: Date.now() });
     setView('salary');
   }, []);
 
-  const back = useCallback(() => {
-    setView('home');
-    setBadgeTick((prev) => prev + 1);
-  }, []);
+  const back = useCallback(() => setView('home'), []);
 
   if (view === 'calendar') return <AttendanceScreen onBack={back} onSendToPayCalc={sendToPayCalc} />;
   if (view === 'salary') return <PayCalcScreen onBack={back} prefill={prefill} />;
   if (view === 'remit') return <RemittanceScreen onBack={back} />;
-  if (view === 'doc') return <DocumentAnalyzerScreen onBack={back} />;
+  if (view === 'doc')
+    return (
+      <DocumentAnalyzerScreen
+        onBack={back}
+        onOpenContract={() => setView('contract')}
+      />
+    );
+  if (view === 'contract') return <ContractScreen onBack={() => setView('doc')} />;
 
   const textAlign = isRTL ? 'right' : 'left';
   const textDir = isRTL ? urduText : null;
 
   return (
     <View style={styles.screen}>
-      <Header title={t('payTabTitle')} subtitle={t('appSubtitle')} />
+      <Header title={t('hubPayTitle')} subtitle={t('appName')} />
 
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <VisitorBadge />
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+        <Text style={[styles.intro, { textAlign }, textDir]}>{t('hubPaySub')}</Text>
 
-        <Pressable
-          onPress={() => setView('calendar')}
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.snapshot, pressed && { opacity: 0.9 }]}
-        >
-          <View style={[styles.snapshotHead, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
-            <View style={styles.snapshotTitleBox}>
-              <Text style={[styles.snapshotTitle, { textAlign }, textDir]}>{t('attendanceTitle')}</Text>
-              <Text style={[styles.snapshotSub, { textAlign }, textDir]}>
-                {now.getFullYear()}. {String(now.getMonth() + 1).padStart(2, '0')}
-              </Text>
-            </View>
-            <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={18} color="rgba(255,255,255,0.8)" />
-          </View>
+        <HubGrid>
+          {HUB_CARDS.pay.map((card) => (
+            <HubTile
+              key={card.key}
+              card={card}
+              onPress={() => setView(VIEW_BY_KEY[card.key] ?? 'home')}
+            />
+          ))}
+        </HubGrid>
 
-          <View style={[styles.snapshotRow, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
-            <View style={styles.snapshotStat}>
-              <Text style={styles.snapshotValue}>{totals.workDays}</Text>
-              <Text style={styles.snapshotLabel}>{t('workDays')}</Text>
-            </View>
-            <View style={styles.snapshotStat}>
-              <Text style={styles.snapshotValue}>{Math.round(totals.overtime)}h</Text>
-              <Text style={styles.snapshotLabel}>{t('overtimeHoursShort')}</Text>
-            </View>
-            <View style={styles.snapshotStat}>
-              <Text style={styles.snapshotValue}>{Math.round(totals.night)}h</Text>
-              <Text style={styles.snapshotLabel}>{t('nightHoursShort')}</Text>
-            </View>
-          </View>
-
-          <Text style={[styles.snapshotPayLabel, { textAlign }, textDir]}>{t('expectedPayGross')}</Text>
-          <Text style={[styles.snapshotPay, { textAlign: isRTL ? 'right' : 'left' }]}>{won(estimate.grossPay)}</Text>
-
-          {/* 🏆 퀴즈·출근 기록 뱃지 요약 */}
-          <BadgeStrip compact refreshKey={badgeTick} />
-
-          <Text style={[styles.snapshotHint, { textAlign }, textDir]}>{t('attendanceHint')}</Text>
-        </Pressable>
-
-        <ToolCard
-          icon="calendar-outline"
-          title={t('attendanceTitle')}
-          description={t('attendanceDesc')}
-          onPress={() => setView('calendar')}
-          badge="MONTH"
-        />
-        <ToolCard
-          icon="calculator-outline"
-          title={t('toolPayTitle')}
-          description={t('toolPayDesc')}
-          onPress={() => setView('salary')}
-          badge="2026"
-        />
-        <ToolCard
-          icon="document-text-outline"
-          title={t('docScreenTitle')}
-          description={t('docScreenDesc')}
-          onPress={() => setView('doc')}
-          badge="AI"
-        />
-        <ToolCard
-          icon="swap-horizontal-outline"
-          title={t('remitTitle')}
-          description={t('remitDesc')}
-          onPress={() => setView('remit')}
-          badge="PKR"
-        />
-
-        <PartnerSection />
-
-        <AdBannerSlot />
-
+        <Text style={[styles.notice, { textAlign }, textDir]}>{`${bi({ ur: 'حاضری، تنخواہ اور رقم — سب کچھ خود آپ کے فون میں محفوظ رہتا ہے۔', ko: '출근 기록·급여 계산은 이 기기에만 저장됩니다.' })}`}</Text>
         <Text style={[styles.notice, { textAlign }, textDir]}>{t('disclaimer')}</Text>
       </ScrollView>
     </View>
@@ -157,29 +90,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   scroll: { flex: 1 },
   content: { padding: spacing.lg, paddingBottom: spacing.xxl },
-  snapshot: {
-    backgroundColor: colors.primaryDark,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    marginBottom: spacing.md,
-    ...shadow.card,
-  },
-  snapshotHead: { alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
-  snapshotTitleBox: { flex: 1 },
-  snapshotTitle: { fontSize: 15, fontWeight: '800', color: colors.white },
-  snapshotSub: { fontSize: 11, color: 'rgba(255,255,255,0.75)', marginTop: 1 },
-  snapshotRow: { gap: spacing.sm, marginTop: spacing.md },
-  snapshotStat: {
-    flex: 1,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    borderRadius: radius.md,
-    paddingVertical: 8,
-    alignItems: 'center',
-  },
-  snapshotValue: { fontSize: 16, fontWeight: '800', color: colors.white },
-  snapshotLabel: { fontSize: 10, color: 'rgba(255,255,255,0.8)', marginTop: 1 },
-  snapshotPayLabel: { fontSize: 11, color: 'rgba(255,255,255,0.8)', marginTop: spacing.md },
-  snapshotPay: { fontSize: 24, fontWeight: '800', color: colors.white, marginTop: 1 },
-  snapshotHint: { fontSize: 10.5, color: 'rgba(255,255,255,0.7)', marginTop: 6 },
-  notice: { fontSize: 11, lineHeight: 18, color: colors.textFaint, marginTop: spacing.sm },
+  intro: { fontSize: 11.5, lineHeight: 18, color: colors.textMuted, marginBottom: spacing.md },
+  notice: { fontSize: 11, lineHeight: 18, color: colors.textFaint, marginTop: spacing.xs },
 });

@@ -7,19 +7,19 @@ import { useLanguage } from '../i18n/LanguageProvider';
 import type { IconName } from '../types/icons';
 import { colors, radius, shadow, spacing } from '../theme/theme';
 
-/** 목적별 5개 카테고리 탭 */
-export type TabKey = 'pay' | 'life' | 'learn' | 'chat' | 'safety';
+/** 홈 + 목적별 4개 카테고리 탭 */
+export type TabKey = 'home' | 'pay' | 'life' | 'learn' | 'safety';
 
 const TABS: {
   key: TabKey;
   icon: IconName;
   activeIcon: IconName;
-  labelKey: 'tabPay' | 'tabLife' | 'tabLearn' | 'tabChat' | 'tabSafety';
+  labelKey: 'tabHome' | 'tabPay' | 'tabLife' | 'tabLearn' | 'tabSafety';
 }[] = [
-  { key: 'pay', icon: 'calendar-outline', activeIcon: 'calendar', labelKey: 'tabPay' },
+  { key: 'home', icon: 'home-outline', activeIcon: 'home', labelKey: 'tabHome' },
+  { key: 'pay', icon: 'briefcase-outline', activeIcon: 'briefcase', labelKey: 'tabPay' },
+  { key: 'learn', icon: 'book-outline', activeIcon: 'book', labelKey: 'tabLearn' },
   { key: 'life', icon: 'restaurant-outline', activeIcon: 'restaurant', labelKey: 'tabLife' },
-  { key: 'learn', icon: 'school-outline', activeIcon: 'school', labelKey: 'tabLearn' },
-  { key: 'chat', icon: 'chatbubbles-outline', activeIcon: 'chatbubbles', labelKey: 'tabChat' },
   { key: 'safety', icon: 'shield-checkmark-outline', activeIcon: 'shield-checkmark', labelKey: 'tabSafety' },
 ];
 

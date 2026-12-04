@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
+import { BackButton } from '../components/BackButton';
 import { Header } from '../components/Header';
 import { MessageBubble, TypingBubble } from '../components/MessageBubble';
 import { QUICK_QUESTIONS } from '../data/quickQuestions';
@@ -36,7 +37,9 @@ const PROVIDER_LABEL: Record<AiProviderName, 'answeredByLocal' | 'answeredByGemi
   proxy: 'answeredByProxy',
 };
 
-export function ChatScreen() {
+type Props = { onBack?: () => void };
+
+export function ChatScreen({ onBack }: Props = {}) {
   const { lang, bi, isRTL, t } = useLanguage();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
@@ -133,15 +136,18 @@ export function ChatScreen() {
         title={t('tabChat')}
         subtitle={t('appName')}
         right={
-          <Pressable
-            onPress={clearChat}
-            accessibilityRole="button"
-            accessibilityLabel={t('clearChat')}
-            hitSlop={8}
-            style={({ pressed }) => [styles.headerButton, pressed && { opacity: 0.6 }]}
-          >
-            <Ionicons name="trash-outline" size={19} color={colors.white} />
-          </Pressable>
+          <>
+            {onBack ? <BackButton onPress={onBack} label={t('back')} /> : null}
+            <Pressable
+              onPress={clearChat}
+              accessibilityRole="button"
+              accessibilityLabel={t('clearChat')}
+              hitSlop={8}
+              style={({ pressed }) => [styles.headerButton, pressed && { opacity: 0.6 }]}
+            >
+              <Ionicons name="trash-outline" size={19} color={colors.white} />
+            </Pressable>
+          </>
         }
       />
 

@@ -26,7 +26,7 @@ import { analyzeDocumentImage } from '../../services/documentAi';
 import { colors, radius, shadow, spacing, urduText } from '../../theme/theme';
 import { won } from '../../utils/format';
 
-type Props = { onBack: () => void };
+type Props = { onBack: () => void; onOpenContract?: () => void };
 
 const FREE_KEY = 'uwh.docfree.v1';
 const FREE_LIMIT = 3;
@@ -43,7 +43,7 @@ type AiState =
  * - 키가 없어도 샘플 명세서 해설 + 자가 점검 5가지 + 위법 공제 안내가 동작합니다.
  * - 무료 3회 / 프리미엄 안내 슬롯을 함께 보여 줍니다.
  */
-export function DocumentAnalyzerScreen({ onBack }: Props) {
+export function DocumentAnalyzerScreen({ onBack, onOpenContract }: Props) {
   const { t, bi, isRTL } = useLanguage();
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [ai, setAi] = useState<AiState>({ status: 'idle' });
@@ -160,6 +160,27 @@ export function DocumentAnalyzerScreen({ onBack }: Props) {
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={[styles.intro, { textAlign }, textDir]}>{t('docIntro')}</Text>
+
+        {onOpenContract ? (
+          <Pressable
+            onPress={onOpenContract}
+            accessibilityRole="button"
+            style={({ pressed }) => [
+              styles.contractLink,
+              { flexDirection: isRTL ? 'row-reverse' : 'row' },
+              pressed && { opacity: 0.85 },
+            ]}
+          >
+            <View style={styles.contractIcon}>
+              <Ionicons name="document-text-outline" size={18} color={colors.primary} />
+            </View>
+            <View style={styles.contractBox}>
+              <Text style={[styles.contractTitle, { textAlign }, textDir]}>{t('toolContractTitle')}</Text>
+              <Text style={[styles.contractDesc, { textAlign }, textDir]}>{t('toolContractDesc')}</Text>
+            </View>
+            <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={16} color={colors.textFaint} />
+          </Pressable>
+        ) : null}
 
         <View style={styles.privacyBox}>
           <Ionicons name="shield-checkmark-outline" size={16} color={colors.info} />
@@ -345,6 +366,25 @@ export function DocumentAnalyzerScreen({ onBack }: Props) {
 }
 
 const styles = StyleSheet.create({
+  contractLink: {
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: colors.primarySoft,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+  },
+  contractIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  contractBox: { flex: 1 },
+  contractTitle: { fontSize: 12.5, fontWeight: '800', color: colors.primaryDark },
+  contractDesc: { fontSize: 10.5, lineHeight: 15, color: colors.textMuted, marginTop: 1 },
   screen: { flex: 1, backgroundColor: colors.background },
   scroll: { flex: 1 },
   content: { padding: spacing.lg, paddingBottom: spacing.xxl },

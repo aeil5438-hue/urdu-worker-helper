@@ -7,7 +7,8 @@
 - 기술 스택: **React Native + Expo (TypeScript)**
 - 플랫폼: Android APK 빌드 가능 (EAS Build), iOS/웹도 실행 가능
 - 언어: **우르두어(اردو) 기본 + 한국어 토글** (RTL 레이아웃 지원)
-- 화면: ① **출근·급여**(출근 달력·급여 계산기·원화↔PKR 송금·제휴) ② **할랄·주변**(예배·모스크·무료진료·GPS 할랄) ③ **한국어·가이드**(하루 1분 퀴즈·가이드·계약서·체크리스트) ④ **AI 질문** ⑤ **긴급·비자**(긴급연락처·D-Day)
+- 화면(v1.1.0 개편): **① 홈 — 내 단계별 여정**(4단계 선택 → 그 단계의 체크 항목·바로가기) **② 근무·월급**(2열 카드 → 달력·급여 계산기·계약서/명세서·PKR 송금) **③ 생활·한국어**(2열 카드 6개 → 필수 앱·생활 가이드·소리 카드·퀴즈·주의사항·체크리스트) **④ 할랄·주변**(2열 카드 → 할랄 식당·모스크·예배시간·무료진료소) **⑤ 질문·긴급**(원터치 112·119·1350 + AI 질문·비자 D-Day·전체 연락처)
+- 정보 구조: 탭을 열면 **2열 아이콘 카드 허브**가 먼저 보이고, 카드를 누르면 그 기능만 보는 **상세 화면**으로 들어가 `← 뒤로`로 허브에 돌아옵니다. 홈에서 고른 단계는 기기에 저장되어 다음에 열 때도 유지됩니다.
 
 ---
 
@@ -15,7 +16,7 @@
 
 ```
 urdu-worker-helper/
-├─ App.tsx                  # 앱 진입점 (목적별 5개 탭)
+├─ App.tsx                  # 앱 진입점 (홈 + 목적별 4개 탭)
 ├─ index.ts                 # Expo 루트 등록
 ├─ app.json                 # 앱 이름/패키지명/버전 설정
 ├─ eas.json                 # Android APK 빌드 프로필(preview → apk)
@@ -39,31 +40,37 @@ urdu-worker-helper/
 │  │  ├─ contractCheck.ts   # 계약서·급여명세서 점검 4개 묶음 12항목 + 상담 문구 3종
 │  │  ├─ worship.ts         # 2026 예배 시간표(4개 지역×12개월)·모스크 9곳·무료진료 7곳·할랄 15곳
 │  │  ├─ quickQuestions.ts  # 챗봇 빠른 질문 14개
-│  │  └─ koreanQuiz.ts      # 하루 1분 한국어 표현 24개 + 오늘의 3개·4지선다
+│  │  ├─ koreanQuiz.ts      # 하루 1분 한국어 표현 24개 + 오늘의 3개·4지선다
+│  │  └─ stages.ts          # 여정 4단계 + 탭별 2열 카드 허브 정의
 │  ├─ services/
 │  │  ├─ ai.ts              # Gemini / OpenAI / 프록시 호출 + 로컬 폴백
 │  │  ├─ faq.ts             # 내장 FAQ 지식베이스 24개 + 키워드 매칭
 │  │  ├─ payroll.ts         # 2026 최저임금 기준 급여·수당·퇴직금 간이 계산
 │  │  ├─ attendance.ts      # 출근 달력 저장(AsyncStorage) + 월 합산·주휴수당 추정
 │  │  ├─ analytics.ts       # 방문자 집계 (기기 기본, EXPO_PUBLIC_ANALYTICS_URL 서버 연동)
+│  │  ├─ stage.ts           # 홈에서 고른 단계 저장(AsyncStorage)
+│  │  ├─ checklist.ts       # 체크리스트 체크 상태 공유(홈·체크리스트 화면)
 │  │  ├─ location.ts        # expo-location 권한·위치 래퍼 (거부/시간초과 구분)
 │  │  └─ halalPlacesService.ts # Kakao Local·Google Places 호출 + 대표 목록·지도 링크
-│  ├─ components/           # 헤더, 언어 토글, 아코디언, 전화 버튼, 말풍선, 탭바, 도구 카드·입력칸, 방문자 배지
+│  ├─ components/           # 헤더, 언어 토글, 아코디언, 전화 버튼, 말풍선, 탭바, 도구 카드·입력칸, 방문자 배지, 2열 허브 카드(HubGrid)
 │  ├─ utils/call.ts         # tel: 연결 (확인창 포함)
 │  ├─ utils/format.ts       # 금액·날짜·D-Day 계산 도우미
 │  └─ screens/
-│     ├─ pay/PayHubScreen.tsx       # ① 출근·급여 탭 (달력·급여·송금·제휴)
-│     ├─ learn/LearnScreen.tsx      # ③ 한국어·가이드 탭 (퀴즈·가이드·계약서·체크리스트)
+│     ├─ HomeScreen.tsx             # ⓪ 홈 — 내 단계별 여정(체크 항목·바로가기·진행률)
+│     ├─ pay/PayHubScreen.tsx       # ② 근무·월급 탭 (2열 허브 → 달력·급여·계약서·송금)
+│     ├─ learn/LearnScreen.tsx      # ③ 생활·한국어 탭 (2열 허브 6개)
+│     ├─ LifeScreen.tsx             # ④ 할랄·주변 탭 (2열 허브 → 예배·모스크·진료·할랄)
 │     ├─ learn/ChecklistScreen.tsx  # 입국·생활 체크리스트
-│     ├─ SafetyScreen.tsx           # ⑤ 긴급 연락처 + 비자 D-Day
+│     ├─ SafetyScreen.tsx           # ⑤ 질문·긴급 탭 (긴급전화 + 허브)
 │     ├─ GuidesScreen.tsx           # 근무·EPS 입국 가이드 + 검색
-│     ├─ ChatScreen.tsx             # ④ AI 우르두어 챗봇
+│     ├─ ChatScreen.tsx             # AI 우르두어 챗봇
 │     ├─ tools/AttendanceScreen.tsx # 출근·잔업 달력 + 월 급여 합산
 │     ├─ tools/PayCalcScreen.tsx    # 급여·야근·퇴직금 계산기 (달력 값 불러오기)
 │     ├─ tools/RemittanceScreen.tsx # 원화↔PKR 송금 계산기
 │     ├─ tools/QuizScreen.tsx       # 하루 1분 한국어 퀴즈
 │     ├─ tools/ContractScreen.tsx   # 계약서·월급명세서 점검 + 문구 복사
-│     ├─ tools/WorshipScreen.tsx    # ② 예배·모스크·무료진료·GPS 할랄
+│     ├─ tools/WorshipScreen.tsx    # 예배·모스크·무료진료·GPS 할랄 (section 으로 한 화면씩)
+│     ├─ tools/EmergencyContactsScreen.tsx # 전체 긴급연락처
 │     └─ tools/VisaScreen.tsx       # E-9 체류·여권 D-Day (AsyncStorage)
 └─ server/
    ├─ proxy.js              # Node/Express AI 프록시 (키 보호)
