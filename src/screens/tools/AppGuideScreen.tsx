@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { BackButton } from '../../components/BackButton';
+import { CoupangPartners } from '../../components/CoupangPartners';
 import { Chip } from '../../components/Chip';
 import { Header } from '../../components/Header';
 import {
@@ -89,6 +90,9 @@ export function AppGuideScreen({ onBack }: Props) {
             ))}
           </View>
         ))}
+
+        {/* 🛒 쿠팡 파트너스 상품 — 앱 목록 맨 아래, 대가성 문구와 함께 */}
+        <CoupangPartners />
 
         <Text style={[styles.notice, { textAlign }, textDir]}>{t('disclaimer')}</Text>
       </ScrollView>

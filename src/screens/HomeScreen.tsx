@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { BadgeStrip } from '../components/BadgeStrip';
+import { CoupangPartners } from '../components/CoupangPartners';
 import { Header } from '../components/Header';
 import { HubGrid, HubTile } from '../components/HubGrid';
 import { VisitorBadge } from '../components/VisitorBadge';
@@ -190,6 +191,9 @@ export function HomeScreen({ active, onOpen }: Props) {
             );
           })}
         </HubGrid>
+
+        {/* 🛒 입국 첫 주에 필요한 생활용품(쿠팡 파트너스) — 이 단계를 골랐을 때만 */}
+        {stage.id === 'arrival' ? <CoupangPartners /> : null}
 
         {/* 전체 여정 진행률 */}
         <View style={styles.card}>

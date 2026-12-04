@@ -205,7 +205,38 @@ export type CoupangPartnerItem = {
   url: string;
 };
 
-export const COUPANG_PARTNERS_ITEMS: CoupangPartnerItem[] = [];
+export const COUPANG_PARTNERS_ITEMS: CoupangPartnerItem[] = [
+  /* 2026-12-04 보민님이 전달한 실제 쿠팡 파트너스 링크 4개.
+     가격은 링크 페이지에서 바뀔 수 있어 앱에 적지 않습니다(잘못된 가격 표시 방지). */
+  {
+    id: 'toilet-paper',
+    emoji: '🧻',
+    title: { ko: '휴지(화장지)', ur: 'ٹوائلٹ پیپر' },
+    note: { ko: '입국 직후 장보기 필수품', ur: 'آمد کے فوراً بعد گھر کی ضرورت' },
+    url: 'https://link.coupang.com/a/jcM6SWrrvU',
+  },
+  {
+    id: 'bottled-water',
+    emoji: '💧',
+    title: { ko: '생수(먹는 물)', ur: 'پینے کا پانی' },
+    note: { ko: '첫날부터 필요한 물', ur: 'پہلے دن سے ضروری پانی' },
+    url: 'https://link.coupang.com/a/jcNdoWLzrM',
+  },
+  {
+    id: 'winter-blanket',
+    emoji: '🛏️',
+    title: { ko: '겨울이불', ur: 'سردیوں کا کمبل' },
+    note: { ko: '기숙사·월세방 이불 준비', ur: 'ہاسٹل یا کرائے کے کمرے کے لیے' },
+    url: 'https://link.coupang.com/a/jcNiOAgamO',
+  },
+  {
+    id: 'work-hot-pack',
+    emoji: '🔥',
+    title: { ko: '작업용 겨울 핫팩', ur: 'کام کے لیے ہیٹ پیک' },
+    note: { ko: '겨울 현장 작업에', ur: 'سردیوں میں کام کے دوران' },
+    url: 'https://link.coupang.com/a/jcNmwgUiQe',
+  },
+];
 
 /** 화면에 그려도 되는 항목만: 파트너스 짧은 링크가 확인된 것 */
 const COUPANG_URL_PATTERN = /^https:\/\/link\.coupang\.com\//;
