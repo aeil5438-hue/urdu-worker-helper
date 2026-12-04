@@ -174,3 +174,13 @@ export const SYMPTOMS: Symptom[] = [
 export function findSymptom(id: string): Symptom | undefined {
   return SYMPTOMS.find((symptom) => symptom.id === id);
 }
+
+/** 접수처·약국에서 바로 쓸 수 있는 공통 문장 (증상과 상관없이 자주 필요) */
+export const COMMON_PHRASES: SymptomPhrase[] = [
+  { ko: '여기가 아파요.', roman: 'yeogiga apayo.', ur: 'مجھے یہاں درد ہے۔' },
+  {
+    ko: '통역 도와주세요. 한국어를 잘 못해요.',
+    roman: 'tongyeok dowajuseyo. hangugeoreul jal mothaeyo.',
+    ur: 'ترجمانی کی مدد کریں۔ میں کورین ٹھیک سے نہیں بولتا۔',
+  },
+];

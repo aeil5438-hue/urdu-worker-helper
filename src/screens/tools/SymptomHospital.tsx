@@ -3,13 +3,13 @@ import { Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons';
 import * as Speech from 'expo-speech';
 
-import { SYMPTOMS, type Symptom, type SymptomPhrase } from '../../data/hospital';
+import { COMMON_PHRASES, SYMPTOMS, type Symptom, type SymptomPhrase } from '../../data/hospital';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { mapSearchUrl } from '../../services/halalPlacesService';
 import { colors, radius, shadow, spacing, urduText } from '../../theme/theme';
 import { placeCall } from '../../utils/call';
 
-type BigCard = { phrase: SymptomPhrase; symptom: Symptom };
+type BigCard = { phrase: SymptomPhrase; symptom?: Symptom; dept?: string };
 
 /**
  * 🏥 증상별 병원 · 접수처 문진
@@ -92,6 +92,36 @@ export function SymptomHospital() {
           <Text style={[styles.errorText, { textAlign }, textDir]}>{t('hospitalTtsUnavailable')}</Text>
         </View>
       ) : null}
+
+      <View style={styles.commonCard}>
+        <Text style={styles.commonTitle}>{`💬 ${t('hospitalCommonTitle')}`}</Text>
+        {COMMON_PHRASES.map((phrase, index) => (
+          <View key={phrase.ko} style={[styles.commonRow, index === 0 ? styles.commonRowFirst : null]}>
+            <View style={styles.commonTextBox}>
+              <Text style={styles.phraseKo}>{phrase.ko}</Text>
+              <Text style={styles.phraseUr}>{phrase.ur}</Text>
+            </View>
+            <View style={[styles.actions, rowDir]}>
+              <Pressable
+                onPress={() => setBigCard({ phrase, dept: t('hospitalCommonTitle') })}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.softButton, pressed && { opacity: 0.8 }]}
+              >
+                <Ionicons name="expand-outline" size={15} color={colors.primaryDark} />
+                <Text style={styles.softButtonText}>{t('hospitalBig')}</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => speak(phrase, `common-${index}`)}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.softButton, pressed && { opacity: 0.8 }]}
+              >
+                <Ionicons name="volume-high-outline" size={15} color={colors.primaryDark} />
+                <Text style={styles.softButtonText}>{t('hospitalListen')}</Text>
+              </Pressable>
+            </View>
+          </View>
+        ))}
+      </View>
 
       {SYMPTOMS.map((symptom) => {
         const first = symptom.phrases[0];
@@ -214,7 +244,9 @@ export function SymptomHospital() {
           <View style={styles.modalCard}>
             <View style={[styles.modalTop, rowDir]}>
               <Text style={styles.modalTopText}>
-                {t('hospitalBigHint', { dept: bigCard ? bi(bigCard.symptom.dept) : '' })}
+                {t('hospitalBigHint', {
+                  dept: bigCard ? (bigCard.symptom ? bi(bigCard.symptom.dept) : bigCard.dept ?? '') : '',
+                })}
               </Text>
               <Pressable onPress={() => setBigCard(null)} accessibilityRole="button" style={styles.modalClose}>
                 <Ionicons name="close" size={20} color={colors.textMuted} />
@@ -229,7 +261,7 @@ export function SymptomHospital() {
                 <Text style={styles.modalUr}>{bigCard.phrase.ur}</Text>
 
                 <Pressable
-                  onPress={() => speak(bigCard.phrase, `${bigCard.symptom.id}-modal`)}
+                  onPress={() => speak(bigCard.phrase, `${bigCard.symptom?.id ?? 'common'}-modal`)}
                   accessibilityRole="button"
                   style={({ pressed }) => [styles.modalSpeak, pressed && { opacity: 0.85 }]}
                 >
@@ -255,6 +287,18 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     marginBottom: spacing.md,
   },
+  commonCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.primarySoft,
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  commonTitle: { fontSize: 12.5, fontWeight: '800', color: colors.primaryDark, marginBottom: spacing.xs },
+  commonRow: { paddingVertical: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  commonRowFirst: { borderTopWidth: 0, paddingTop: 0 },
+  commonTextBox: { backgroundColor: colors.background, borderRadius: radius.sm, padding: spacing.sm },
   interpretText: { flex: 1, fontSize: 11.5, lineHeight: 17, color: colors.primaryDark },
   interpretCall: {
     backgroundColor: colors.white,
