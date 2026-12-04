@@ -16,6 +16,11 @@ import type { Bi } from '../i18n/strings';
  *    사실을 화면(PartnerSection)에 항상 함께 표시합니다. 공익 정보(1350·모스크·
  *    무료진료소)와 섞이지 않도록 별도 카드로 분리해 두었습니다.
  * ⚠️ 금융당국에 등록된 소액해외송금업자만 넣습니다. 환치기(사설 송금)는 절대 금지.
+ *
+ * ── 쿠팡 파트너스 (Coupang Partners) ──
+ *  운영자 추적 ID: AF7910213 (2026-12-04 등록) — 아래 COUPANG_PARTNERS_ID
+ *  상품 링크는 COUPANG_PARTNERS_ITEMS 에만 넣습니다(link.coupang.com 짧은 링크).
+ *  상품을 화면에 보여 줄 때는 COUPANG_DISCLOSURE(대가성 문구)를 반드시 함께 표시합니다.
  */
 
 export type PartnerCategory = 'remittance' | 'sim';
@@ -174,4 +179,37 @@ export function activePartners(): PartnerLink[] {
  */
 export function partnerUrl(link: PartnerLink): string {
   return (link.referralUrl || link.affiliateUrl || link.officialUrl).trim();
+}
+
+/* ══════════ 쿠팡 파트너스 (Coupang Partners) ══════════
+   운영자 추적 ID: 2026-12-04 보민님 계정 등록
+     · 상품 링크는 쿠팡 파트너스 대시보드 → [상품 링크]에서 복사한
+       https://link.coupang.com/... 짧은 링크만 넣습니다. (직접 상품 주소는 수수료가 잡히지 않음)
+     · 지금은 링크가 없어 COUPANG_PARTNERS_ITEMS 가 비어 있고 화면에도 아무것도 나오지 않습니다.
+     · 한 줄을 넣으면 「입국 첫 주 → 필수 앱」 화면 아래에 대가성 문구와 함께 표시됩니다.
+     · ⚠️ 공정위 추천·보증 심사지침: 대가성 문구를 빼면 표시광고법 위반이 될 수 있습니다. */
+export const COUPANG_PARTNERS_ID = 'AF7910213';
+
+export const COUPANG_DISCLOSURE: Bi = {
+  ko: '이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.',
+  ur: 'یہ پوسٹ کوپنگ پارٹنرز کی سرگرمی کا حصہ ہے، جس کے بدلے ہمیں ایک مقررہ کمیشن دیا جاتا ہے۔',
+};
+
+export type CoupangPartnerItem = {
+  id: string;
+  emoji?: string;
+  title: Bi;
+  price?: Bi;
+  note?: Bi;
+  /** 쿠팡 파트너스에서 발급받은 짧은 링크 (https://link.coupang.com/...) */
+  url: string;
+};
+
+export const COUPANG_PARTNERS_ITEMS: CoupangPartnerItem[] = [];
+
+/** 화면에 그려도 되는 항목만: 파트너스 짧은 링크가 확인된 것 */
+const COUPANG_URL_PATTERN = /^https:\/\/link\.coupang\.com\//;
+
+export function activeCoupangItems(): CoupangPartnerItem[] {
+  return COUPANG_PARTNERS_ITEMS.filter((item) => COUPANG_URL_PATTERN.test(item.url.trim()));
 }

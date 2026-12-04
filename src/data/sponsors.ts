@@ -23,6 +23,11 @@ import type { Bi } from '../i18n/strings';
  * }
  *
  * ⚠️ 광고(스폰서) 표시는 반드시 유지하세요. 대가성 표시를 빼면 표시광고법 위반이 될 수 있습니다.
+ *
+ * ── 쿠팡 파트너스 ──
+ *  운영자 추적 ID: AF7910213 (2026-12-04 등록, partners.ts 의 COUPANG_PARTNERS_ID 와 같은 값)
+ *  쿠팡 상품 목록은 이 파일이 아니라 partners.ts 의 COUPANG_PARTNERS_ITEMS 에서 관리합니다.
+ *  스폰서 카드와 쿠팡 상품 모두 [추천·광고] 배지와 대가성 문구를 함께 표시합니다.
  */
 
 export type SponsorKind = 'restaurant' | 'mart' | 'agency' | 'phone';
