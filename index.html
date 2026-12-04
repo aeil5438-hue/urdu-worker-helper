@@ -2326,6 +2326,17 @@
     }
     .sym-maps-label { font-size: 10.5px; font-weight: 800; color: var(--text-muted); }
     .btn-soft.danger-link { background: var(--danger-bg); color: #991B1B; border: 1px solid #FCA5A5; }
+    .sym-common {
+      background: #FFFFFF;
+      border: 1px solid var(--primary-border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .sym-common-title { font-size: 12.5px; font-weight: 900; color: var(--primary-dark); margin-bottom: 8px; }
+    .sym-common-row { padding: 8px 0; border-top: 1px dashed var(--border); }
+    .sym-common-row:first-of-type { border-top: none; padding-top: 0; }
+    .sym-common-text { background: var(--bg); border-radius: 10px; padding: 8px 10px; }
 
     /* ══════════ 2026-12 추가: 공휴일·이드 달력 표시 ══════════ */
     .cal-legend { flex-wrap: wrap; row-gap: 6px; }
@@ -3013,6 +3024,12 @@
         note: { ur: '119 ایمبولینس مفت ہے اور ترجمانی کی سہولت بھی مل سکتی ہے۔ مت ہچکچائیں۔', ko: '119 구급차는 무료이고 통역 연결도 요청할 수 있습니다. 망설이지 마세요.' } }
     ];
 
+    /* 접수처·약국에서 바로 쓸 수 있는 공통 문장 (증상과 상관없이 자주 필요) */
+    const COMMON_PHRASES = [
+      { ko: '여기가 아파요.', roman: 'yeogiga apayo.', ur: 'مجھے یہاں درد ہے۔' },
+      { ko: '통역 도와주세요. 한국어를 잘 못해요.', roman: 'tongyeok dowajuseyo. hangugeoreul jal mothaeyo.', ur: 'ترجمانی کی مدد کریں۔ میں کورین ٹھیک سے نہیں بولتا۔' }
+    ];
+
     /* ══════════════════════════════════════════════════════════
        📆 2026~2027 한국 법정공휴일 · 대체공휴일
        출처: 우주항공청 「2027년 월력요항」(2026-06-29 발표) · 모든 요일을 Python calendar로 검증
@@ -3562,6 +3579,23 @@
       speakKorean(sym.phrases[index].ko);
     }
 
+    function openCommonPhrase(index) {
+      const p = COMMON_PHRASES[index];
+      if (!p) return;
+      const isUr = currentLang === 'ur';
+      showPhraseModal({
+        ko: p.ko,
+        roman: p.roman,
+        ur: p.ur,
+        hint: isUr ? 'یہ سکرین ریسپشن یا فارمیسی پر دکھائیں۔' : '병원 접수처·약국에 이 화면을 그대로 보여 주세요.'
+      });
+    }
+
+    function speakCommonPhrase(index) {
+      const p = COMMON_PHRASES[index];
+      if (p) speakKorean(p.ko);
+    }
+
     function renderClinicPanel() {
       const root = document.getElementById('life-clinic');
       if (!root) return;
@@ -3583,7 +3617,8 @@
         interpret: isUr ? 'زبان کی مشکل ہو تو 1345 پر کال کریں (مفت، 24 گھنٹے) — تین فریقی ترجمانی ہوتی ہے۔' : '말이 어려우면 1345(무료·24시간)에 전화해 3자 통역을 요청하세요.',
         call: isUr ? 'کال' : '전화',
         freeTitle: isUr ? 'غیر ملکیوں کے مفت کلینک' : '외국인 무료진료소',
-        freeNote: isUr ? 'میعاد اور اوقات بدل سکتے ہیں — جانے سے پہلے فون کریں۔' : '진료 시간은 바뀔 수 있으니 방문 전에 전화로 확인하세요.'
+        freeNote: isUr ? 'میعاد اور اوقات بدل سکتے ہیں — جانے سے پہلے فون کریں۔' : '진료 시간은 바뀔 수 있으니 방문 전에 전화로 확인하세요.',
+        commonTitle: isUr ? 'عام جملے (ریسپشن و فارمیسی)' : '자주 쓰는 문장(접수처·약국)'
       };
 
       const seg = (id, label) => `<button class="seg-btn ${clinicView === id ? 'active' : ''}" onclick="setClinicView('${id}')">${escHtml(label)}</button>`;
@@ -3603,6 +3638,20 @@
       } else {
         html += `<div class="place-meta" style="margin-bottom:8px;">${escHtml(L.intro)}</div>`;
         html += `<div class="info-box">☎️ ${escHtml(L.interpret)} <a class="btn-soft" href="tel:1345">📞 1345 ${escHtml(L.call)}</a></div>`;
+
+        html += `<div class="sym-common">
+          <div class="sym-common-title">💬 ${escHtml(L.commonTitle)}</div>
+          ${COMMON_PHRASES.map((p, i) => `<div class="sym-common-row">
+              <div class="sym-common-text">
+                <div class="sym-phrase-ko" lang="ko" dir="ltr">${escHtml(p.ko)}</div>
+                <div class="sym-phrase-ur" dir="rtl" lang="ur">${escHtml(p.ur)}</div>
+              </div>
+              <div class="sym-actions" style="margin-top:6px;">
+                <button class="btn-soft" onclick="openCommonPhrase(${i})">🔍 ${escHtml(L.bigShow)}</button>
+                <button class="btn-soft" onclick="speakCommonPhrase(${i})">🔊 ${escHtml(L.listen)}</button>
+              </div>
+            </div>`).join('')}
+        </div>`;
 
         SYMPTOMS.forEach(sym => {
           const first = sym.phrases[0];
