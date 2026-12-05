@@ -6,6 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BackButton } from '../../components/BackButton';
 import { FormField } from '../../components/FormField';
 import { Header } from '../../components/Header';
+import { PartnerCompare } from '../../components/PartnerCompare';
 import { PartnerSection } from '../../components/PartnerSection';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { colors, radius, shadow, spacing, urduText } from '../../theme/theme';
@@ -169,8 +170,12 @@ export function RemittanceScreen({ onBack }: Props) {
           <Text style={[styles.warnText, { textAlign }, textDir]}>{t('remitWarn')}</Text>
         </View>
 
+        <PartnerCompare category="remittance" showCalc />
+        <PartnerCompare category="sim" />
+
         <Text style={[styles.partnerNote, { textAlign }, textDir]}>{t('remitPartnerNote')}</Text>
         <PartnerSection only="remittance" />
+        <PartnerSection only="sim" />
 
         <Text style={[styles.notice, { textAlign }, textDir]}>{t('estimateNotice')}</Text>
       </ScrollView>

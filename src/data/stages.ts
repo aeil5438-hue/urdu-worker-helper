@@ -174,6 +174,14 @@ export const HUB_CARDS: Record<HubTab, HubCard[]> = {
       title: { ur: 'مرحلہ وار چیک لسٹ', ko: '단계별 체크리스트' },
       desc: { ur: '4 مراحل · 23 نکات', ko: '4단계 · 23항목' },
     },
+    {
+      key: 'cargo',
+      emoji: '📦',
+      icon: 'cube-outline',
+      tag: 'EMS',
+      title: { ur: 'پاکستان بین الاقوامی پارسل', ko: '파키스탄 국제택배 비교' },
+      desc: { ur: 'ای ایم ایس · ہوائی و سمندری کارگو کی فیس، دن اور ممنوع چیزیں', ko: 'EMS·항공·해상 카고 요금·소요일·금지품목' },
+    },
   ],
   life: [
     {
@@ -225,6 +233,22 @@ export const HUB_CARDS: Record<HubTab, HubCard[]> = {
       tag: 'D-DAY',
       title: { ur: 'ویزا (E-9) اور پاسپورٹ D-Day', ko: '비자(E-9)·여권 D-Day' },
       desc: { ur: 'میعاد ختم ہونے تک کتنے دن باقی', ko: '만료일까지 남은 날 계산' },
+    },
+    {
+      key: 'jobchange',
+      emoji: '⚖️',
+      icon: 'scale-outline',
+      tag: 'E-9',
+      title: { ur: 'کمپنی تبدیلی اور ریٹائرمنٹ', ko: '사업장 변경·퇴직금' },
+      desc: { ur: 'تبدیلی کے اسباب، 3 بار کی حد، بیمہ اور دوبارہ داخلہ', ko: '이직 사유·3회 규칙·출국만기보험·재입국' },
+    },
+    {
+      key: 'housing',
+      emoji: '🏠',
+      icon: 'home-outline',
+      tag: 'ROOM',
+      title: { ur: 'کرائے کا کمرہ اور بونگٹن', ko: '외국인 원룸·부동산' },
+      desc: { ur: 'ڈپازٹ، کرایہ، مینٹیننس اور معاہدے کی احتیاطیں', ko: '보증금·월세·관리비·계약 주의사항' },
     },
     {
       key: 'contacts',

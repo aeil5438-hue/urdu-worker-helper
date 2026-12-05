@@ -10,11 +10,12 @@ import type { OpenRequest } from '../../types/navigation';
 import { GuidesScreen } from '../GuidesScreen';
 import { ChecklistScreen } from './ChecklistScreen';
 import { AppGuideScreen } from '../tools/AppGuideScreen';
+import { CargoScreen } from '../tools/CargoScreen';
 import { LivingGuideScreen } from '../tools/LivingGuideScreen';
 import { QuizScreen } from '../tools/QuizScreen';
 import { SpeakScreen } from '../tools/SpeakScreen';
 
-type LearnView = 'home' | 'apps' | 'living' | 'speak' | 'quiz' | 'warnings' | 'checklist';
+type LearnView = 'home' | 'apps' | 'living' | 'speak' | 'quiz' | 'warnings' | 'checklist' | 'cargo';
 
 const VIEW_BY_KEY: Record<string, LearnView> = {
   apps: 'apps',
@@ -23,13 +24,14 @@ const VIEW_BY_KEY: Record<string, LearnView> = {
   quiz: 'quiz',
   warnings: 'warnings',
   checklist: 'checklist',
+  cargo: 'cargo',
 };
 
 type Props = { request?: OpenRequest };
 
 /**
  * 📚 생활·한국어 탭
- * 2열 카드 6개(필수 앱 · 생활 가이드 · 소리 카드 · 퀴즈 · 주의사항 · 체크리스트)를
+ * 2열 카드 7개(필수 앱 · 생활 가이드 · 소리 카드 · 퀴즈 · 주의사항 · 체크리스트 · 국제택배)를
  * 먼저 보여 주고, 카드를 누르면 그 기능만 집중해서 봅니다.
  */
 export function LearnScreen({ request }: Props) {
@@ -51,6 +53,7 @@ export function LearnScreen({ request }: Props) {
   if (view === 'living')
     return <LivingGuideScreen onBack={back} onOpenAppGuide={() => setView('apps')} />;
   if (view === 'apps') return <AppGuideScreen onBack={back} />;
+  if (view === 'cargo') return <CargoScreen onBack={back} />;
 
   const textAlign = isRTL ? 'right' : 'left';
   const textDir = isRTL ? urduText : null;
@@ -63,10 +66,11 @@ export function LearnScreen({ request }: Props) {
         <Text style={[styles.intro, { textAlign }, textDir]}>{t('hubLearnSub')}</Text>
 
         <HubGrid>
-          {HUB_CARDS.learn.map((card) => (
+          {HUB_CARDS.learn.map((card, index) => (
             <HubTile
               key={card.key}
               card={card}
+              wide={index === HUB_CARDS.learn.length - 1 && HUB_CARDS.learn.length % 2 === 1}
               onPress={() => setView(VIEW_BY_KEY[card.key] ?? 'home')}
             />
           ))}

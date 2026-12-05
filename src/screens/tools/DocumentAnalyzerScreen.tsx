@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
+  Linking,
+  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -23,13 +25,17 @@ import {
 } from '../../data/payslipSample';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { analyzeDocumentImage } from '../../services/documentAi';
+import { showRewardedAd } from '../../services/rewardedAd';
 import { colors, radius, shadow, spacing, urduText } from '../../theme/theme';
 import { won } from '../../utils/format';
 
 type Props = { onBack: () => void; onOpenContract?: () => void };
 
 const FREE_KEY = 'uwh.docfree.v1';
+const BONUS_KEY = 'uwh.docbonus.v1';
 const FREE_LIMIT = 3;
+const PASS_MAIL =
+  'mailto:aeil5427@naver.com?subject=%5B%EC%9A%B0%EB%A5%B4%EB%91%90%EC%96%B4%20%EA%B7%BC%EB%AC%B4%20%EB%8F%84%EC%9A%B0%EB%AF%B8%5D%20AI%20%EB%AA%85%EC%84%B8%EC%84%9C%20%EB%AC%B4%EC%A0%9C%ED%95%9C%20%ED%8C%A8%EC%8A%A4%20%EB%AC%B8%EC%9D%98';
 
 type AiState =
   | { status: 'idle' }
@@ -48,16 +54,21 @@ export function DocumentAnalyzerScreen({ onBack, onOpenContract }: Props) {
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [ai, setAi] = useState<AiState>({ status: 'idle' });
   const [freeUsed, setFreeUsed] = useState(0);
+  const [bonus, setBonus] = useState(0);
+  const [adVisible, setAdVisible] = useState(false);
+  const [adCount, setAdCount] = useState(5);
+  const [passVisible, setPassVisible] = useState(false);
   const [showSample, setShowSample] = useState(true);
   const [answers, setAnswers] = useState<Record<string, 'good' | 'bad'>>({});
 
   useEffect(() => {
     let mounted = true;
-    AsyncStorage.getItem(FREE_KEY)
-      .then((raw) => {
+    AsyncStorage.multiGet([FREE_KEY, BONUS_KEY])
+      .then((pairs) => {
         if (!mounted) return;
-        const value = Math.max(0, Number(raw) || 0);
-        setFreeUsed(value);
+        const map = new Map(pairs);
+        setFreeUsed(Math.max(0, Number(map.get(FREE_KEY)) || 0));
+        setBonus(Math.max(0, Number(map.get(BONUS_KEY)) || 0));
       })
       .catch(() => undefined);
     return () => {
@@ -65,7 +76,35 @@ export function DocumentAnalyzerScreen({ onBack, onOpenContract }: Props) {
     };
   }, []);
 
-  const freeLeft = Math.max(0, FREE_LIMIT - freeUsed);
+  /** 무료 3회 + 광고로 받은 추가 횟수 */
+  const limit = FREE_LIMIT + bonus;
+  const freeLeft = Math.max(0, limit - freeUsed);
+
+  const grantBonus = useCallback(() => {
+    setBonus((prev) => {
+      const next = prev + 1;
+      AsyncStorage.setItem(BONUS_KEY, String(next)).catch(() => undefined);
+      return next;
+    });
+  }, []);
+
+  const startRewarded = useCallback(async () => {
+    const result = await showRewardedAd();
+    if (result === 'rewarded') {
+      grantBonus();
+      return;
+    }
+    // 광고 모듈이 아직 연결되지 않음 → 체험 화면(5초)을 보여 준 뒤 1회 지급
+    setAdCount(5);
+    setAdVisible(true);
+  }, [grantBonus]);
+
+  useEffect(() => {
+    if (!adVisible) return;
+    if (adCount <= 0) return;
+    const timer = setTimeout(() => setAdCount((value) => value - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [adVisible, adCount]);
 
   const pickImage = useCallback(
     async (source: 'library' | 'camera') => {
@@ -255,10 +294,44 @@ export function DocumentAnalyzerScreen({ onBack, onOpenContract }: Props) {
 
         <View style={[styles.freeRow, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
           <Text style={styles.freeText}>{t('docFreeLeft', { count: freeLeft })}</Text>
-          <Text style={styles.freeBadge}>FREE {freeLeft}/{FREE_LIMIT}</Text>
+          <Text style={styles.freeBadge}>FREE {freeLeft}/{limit}</Text>
         </View>
         {freeLeft <= 0 ? (
-          <Text style={[styles.freeWarn, { textAlign }, textDir]}>{t('docFreeUsed')}</Text>
+          <>
+            <Text style={[styles.freeWarn, { textAlign }, textDir]}>{t('docFreeUsed')}</Text>
+            <View style={styles.unlockCard}>
+              <Text style={[styles.unlockTitle, { textAlign }, textDir]}>
+                {isRTL ? '🎁 مزید تصویریں حاصل کریں' : '🎁 분석 횟수 더 받기'}
+              </Text>
+              <Text style={[styles.unlockBody, { textAlign }, textDir]}>
+                {isRTL
+                  ? 'مختصر اشتہار دیکھ کر 1 تصویر مزید حاصل کریں، یا نامحدود پاس کی معلومات دیکھیں۔ (ابھی اشتہار کا نیٹ ورک نہیں جڑا، اس لیے 5 سیکنڈ کا نمونہ چلے گا — اصل اشتہار نہیں)'
+                  : '짧은 광고를 보면 1회를 더 드립니다. 또는 무제한 패스 안내를 확인하세요. (아직 광고 네트워크가 연결되지 않아 5초 체험 화면이 나옵니다 — 실제 광고 아님)'}
+              </Text>
+              <View style={[styles.unlockActions, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
+                <Pressable
+                  onPress={startRewarded}
+                  accessibilityRole="button"
+                  style={({ pressed }) => [styles.unlockButton, pressed && { opacity: 0.85 }]}
+                >
+                  <Ionicons name="play-circle-outline" size={16} color={colors.white} />
+                  <Text style={styles.unlockButtonText}>
+                    {isRTL ? 'اشتہار دیکھیں +1' : '광고 보고 +1회'}
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => setPassVisible(true)}
+                  accessibilityRole="button"
+                  style={({ pressed }) => [styles.unlockButtonAlt, pressed && { opacity: 0.85 }]}
+                >
+                  <Ionicons name="diamond-outline" size={15} color={colors.accent} />
+                  <Text style={styles.unlockButtonAltText}>
+                    {isRTL ? 'نامحدود پاس' : '무제한 패스'}
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          </>
         ) : null}
 
         <Pressable
@@ -361,6 +434,90 @@ export function DocumentAnalyzerScreen({ onBack, onOpenContract }: Props) {
 
         <Text style={[styles.notice, { textAlign }, textDir]}>{t('disclaimer')}</Text>
       </ScrollView>
+
+      {/* 📺 보상형 광고 (연동 전에는 5초 체험 화면) */}
+      <Modal visible={adVisible} transparent animationType="fade" onRequestClose={() => setAdVisible(false)}>
+        <View style={styles.modalMask}>
+          <View style={styles.modalCard}>
+            <Text style={[styles.modalTitle, { textAlign }, textDir]}>
+              {isRTL ? 'اشتہار دیکھیں +1 تصویر' : '광고 보고 1회 추가'}
+            </Text>
+            <Text style={[styles.modalBody, { textAlign }, textDir]}>
+              {isRTL
+                ? 'یہ 5 سیکنڈ کا نمونہ ہے (اصل اشتہار نہیں)۔ ختم ہونے پر 1 اضافی تصویر ملے گی۔'
+                : '5초 체험 화면입니다(실제 광고 아님). 끝나면 분석 1회가 추가됩니다.'}
+            </Text>
+            <View style={styles.adScreen}>
+              <Text style={styles.adCount}>{Math.max(0, adCount)}</Text>
+              <Text style={styles.adHint}>
+                {adCount > 0
+                  ? isRTL
+                    ? 'انتظار کریں…'
+                    : '잠시 기다려 주세요…'
+                  : isRTL
+                    ? 'اب نیچے «+1 حاصل کریں» دبائیں'
+                    : '이제 아래 [+1회 받기]를 누르세요'}
+              </Text>
+            </View>
+            <View style={[styles.modalActions, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
+              <Pressable
+                onPress={() => setAdVisible(false)}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.modalButtonAlt, pressed && { opacity: 0.85 }]}
+              >
+                <Text style={styles.modalButtonAltText}>{t('cancel')}</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  grantBonus();
+                  setAdVisible(false);
+                }}
+                disabled={adCount > 0}
+                accessibilityRole="button"
+                style={({ pressed }) => [
+                  styles.modalButton,
+                  adCount > 0 && styles.modalButtonDisabled,
+                  pressed && { opacity: 0.85 },
+                ]}
+              >
+                <Text style={styles.modalButtonText}>{isRTL ? '+1 حاصل کریں' : '+1회 받기'}</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* 💎 무제한 패스·후원 안내 */}
+      <Modal visible={passVisible} transparent animationType="fade" onRequestClose={() => setPassVisible(false)}>
+        <View style={styles.modalMask}>
+          <View style={styles.modalCard}>
+            <Text style={[styles.modalTitle, { textAlign }, textDir]}>
+              {isRTL ? 'نامحدود پاس / تعاون' : '무제한 패스·후원 안내'}
+            </Text>
+            <Text style={[styles.modalBody, { textAlign }, textDir]}>
+              {isRTL
+                ? 'نامحدود پاس تیاری میں ہے۔ ابھی مختصر اشتہار سے اضافی تصویر لیں۔ پاس یا تعاون کے بارے میں پوچھنا ہو تو نیچے ای میل کریں۔'
+                : '무제한 패스는 준비 중입니다. 지금은 짧은 광고로 1회씩 더 쓸 수 있고, 패스·후원 문의는 아래 이메일로 보내 주세요.'}
+            </Text>
+            <View style={[styles.modalActions, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
+              <Pressable
+                onPress={() => setPassVisible(false)}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.modalButtonAlt, pressed && { opacity: 0.85 }]}
+              >
+                <Text style={styles.modalButtonAltText}>{t('cancel')}</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => Linking.openURL(PASS_MAIL).catch(() => undefined)}
+                accessibilityRole="link"
+                style={({ pressed }) => [styles.modalButton, pressed && { opacity: 0.85 }]}
+              >
+                <Text style={styles.modalButtonText}>{isRTL ? 'ای میل کریں' : '이메일 문의'}</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -566,4 +723,87 @@ const styles = StyleSheet.create({
   premiumTitle: { fontSize: 13, fontWeight: '800', color: colors.white },
   premiumBody: { fontSize: 11.5, lineHeight: 18, color: 'rgba(255,255,255,0.85)' },
   notice: { fontSize: 11, lineHeight: 18, color: colors.textFaint, marginTop: spacing.md },
+  /* 📺 광고 +1회 / 💎 패스 */
+  unlockCard: {
+    backgroundColor: colors.primarySoft,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    padding: spacing.md,
+    marginTop: spacing.sm,
+  },
+  unlockTitle: { fontSize: 13, fontWeight: '800', color: colors.primaryDark },
+  unlockBody: { fontSize: 11, lineHeight: 17, color: colors.primaryDark, marginTop: 4 },
+  unlockActions: { gap: spacing.sm, marginTop: spacing.sm },
+  unlockButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+    backgroundColor: colors.primary,
+    borderRadius: radius.pill,
+    paddingVertical: 9,
+  },
+  unlockButtonText: { fontSize: 11.5, fontWeight: '800', color: colors.white },
+  unlockButtonAlt: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    backgroundColor: colors.surface,
+    borderRadius: radius.pill,
+    paddingVertical: 9,
+  },
+  unlockButtonAltText: { fontSize: 11.5, fontWeight: '800', color: colors.primaryDark },
+  modalMask: {
+    flex: 1,
+    backgroundColor: 'rgba(15,23,42,0.55)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.lg,
+  },
+  modalCard: {
+    width: '100%',
+    maxWidth: 340,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+  },
+  modalTitle: { fontSize: 14.5, fontWeight: '900', color: colors.text },
+  modalBody: { fontSize: 11.5, lineHeight: 18, color: colors.textMuted, marginTop: 6 },
+  adScreen: {
+    backgroundColor: '#0F172A',
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: spacing.lg,
+    marginTop: spacing.md,
+  },
+  adCount: { fontSize: 30, fontWeight: '900', color: '#FDE68A' },
+  adHint: { fontSize: 11, color: '#E2E8F0', marginTop: 4, textAlign: 'center' },
+  modalActions: { gap: spacing.sm, marginTop: spacing.md },
+  modalButton: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primary,
+    borderRadius: radius.pill,
+    paddingVertical: 10,
+  },
+  modalButtonDisabled: { opacity: 0.45 },
+  modalButtonText: { fontSize: 12, fontWeight: '800', color: colors.white },
+  modalButtonAlt: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.pill,
+    paddingVertical: 10,
+  },
+  modalButtonAltText: { fontSize: 12, fontWeight: '700', color: colors.textMuted },
 });

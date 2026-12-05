@@ -54,6 +54,58 @@ export const PARTNER_CATEGORY_LABEL: Record<PartnerCategory, Bi> = {
 export const PARTNER_CATEGORY_ORDER: PartnerCategory[] = ['remittance', 'sim'];
 
 /**
+ * 송금·유심 비교표에 쓰는 정보 (2026-12 확인).
+ *  - 수수료·환율은 이벤트에 따라 계속 바뀌므로 금액을 고정하지 않고
+ *    "무엇으로 계산되는지"와 "필요 서류(ARC 필요 여부)"를 적습니다.
+ *  - 실수령액은 사용자가 각 앱에서 본 환율·수수료를 넣어 계산합니다.
+ */
+export type PartnerCompareMeta = {
+  tag?: Bi;
+  docs: Bi;
+  fee: Bi;
+  time: Bi;
+};
+
+export const PARTNER_COMPARE: Record<string, PartnerCompareMeta> = {
+  sentbe: {
+    tag: { ko: '여권으로 가입', ur: 'پاسپورٹ سے رجسٹریشن' },
+    docs: { ko: '여권 또는 외국인등록증', ur: 'پاسپورٹ یا ARC' },
+    fee: { ko: '수수료·환율 이벤트에 따라 다름 (앱에서 확인)', ur: 'فیس اور ریٹ مہم کے مطابق (ایپ میں دیکھیں)' },
+    time: { ko: '보통 당일~1영업일', ur: 'عموماً اسی دن یا 1 کاروباری دن' },
+  },
+  gme: {
+    tag: { ko: '파키스탄 특화', ur: 'پاکستان کے لیے مخصوص' },
+    docs: { ko: '여권·외국인등록증 (지점 상담 가능)', ur: 'پاسپورٹ یا ARC (دفتر سے مشورہ بھی)' },
+    fee: { ko: '낮은 편 · 국가·금액별 차이', ur: 'کم تر · ملک اور رقم کے مطابق' },
+    time: { ko: '보통 1~2일', ur: 'عموماً 1 تا 2 دن' },
+  },
+  hanpass: {
+    tag: { ko: '200개국', ur: '200 ممالک' },
+    docs: { ko: '여권·외국인등록증', ur: 'پاسپورٹ یا ARC' },
+    fee: { ko: '건당 수수료 (앱에서 확인)', ur: 'فی معاملہ فیس (ایپ میں دیکھیں)' },
+    time: { ko: '평균 3분 ~ 당일', ur: 'اوسطاً 3 منٹ سے اسی دن' },
+  },
+  'hello-mobile': {
+    tag: { ko: 'ARC 필요', ur: 'ARC ضروری' },
+    docs: { ko: 'ARC(체류 30일 이상) + 본인 명의 카드', ur: 'ARC (30 دن سے زیادہ قیام) + اپنے نام کا کارڈ' },
+    fee: { ko: '월 22,900원 (7GB + 3Mbps) 요금제 있음', ur: 'ماہانہ 22,900 وون (7GB + 3Mbps) پلان' },
+    time: { ko: '셀프개통 · 상담 없이', ur: 'خود کھولیں · کال کے بغیر' },
+  },
+  freet: {
+    tag: { ko: 'ARC 필요', ur: 'ARC ضروری' },
+    docs: { ko: 'ARC + 본인 명의 카드', ur: 'ARC + اپنے نام کا کارڈ' },
+    fee: { ko: '요금제별 (후불 1회선)', ur: 'پلان کے مطابق (ایک پوسٹ پیڈ لائن)' },
+    time: { ko: '보통 당일 개통', ur: 'عموماً اسی دن' },
+  },
+  'dosirak-mobile': {
+    tag: { ko: '여권으로 개통', ur: 'پاسپورٹ سے سم' },
+    docs: { ko: '여권 (입국 직후)', ur: 'پاسپورٹ (آمد کے فوراً بعد)' },
+    fee: { ko: '선불유심 (90일)', ur: 'پری پیڈ سم (90 دن)' },
+    time: { ko: '공항 로밍센터에서 즉시', ur: 'ایئرپورٹ رومنگ سینٹر سے فوراً' },
+  },
+};
+
+/**
  * 합법 해외송금: 금융당국에 등록된 소액해외송금업자만 넣습니다.
  * (등록 여부는 각 사 공식 홈페이지에서 확인 — 2026-12 기준)
  */
@@ -196,21 +248,34 @@ export const COUPANG_DISCLOSURE: Bi = {
   ur: 'یہ پوسٹ کوپنگ پارٹنرز کی سرگرمی کا حصہ ہے، جس کے بدلے ہمیں ایک مقررہ کمیشن دیا جاتا ہے۔',
 };
 
+export type CoupangGroupId = 'dorm' | 'work' | 'halal';
+
 export type CoupangPartnerItem = {
   id: string;
   emoji?: string;
+  /** 상황별 묶음 (① 기숙사 첫날 / ② 공장 방한·작업 / ③ 할랄·식재료) */
+  group: CoupangGroupId;
   title: Bi;
   price?: Bi;
   note?: Bi;
-  /** 쿠팡 파트너스에서 발급받은 짧은 링크 (https://link.coupang.com/...) */
+  /** 쿠팡 파트너스에서 발급받은 짧은 링크 (https://link.coupang.com/...)
+      비어 있으면 화면에 '준비 중'으로 표시하고 링크를 만들지 않습니다. */
   url: string;
 };
 
+export const COUPANG_GROUPS: { id: CoupangGroupId; title: Bi }[] = [
+  { id: 'dorm', title: { ko: '① 기숙사 입소 첫날 필수템', ur: '① ہاسٹل کے پہلے دن کی ضروریات' } },
+  { id: 'work', title: { ko: '② 공장 방한·작업 필수템', ur: '② فیکٹری میں سردی اور کام کی ضروریات' } },
+  { id: 'halal', title: { ko: '③ 할랄·파키스탄 식재료', ur: '③ حلال اور پاکستانی کھانے کا سامان' } },
+];
+
 export const COUPANG_PARTNERS_ITEMS: CoupangPartnerItem[] = [
   /* 2026-12-04 보민님이 전달한 실제 쿠팡 파트너스 링크 4개.
-     가격은 링크 페이지에서 바뀔 수 있어 앱에 적지 않습니다(잘못된 가격 표시 방지). */
+     가격은 링크 페이지에서 바뀔 수 있어 앱에 적지 않습니다(잘못된 가격 표시 방지).
+     나머지 자리는 url 만 채우면 바로 노출됩니다. */
   {
     id: 'toilet-paper',
+    group: 'dorm',
     emoji: '🧻',
     title: { ko: '휴지(화장지)', ur: 'ٹوائلٹ پیپر' },
     note: { ko: '입국 직후 장보기 필수품', ur: 'آمد کے فوراً بعد گھر کی ضرورت' },
@@ -218,6 +283,7 @@ export const COUPANG_PARTNERS_ITEMS: CoupangPartnerItem[] = [
   },
   {
     id: 'bottled-water',
+    group: 'dorm',
     emoji: '💧',
     title: { ko: '생수(먹는 물)', ur: 'پینے کا پانی' },
     note: { ko: '첫날부터 필요한 물', ur: 'پہلے دن سے ضروری پانی' },
@@ -225,23 +291,94 @@ export const COUPANG_PARTNERS_ITEMS: CoupangPartnerItem[] = [
   },
   {
     id: 'winter-blanket',
+    group: 'dorm',
     emoji: '🛏️',
     title: { ko: '겨울이불', ur: 'سردیوں کا کمبل' },
     note: { ko: '기숙사·월세방 이불 준비', ur: 'ہاسٹل یا کرائے کے کمرے کے لیے' },
     url: 'https://link.coupang.com/a/jcNiOAgamO',
   },
   {
+    id: 'electric-kettle',
+    group: 'dorm',
+    emoji: '🫖',
+    title: { ko: '전기포트', ur: 'بجلی کی کیتلی' },
+    note: { ko: '차·라면 물 끓이기', ur: 'چائے یا نوڈلز کے لیے پانی' },
+    url: '',
+  },
+  {
+    id: 'multi-tap',
+    group: 'dorm',
+    emoji: '🔌',
+    title: { ko: '멀티탭', ur: 'ملٹی پلگ' },
+    note: { ko: '기숙사 콘센트가 부족할 때', ur: 'ساکٹ کم ہوں تو' },
+    url: '',
+  },
+  {
     id: 'work-hot-pack',
+    group: 'work',
     emoji: '🔥',
     title: { ko: '작업용 겨울 핫팩', ur: 'کام کے لیے ہیٹ پیک' },
     note: { ko: '겨울 현장 작업에', ur: 'سردیوں میں کام کے دوران' },
     url: 'https://link.coupang.com/a/jcNmwgUiQe',
   },
+  {
+    id: 'winter-gloves',
+    group: 'work',
+    emoji: '🧤',
+    title: { ko: '방한 작업장갑', ur: 'سردی کے کام کے دستانے' },
+    note: { ko: '냉동·야외 작업', ur: 'فریزر یا باہر کے کام' },
+    url: '',
+  },
+  {
+    id: 'thermos',
+    group: 'work',
+    emoji: '🍶',
+    title: { ko: '보온병', ur: 'تھرموس' },
+    note: { ko: '현장에서 따뜻한 물', ur: 'کام کی جگہ گرم پانی' },
+    url: '',
+  },
+  {
+    id: 'halal-noodles',
+    group: 'halal',
+    emoji: '🍜',
+    title: { ko: '할랄 라면', ur: 'حلال نوڈلز' },
+    note: { ko: '할랄 인증 확인 후 구매', ur: 'حلال سرٹیفکیٹ دیکھ کر خریدیں' },
+    url: '',
+  },
+  {
+    id: 'basmati-rice',
+    group: 'halal',
+    emoji: '🍚',
+    title: { ko: '바스마티 쌀', ur: 'باسمتی چاول' },
+    note: { ko: '고향 음식용 장립종 쌀', ur: 'گھر کے کھانے کے لیے لمبے دانے' },
+    url: '',
+  },
+  {
+    id: 'halal-snacks',
+    group: 'halal',
+    emoji: '🫘',
+    title: { ko: '할랄 스낵·향신료', ur: 'حلال اسنیک اور مصالحے' },
+    note: { ko: '이태원·안산 매장에서도 구입 가능', ur: 'ایتھوون یا انسان کی دکانوں سے بھی' },
+    url: '',
+  },
 ];
 
-/** 화면에 그려도 되는 항목만: 파트너스 짧은 링크가 확인된 것 */
 const COUPANG_URL_PATTERN = /^https:\/\/link\.coupang\.com\//;
 
+/** 파트너스 짧은 링크가 확인된 항목 (다른 주소는 열지 않습니다) */
+export function isActiveCoupangUrl(url: string): boolean {
+  return COUPANG_URL_PATTERN.test((url || '').trim());
+}
+
 export function activeCoupangItems(): CoupangPartnerItem[] {
-  return COUPANG_PARTNERS_ITEMS.filter((item) => COUPANG_URL_PATTERN.test(item.url.trim()));
+  return COUPANG_PARTNERS_ITEMS.filter((item) => isActiveCoupangUrl(item.url));
+}
+
+/** 상황별 묶음(빈 묶음은 제외) */
+export function coupangGroups(): { id: CoupangGroupId; title: Bi; items: CoupangPartnerItem[] }[] {
+  return COUPANG_GROUPS.map((group) => ({
+    id: group.id,
+    title: group.title,
+    items: COUPANG_PARTNERS_ITEMS.filter((item) => item.group === group.id),
+  })).filter((group) => group.items.length > 0);
 }

@@ -12,13 +12,17 @@ import type { StringKey } from '../i18n/strings';
 import { placeCall } from '../utils/call';
 import { ChatScreen } from './ChatScreen';
 import { EmergencyContactsScreen } from './tools/EmergencyContactsScreen';
+import { HousingBoardScreen } from './tools/HousingBoardScreen';
+import { JobChangeScreen } from './tools/JobChangeScreen';
 import { VisaScreen } from './tools/VisaScreen';
 
-type SafetyView = 'home' | 'chat' | 'visa' | 'contacts';
+type SafetyView = 'home' | 'chat' | 'visa' | 'contacts' | 'jobchange' | 'housing';
 
 const VIEW_BY_KEY: Record<string, SafetyView> = {
   chat: 'chat',
   visa: 'visa',
+  jobchange: 'jobchange',
+  housing: 'housing',
   contacts: 'contacts',
 };
 
@@ -36,7 +40,7 @@ type Props = {
 
 /**
  * 🆘 질문·긴급 탭
- * 맨 위 원터치 긴급전화(112·119·1350) → 2열 카드(AI 질문·FAQ / 비자 D-Day / 전체 긴급연락처)
+ * 맨 위 원터치 긴급전화(112·119·1350) → 2열 카드(AI 질문 / 비자 D-Day / 사업장 변경·퇴직 / 원룸·부동산 / 전체 긴급연락처)
  * 채팅은 탭을 오가도 대화가 남도록 항상 마운트해 두고 display 로만 숨깁니다.
  */
 export function SafetyScreen({ request, onOpenSpeak }: Props) {
@@ -122,7 +126,9 @@ export function SafetyScreen({ request, onOpenSpeak }: Props) {
                 <HubTile
                   key={card.key}
                   card={card}
-                  wide={index === HUB_CARDS.safety.length - 1}
+                  wide={
+                    index === HUB_CARDS.safety.length - 1 && HUB_CARDS.safety.length % 2 === 1
+                  }
                   onPress={() => {
                     const next = VIEW_BY_KEY[card.key];
                     if (next) setView(next);
@@ -137,6 +143,8 @@ export function SafetyScreen({ request, onOpenSpeak }: Props) {
       ) : null}
 
       {view === 'visa' ? <VisaScreen onBack={back} /> : null}
+      {view === 'jobchange' ? <JobChangeScreen onBack={back} /> : null}
+      {view === 'housing' ? <HousingBoardScreen onBack={back} /> : null}
       {view === 'contacts' ? <EmergencyContactsScreen onBack={back} /> : null}
 
       <View style={[styles.fill, view !== 'chat' && styles.hidden]}>
