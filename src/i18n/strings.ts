@@ -14,7 +14,7 @@ export const LANGUAGES: { id: Lang; label: Bi; short: string }[] = [
 ];
 
 export const STRINGS = {
-  appName: { ur: 'کوریا کام مددگار', ko: '우르두어 근무 도우미' },
+  appName: { ur: 'کوریا دوست', ko: 'Korea Dost' },
   appSubtitle: {
     ur: 'کوریا میں کام کرنے کے لیے ضروری معلومات',
     ko: '한국에서 일하는 외국인 근로자 필수 정보',

@@ -2,7 +2,7 @@
   "name": "urdu-worker-helper",
   "version": "1.0.0",
   "private": true,
-  "description": "우르두어 외국인 근로자를 위한 한국 근무 도우미 앱 (React Native / Expo)",
+  "description": "Korea Dost — 우르두어 외국인 근로자를 위한 한국 근무·생활 도우미 앱 (React Native / Expo)",
   "main": "index.ts",
   "scripts": {
     "start": "expo start",

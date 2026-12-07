@@ -2,7 +2,7 @@
   "name": "urdu-worker-helper-proxy",
   "version": "1.0.0",
   "private": true,
-  "description": "우르두어 근무 도우미 앱용 AI 프록시 서버 (API 키 보호)",
+  "description": "Korea Dost 앱용 AI 프록시 서버 (API 키 보호)",
   "main": "proxy.js",
   "type": "commonjs",
   "scripts": {

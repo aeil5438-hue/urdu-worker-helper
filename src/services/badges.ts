@@ -169,10 +169,10 @@ export function buildShareText(badge: BadgeState): { ur: string; ko: string } {
   return {
     ur:
       `السلام علیکم! میں «${level.emoji} ${level.name.ur}» لیول پر پہنچ گیا ہوں۔\n` +
-      `کوریا میں کام اور تنخواہ کی مکمل معلومات اردو میں دیکھیں:\n${MINI_APP_URL}`,
+      `کوریا دوست (Korea Dost) — کوریا میں کام اور تنخواہ کی مکمل معلومات اردو میں دیکھیں:\n${MINI_APP_URL}`,
     ko:
       `안녕하세요! 저는 「${level.emoji} ${level.name.ko}」 단계에 도달했어요.\n` +
-      `한국 근무·급여 정보를 우르두어로 볼 수 있는 앱입니다:\n${MINI_APP_URL}`,
+      `Korea Dost — 한국 근무·급여 정보를 우르두어로 볼 수 있는 앱입니다:\n${MINI_APP_URL}`,
   };
 }
 

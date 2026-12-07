@@ -1,5 +1,5 @@
 /**
- * 우르두어 근무 도우미 — AI 프록시 서버
+ * Korea Dost — AI 프록시 서버
  *
  * 목적: 앱(APK) 안에 API 키를 넣지 않고, 이 서버만 키를 갖도록 합니다.
  * 실행:  cd server && npm install && cp .env.example .env  →  .env 에 키 입력  →  npm start
@@ -201,7 +201,7 @@ app.use((req, res) => res.status(404).json({ error: 'not found' }));
 
 app.listen(PORT, () => {
   const configured = PROVIDER === 'openai' ? Boolean(OPENAI_API_KEY) : Boolean(GEMINI_API_KEY);
-  console.log(`\n🟢 Urdu Worker Helper proxy: http://localhost:${PORT}`);
+  console.log(`\n🟢 Korea Dost proxy: http://localhost:${PORT}`);
   console.log(`   provider=${PROVIDER}  keyConfigured=${configured}`);
   if (!configured) {
     console.log('   ⚠️  .env 에 API 키를 넣어 주세요. (server/.env.example 참고)');

@@ -225,8 +225,8 @@ export function SplashOverlay({ duration = 1800, onFinish }: Props) {
         {/* 하단 로고·제목 */}
         <View style={styles.brand}>
           <Image source={require('../../assets/icon.png')} style={styles.logo} />
-          <Text style={styles.brandTitle}>Urdu Worker Helper</Text>
-          <Text style={styles.brandSub}>우르두어 근무 도우미</Text>
+          <Text style={styles.brandTitle}>Korea Dost</Text>
+          <Text style={styles.brandSub}>کوریا دوست</Text>
           <Text style={styles.brandSkip}>건너뛰기 · چھوڑیں</Text>
         </View>
       </Pressable>
