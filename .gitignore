@@ -14,3 +14,6 @@ Thumbs.db
 # 빌드 시 생성되는 HTML(설정이 들어 있음)
 src/appHtml.ts
 sync.config.local.json
+# 빌드 시 생성되는 산출물(설정이 들어 있음)
+src/appHtml.ts
+assets/source/app.html
