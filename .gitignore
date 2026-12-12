@@ -1,0 +1,16 @@
+node_modules/
+.expo/
+dist/
+web-build/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+ehthumbs.db
+Thumbs.db
+.DS_Store
+# 빌드 시 생성되는 HTML(설정이 들어 있음)
+src/appHtml.ts
+sync.config.local.json

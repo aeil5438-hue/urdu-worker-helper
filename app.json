@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "열·약 수첩",
+    "slug": "yeolyak-sucheop",
+    "owner": "min9424s-team",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "yeolyaksucheop",
+    "jsEngine": "hermes",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0B1020",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "backgroundColor": "#0B1020",
+      "resizeMode": "contain"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.kongbomin.yeolyaksucheop"
+    },
+    "android": {
+      "package": "com.kongbomin.yeolyaksucheop",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0B1020"
+      },
+      "edgeToEdgeEnabled": false,
+      "softwareKeyboardLayoutMode": "resize",
+      "permissions": [
+        "READ_MEDIA_IMAGES"
+      ]
+    },
+    "extra": {
+      "eas": {
+        "projectId": "2028dddc-70ef-43a4-a6ba-2cfb9b2acb4c"
+      }
+    },
+    "plugins": []
+  }
+}
