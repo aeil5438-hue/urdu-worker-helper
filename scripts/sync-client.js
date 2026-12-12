@@ -150,6 +150,70 @@ function doPush(){
     saveOut();
   });
 }
+/* 두 기기가 각자 '연우'를 만들었을 때처럼 같은 아기가 두 벌 생기면
+   가장 먼저 만든 하나만 남기고, 그 아기로 기록들을 옮겨 붙입니다. */
+function mergeKids(){
+  var kids = [], i, k;
+  for(i=0;i<localStorage.length;i++){
+    k = localStorage.key(i);
+    if(k && k.indexOf(NS+'child:')===0){
+      var o = rawGet(k);
+      if(o && typeof o==='object'){
+        o._k = k.slice(NS.length);
+        o._id = o._k.slice(6);
+        kids.push(o);
+      }
+    }
+  }
+  if(kids.length < 2) return false;
+  var groups = {};
+  for(i=0;i<kids.length;i++){
+    var g = String(kids[i].name||'').trim().toLowerCase() + '|' + String(kids[i].birth||'');
+    (groups[g] = groups[g] || []).push(kids[i]);
+  }
+  var changed = false;
+  for(var key in groups){
+    if(!groups.hasOwnProperty(key)) continue;
+    var list = groups[key];
+    if(list.length < 2) continue;
+    list.sort(function(a,b){ return (a.created||0)-(b.created||0); });
+    var keep = list[0]._id;
+    for(i=1;i<list.length;i++){
+      var drop = list[i]._id;
+      /* 이 아기로 저장된 기록들을 남는 아기로 옮깁니다 */
+      var moved = [];
+      for(var j=0;j<localStorage.length;j++){
+        var kk = localStorage.key(j);
+        if(!kk || kk.indexOf(NS)!==0 || kk.indexOf(NS+'_')===0) continue;
+        if(kk.indexOf(NS+'child:')===0) continue;
+        var vv = rawGet(kk);
+        if(vv && typeof vv==='object' && vv.child === drop){
+          vv.child = keep;
+          moved.push([kk.slice(NS.length), vv]);
+        }
+      }
+      for(var m=0;m<moved.length;m++){
+        var ts = Date.now() + m;
+        rawSet(NS+moved[m][0], moved[m][1]);
+        meta[moved[m][0]] = ts; out[moved[m][0]] = ts;
+        changed = true;
+      }
+      var cur = rawGet(NS+'current');
+      if(cur === drop){
+        var ct = Date.now();
+        rawSet(NS+'current', keep); meta['current'] = ct; out['current'] = ct;
+        changed = true;
+      }
+      var dt = Date.now();
+      rawDel(NS+'child:'+drop);
+      meta['child:'+drop] = dt; out['child:'+drop] = dt;
+      changed = true;
+    }
+  }
+  if(changed){ saveMeta(); saveOut(); }
+  return changed;
+}
+
 function apply(rows){
   var changed = false;
   for(var i=0;i<rows.length;i++){
@@ -164,6 +228,7 @@ function apply(rows){
     if(out[k] && ts >= out[k]) delete out[k];
     changed = true;
   }
+  if(mergeKids()) changed = true;
   saveMeta(); saveOut(); saveLast();
   if(changed && window.BCLApp && window.BCLApp.refresh){
     try{ window.BCLApp.refresh(); }catch(e){}
