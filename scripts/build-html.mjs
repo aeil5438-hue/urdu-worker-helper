@@ -129,10 +129,15 @@ rep(`  render();
 const engine = (config) => '<script>\n' + syncJs.replace("'__BCL_CFG__'", JSON.stringify(JSON.stringify(config))) + '</script>\n\n';
 rep(`<input type="file" id="photoInput"`, `<!--__BCL_SYNC_ENGINE__-->\n<input type="file" id="photoInput"`, 'engine slot');
 
-function build(config) {
+function build(config, forApp) {
   const marker = '<!--__BCL_SYNC_ENGINE__-->\n';
   let out = html.replace(marker, engine(config) + marker);
   out = out.replace(marker, '');
+  if (forApp) {
+    // 앱(WebView)에서는 새 창(target=_blank)을 쓰지 않고, 링크를 그대로 눌러
+    // 네이티브 쪽(onShouldStartLoadWithRequest)이 전화·브라우저로 넘기게 합니다.
+    out = out.split(' target="_blank" rel="noopener"').join('');
+  }
   return out;
 }
 
@@ -158,7 +163,7 @@ const apkCfg = {
   family: cfg.family || '',
   flags: { offlineSearch: true, noPrompt: true }
 };
-const apkHtml = build(apkCfg);
+const apkHtml = build(apkCfg, true);
 fs.mkdirSync(path.dirname(OUT_APK_HTML), { recursive: true });
 fs.writeFileSync(OUT_APK_HTML, apkHtml, 'utf8');
 

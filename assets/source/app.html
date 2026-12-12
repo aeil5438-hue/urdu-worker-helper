@@ -2815,7 +2815,7 @@ function clinicNight(c){
       +'<div class="addr">'+esc(p.area)+' · '+esc(p.addr)+'</div>'
       +'<div class="hrs">'+esc(p.hrs)+'<br><em>'+esc(st.txt)+' '+esc(st.sub)+(p.note?' · '+esc(p.note):'')+'</em></div>'
       +'<div class="p2"><a class="telbtn" href="tel:'+esc(p.tel.replace(/[^0-9+]/g,''))+'">📞 '+esc(p.tel)+'</a>'
-      +'<a class="mapbtn" href="'+mapUrl(p)+'" target="_blank" rel="noopener">길찾기 ↗</a></div>'
+      +'<a class="mapbtn" href="'+mapUrl(p)+'">길찾기 ↗</a></div>'
       +'</div>';
   }).join('')+'</div>';
 
@@ -2823,7 +2823,7 @@ function clinicNight(c){
 
   h+='<div class="sec mt8"><h2>실시간으로 찾기</h2><span class="hint">공식 포털</span></div>';
   h+='<div class="linkgrid">'+EXTERNAL_LINKS.map(function(l){
-    return '<a class="linkcard" href="'+l.url+'"'+(l.url.indexOf('tel:')===0?'':' target="_blank" rel="noopener"')+'>'
+    return '<a class="linkcard" href="'+l.url+'"'+(l.url.indexOf('tel:')===0?'':'')+'>'
       +'<span style="font-size:18px">'+l.ic+'</span><div style="min-width:0"><b>'+esc(l.name)+'</b><span>'+esc(l.sub)+'</span></div></a>';
   }).join('')+'</div>';
 
@@ -2895,7 +2895,7 @@ function clinicUrgent(c){
     var link=LINKS[s.id];
     doH+='<div class="supply'+(rec.done?' on':'')+'" data-act="tglSupply" data-id="'+s.id+'">'
       +'<span class="bx">✓</span><span class="nm">'+esc(s.name)+'</span>'
-      +(link?'<a class="link" href="'+esc(link)+'" target="_blank" rel="noopener">보기 ↗</a>':'')+'</div>';
+      +(link?'<a class="link" href="'+esc(link)+'">보기 ↗</a>':'')+'</div>';
   });
   h+='<div class="card"><div class="sec"><h2>상비약·용품</h2><span class="hint">탭해서 체크</span></div><div class="mt6">'+doH+'</div></div>';
   h+='<div class="foot">이 화면은 일반적인 안내예요. 아이 상태가 걱정되면 주치의에게 물어보세요. 응급 상담은 129, 신고는 119.</div>';

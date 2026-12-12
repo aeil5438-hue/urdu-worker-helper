@@ -57,6 +57,10 @@ export default function App() {
             bounces={false}
             style={styles.web}
             containerStyle={styles.web}
+            onOpenWindow={({ nativeEvent }) => {
+              const url = nativeEvent?.targetUrl || '';
+              if (url) Linking.openURL(url).catch(() => {});
+            }}
             onLoadEnd={() => setLoading(false)}
             onError={() => setLoading(false)}
             androidLayerType={Platform.OS === 'android' ? 'hardware' : undefined}
