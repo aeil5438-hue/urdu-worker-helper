@@ -348,7 +348,30 @@ function onInfoClick(e){
 }
 
 /* ---------------- 시작 ---------------- */
+/* 동기화를 켜기 전에 이 폰에 이미 쌓여 있던 기록도 한 번 올려 줍니다. */
+function bootstrap(){
+  if(jget(NS+'_seeded', false)) return false;
+  var keys = [], i;
+  for(i=0;i<localStorage.length;i++){
+    var k = localStorage.key(i);
+    if(!k || k.indexOf(NS)!==0) continue;
+    var short = k.slice(NS.length);
+    if(!short || short.charAt(0)==='_' || short==='current') continue;
+    keys.push(short);
+  }
+  if(!keys.length){ jset(NS+'_seeded', true); return false; }
+  var base = Date.now();
+  for(i=0;i<keys.length;i++){
+    if(meta[keys[i]]) continue;          /* 이미 동기화된 키는 그대로 */
+    var ts = base + i;
+    meta[keys[i]] = ts; out[keys[i]] = ts;
+  }
+  saveMeta(); saveOut(); jset(NS+'_seeded', true);
+  return true;
+}
+
 function start(){
+  bootstrap();
   var btn = document.getElementById('syncBtn');
   if(btn) btn.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); openInfo(); });
   document.addEventListener('click', onInfoClick, true);
