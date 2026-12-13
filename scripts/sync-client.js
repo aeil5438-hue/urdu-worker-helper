@@ -18,6 +18,9 @@ var K_OUT  = 'bcl:_out';
 var K_LAST = 'bcl:_last';
 var K_CFG  = 'bcl:_cfg';
 var K_INFO = 'bcl:_info';
+var K_LOK  = 'bcl:_lastok';   /* 마지막으로 맞춘 시각(이 기기) */
+var K_FAIL = 'bcl:_fail';     /* 마지막 실패 */
+var K_EDITS= 'bcl:_edits';    /* 기록 변경 이력(이 기기에만) */
 
 var MAX_ROW = 900000;      /* 한 행이 이보다 크면 사진 등은 이 기기에만 둡니다 */
 var POLL = 20000;
@@ -88,7 +91,7 @@ function paint(){
   b.setAttribute('data-state', s);
   b.setAttribute('aria-label', '가족 동기화 · '+label(s));
   b.title = label(s);
-  if(window.BCLApp && window.BCLApp.toast && false){}   /* no-op */
+  if(window.BCLApp && window.BCLApp.syncbar){ try{ window.BCLApp.syncbar(); }catch(e){} }
 }
 function label(s){
   if(s==='nofamily') return '공유 코드가 없어요';
@@ -225,6 +228,7 @@ function apply(rows){
     if(ts <= (meta[k] || 0)) continue;
     if(r.del) rawDel(NS + k); else rawSet(NS + k, r.v);
     meta[k] = ts;
+    if(jget('_greeted',false)) elog(r.del ? 'sync-del' : 'sync', k, r.v, r.del);
     if(out[k] && ts >= out[k]) delete out[k];
     changed = true;
   }
@@ -252,6 +256,7 @@ function sync(){
   }).then(function(){
     st.lastOk = Date.now(); st.err=''; st.phase='';
     saveLast();
+    try{ jset(K_LOK, st.lastOk); rawDel(K_FAIL); }catch(e2){}
     if(!st.greeted){
       st.greeted = true;
       if(!jget('_greeted', false) && window.BCLApp && window.BCLApp.toast){
@@ -261,6 +266,7 @@ function sync(){
     }
   }).catch(function(e){
     st.err = (e && e.message) || 'error'; st.phase='';
+    try{ jset(K_FAIL, {t:Date.now(), msg:String(st.err)}); }catch(e2){}
   }).then(function(){
     st.busy = false; paint();
   });
@@ -280,19 +286,13 @@ function note(k, isDel){
 /* ---------------- 동기화 화면 ---------------- */
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function copyText(txt, done){
-  function fb(){
-    var ta = document.createElement('textarea');
-    ta.value = txt; ta.style.position='fixed'; ta.style.left='-9999px'; ta.style.top='0';
-    document.body.appendChild(ta); ta.focus(); ta.select();
-    try{ document.execCommand('copy'); done(); }catch(e){}
-    document.body.removeChild(ta);
-  }
-  try{
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(done, fb); return;
-    }
-  }catch(e){}
-  fb();
+  var ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position='fixed'; ta.style.left='-9999px'; ta.style.top='0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  var ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+  document.body.removeChild(ta);
+  if(ok && done) done();
 }
 function openInfo(){
   var s = stateNow();
@@ -384,6 +384,40 @@ function start(){
   setInterval(function(){ if(!document.hidden) sync(); }, POLL);
 }
 
+
+/* ---------------- 마지막 동기화 · 실패 · 변경 이력 ---------------- */
+function lastOkAt(){ return st.lastOk || jget(K_LOK,0) || 0; }
+function failAt(){ var f=jget(K_FAIL,null); return (f && f.t) ? f.t : 0; }
+function snap(k,v){
+  if(!v || typeof v!=='object') return null;
+  var p=String(k).split(':')[0], o={};
+  if(p==='dose'){o.drug=v.drug;o.ml=v.ml;o.t=v.t;}
+  else if(p==='temp'){o.c=v.c;o.t=v.t;}
+  else if(p==='care'){o.k=v.k;o.amt=v.amt;o.level=v.level;o.t=v.t;}
+  else if(p==='med'){o.name=v.name;o.dose=v.dose;}
+  else if(p==='medlog'){o.slots=v.slots;}
+  else if(p==='visit'){o.place=v.place;o.date=v.date;}
+  else if(p==='claim'){o.place=v.place;o.amount=v.amount;o.date=v.date;}
+  else if(p==='vax'){o.done=v.done;o.date=v.date;}
+  else if(p==='chk'){o.done=v.done;o.date=v.date;}
+  else if(p==='growth'){o.kg=v.kg;o.cm=v.cm;o.date=v.date;}
+  else if(p==='photo'){o.kind=v.kind;}
+  else if(p==='supply'){o.done=v.done;}
+  else if(p==='photoNote'){o.title=v.title;}
+  return o;
+}
+function elog(act,k,v,del){
+  k=String(k||'');
+  if(!k) return;
+  if(k==='current' || k==='photoIndex' || k==='_greeted') return;
+  try{
+    var list=jget(K_EDITS,[]);
+    if(!Array.isArray(list)) list=[];
+    list.unshift({t:Date.now(), act:act, k:k, del:!!del, s:snap(k,v)});
+    jset(K_EDITS, list.slice(0,40));
+  }catch(e){}
+}
+
 window.BCLSync = {
   start: start,
   sync: sync,
@@ -391,6 +425,10 @@ window.BCLSync = {
   info: openInfo,
   cfg: function(){ return CFG; },
   state: stateNow,
-  pending: pendingCount
+  pending: pendingCount,
+  lastOk: lastOkAt,
+  fail: failAt,
+  edits: function(){ var l=jget(K_EDITS,[]); return Array.isArray(l) ? l : []; },
+  logEdit: elog
 };
 })();

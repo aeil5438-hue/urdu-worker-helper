@@ -1,6 +1,6 @@
 {
   "name": "yeolyak-sucheop",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "main": "index.ts",
   "description": "열·약 수첩 — 아기 열·약·병원 기록 (Android APK)",

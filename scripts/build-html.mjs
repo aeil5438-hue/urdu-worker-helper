@@ -1,8 +1,12 @@
 /**
  * 열·약 수첩 HTML 빌더
- *  base.index.html(원본) → 두 가지 판본을 만듭니다.
- *   1) 미니앱 판  : mini-apps/baby-care-log/index.html   (동기화는 app.py 프록시 api/sync 경유)
- *   2) APK 판     : assets/source/app.html + src/appHtml.ts (Supabase 직접 호출)
+ *  base.index.html(미니앱 화면 그대로) + sync-client.js(동기화 엔진) → 두 가지 판본
+ *   1) 미니앱 판 : mini-apps/baby-care-log/index.html   (동기화는 app.py 프록시 api/sync 경유)
+ *   2) APK 판    : assets/source/app.html + src/appHtml.ts (Supabase 직접 호출)
+ *
+ *  2026-12-13: 안전·구조 개편(4탭) 이후부터는 base.index.html 이 곧 미니앱 화면입니다.
+ *  (예전처럼 base 에 패치를 덧대지 않고, 미니앱 HTML 에서 엔진만 뺀 것을 base 로 둡니다.)
+ *  앱 전용 차이는 아래 두 가지뿐입니다 — 동기화 설정(proxy→direct)과 target=_blank 제거.
  *
  *  실행: node scripts/build-html.mjs
  */
@@ -36,103 +40,17 @@ const cfgMissing = !cfg.base || !cfg.key || /PLACEHOLDER/.test(cfg.base) || /PLA
 if (onEas && cfgMissing) {
   throw new Error('동기화 설정이 없습니다: EAS 환경 변수 BCL_SUPA_URL / BCL_SUPA_KEY / BCL_FAMILY 를 확인하세요.');
 }
-let html = fs.readFileSync(BASE, 'utf8');
+
+const base = fs.readFileSync(BASE, 'utf8');
 const syncJs = fs.readFileSync(SYNC_JS, 'utf8');
+const MARKER = '<!--__BCL_SYNC_ENGINE__-->';
+if (base.split(MARKER).length !== 2) throw new Error('base.index.html 에 동기화 엔진 자리표시자가 정확히 하나여야 합니다.');
 
-let n = 0;
-function rep(from, to, label) {
-  const i = html.indexOf(from);
-  if (i < 0) throw new Error('anchor not found: ' + label);
-  if (html.indexOf(from, i + 1) >= 0) throw new Error('anchor duplicated: ' + label);
-  html = html.slice(0, i) + to + html.slice(i + from.length);
-  n++;
-}
-
-/* 1) CSS — 동기화 배지 */
-rep('</style>', `
-/* ---------- 가족 동기화 배지 ---------- */
-.syncp{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px 0 8px;border-radius:999px;
-  background:var(--card2);border:1px solid var(--line);color:var(--ink2);font-size:10.5px;font-weight:700;
-  letter-spacing:-.2px;white-space:nowrap;flex:none}
-.syncp .sdot{width:7px;height:7px;border-radius:50%;background:var(--ink3);flex:none}
-.syncp[data-state="ok"] .sdot{background:var(--mint);box-shadow:0 0 6px var(--mint)}
-.syncp[data-state="busy"] .sdot{background:var(--amber);box-shadow:0 0 6px var(--amber)}
-.syncp[data-state="offline"] .sdot{background:var(--coral)}
-.syncp[data-state="ok"]{color:var(--mint-d);border-color:color-mix(in srgb,var(--mint) 35%,var(--line))}
-.syncp:active{transform:scale(.97)}
-@media (max-width:479px){ .syncp #syncTxt{display:none} .syncp{padding:0 9px;height:29px} }
-</style>`, 'css');
-
-/* 2) 헤더 배지 마크업 */
-rep('<button class="mode" id="modeBtn"',
-  `<button class="syncp" id="syncBtn" data-state="idle" type="button" aria-label="가족 동기화">
-        <span class="sdot" aria-hidden="true"></span><span id="syncTxt">가족 동기화</span>
-      </button>
-      <button class="mode" id="modeBtn"`, 'header pill');
-
-/* 3) 저장 갈고리 */
-rep(`function lsSet(k,v){
-  try{localStorage.setItem(NS+k,JSON.stringify(v));return true;}
-  catch(e){toast('저장 공간이 부족해요');return false;}
-}
-function lsDel(k){try{localStorage.removeItem(NS+k);}catch(e){}}`,
-  `function lsSet(k,v){
-  try{localStorage.setItem(NS+k,JSON.stringify(v));}catch(e){toast('저장 공간이 부족해요');return false;}
-  if(window.BCLSync)window.BCLSync.note(k,false);
-  return true;
-}
-function lsDel(k){
-  try{localStorage.removeItem(NS+k);}catch(e){}
-  if(window.BCLSync)window.BCLSync.note(k,true);
-}`, 'storage hooks');
-
-/* 4) 오프라인(앱)에서 약 이름 검색은 내장 사전만 */
-rep(`  var url='api/drug-info?q='+encodeURIComponent(q);`,
-  `  if(window.BCL_FLAGS&&window.BCL_FLAGS.offlineSearch){
-    var loc0=drugDictSearch(q);
-    S.drugBusy=false;S.drugRes=null;
-    S.drugErr=loc0.length?'':'이 앱에는 소아과 다빈도 약 12종 설명이 들어 있어요. 목록에 없으면 약봉투에 적힌 이름을 아래에 직접 적어 두세요.';
-    paintDrugRes();return;
-  }
-  var url='api/drug-info?q='+encodeURIComponent(q);`, 'offline drug search');
-
-/* 5) prompt: 링크 — 앱에서는 내장 약 검색으로 */
-rep(`  body+='<a class="btn primary block" href="'+esc(photoNotePrompt(p))+'" style="text-decoration:none">🤖 민민에게 이 약 설명 부탁하기</a>';`,
-  `  if(window.BCL_FLAGS&&window.BCL_FLAGS.noPrompt){
-    body+='<button class="btn primary block" data-act="noPrompt" data-id="'+esc(id)+'">🔍 이 약, 내장 검색으로 찾기</button>';
-  }else{
-    body+='<a class="btn primary block" href="'+esc(photoNotePrompt(p))+'" style="text-decoration:none">🤖 민민에게 이 약 설명 부탁하기</a>';
-  }`, 'prompt link');
-
-/* 5b) noPrompt 동작 추가 */
-rep(`    case 'cancelDelChild':`, `    case 'noPrompt':
-      toast('앱에서는 내장 약 검색을 이용해 주세요');
-      openDrugSearch(el.dataset.id||null);
-      break;
-    case 'cancelDelChild':`, 'noPrompt act');
-
-/* 6) 앱 도우미 노출 + 동기화 시작 */
-rep(`  render();
-  setInterval(tick,1000);
-})();`,
-  `  render();
-  setInterval(tick,1000);
-  window.BCLApp={
-    render:render,
-    refresh:function(){try{render();}catch(e){}},
-    openSheet:openSheet, closeSheet:closeSheet, toast:toast, curChild:curChild
-  };
-  if(window.BCLSync)window.BCLSync.start();
-})();`, 'boot hook');
-
-/* 7) 동기화 엔진 삽입 (앱 스크립트보다 먼저) */
-const engine = (config) => '<script>\n' + syncJs.replace("'__BCL_CFG__'", JSON.stringify(JSON.stringify(config))) + '</script>\n\n';
-rep(`<input type="file" id="photoInput"`, `<!--__BCL_SYNC_ENGINE__-->\n<input type="file" id="photoInput"`, 'engine slot');
+const engineJs = (config) => syncJs.replace("'__BCL_CFG__'", JSON.stringify(JSON.stringify(config)));
+const engine = (config) => '<script>\n' + engineJs(config).replace(/\n?$/, '\n') + '</script>';
 
 function build(config, forApp) {
-  const marker = '<!--__BCL_SYNC_ENGINE__-->\n';
-  let out = html.replace(marker, engine(config) + marker);
-  out = out.replace(marker, '');
+  let out = base.replace(MARKER, engine(config));
   if (forApp) {
     // 앱(WebView)에서는 새 창(target=_blank)을 쓰지 않고, 링크를 그대로 눌러
     // 네이티브 쪽(onShouldStartLoadWithRequest)이 전화·브라우저로 넘기게 합니다.
@@ -150,7 +68,10 @@ const miniCfg = {
 };
 const miniHtml = build(miniCfg);
 if (fs.existsSync(path.dirname(OUT_MINI))) {
-  fs.writeFileSync(OUT_MINI, miniHtml, 'utf8');
+  let same = false;
+  try { same = fs.readFileSync(OUT_MINI, 'utf8') === miniHtml; } catch (e) { same = false; }
+  if (same) console.log('미니앱 판본: 변경 없음(그대로 둡니다).');
+  else fs.writeFileSync(OUT_MINI, miniHtml, 'utf8');
 } else {
   console.log('mini-app 폴더가 없어 미니앱 판본은 건너뜁니다(빌드 서버).');
 }
@@ -173,5 +94,11 @@ fs.writeFileSync(OUT_TS,
   '// 자동 생성 파일 — scripts/build-html.mjs 가 만듭니다. 직접 고치지 마세요.\n' +
   'export const APP_HTML: string = ' + JSON.stringify(apkHtml) + ';\n', 'utf8');
 
-console.log('ok', { patches: n, mini: (miniHtml.length / 1024).toFixed(1) + 'KB', apk: (apkHtml.length / 1024).toFixed(1) + 'KB',
-  family: apkCfg.family, base: apkCfg.base });
+console.log('ok', {
+  mini: (miniHtml.length / 1024).toFixed(1) + 'KB',
+  apk: (apkHtml.length / 1024).toFixed(1) + 'KB',
+  family: apkCfg.family, base: apkCfg.base,
+  promptLink: apkHtml.includes('민민에게 이 약 설명 부탁하기'),
+  syncEngine: apkHtml.includes('window.BCLSync ='),
+  targetBlank: (apkHtml.match(/target="_blank"/g) || []).length
+});
