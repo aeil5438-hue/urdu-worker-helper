@@ -2,27 +2,25 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
+import { EmergencyCardModal } from '../components/EmergencyCardModal';
 import { Header } from '../components/Header';
 import { HubGrid, HubTile } from '../components/HubGrid';
-import { HUB_CARDS } from '../data/stages';
+import { TrustBadge, TrustNote } from '../components/TrustBadge';
+import { HUB_CARDS, type HubTab } from '../data/stages';
+import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useLanguage } from '../i18n/LanguageProvider';
+import type { StringKey } from '../i18n/strings';
 import { colors, radius, shadow, spacing, urduText } from '../theme/theme';
 import type { OpenRequest } from '../types/navigation';
-import type { StringKey } from '../i18n/strings';
 import { placeCall } from '../utils/call';
-import { ChatScreen } from './ChatScreen';
 import { EmergencyContactsScreen } from './tools/EmergencyContactsScreen';
-import { HousingBoardScreen } from './tools/HousingBoardScreen';
-import { JobChangeScreen } from './tools/JobChangeScreen';
-import { VisaScreen } from './tools/VisaScreen';
+import { UrgentScreen, type UrgentKind } from './tools/UrgentScreen';
 
-type SafetyView = 'home' | 'chat' | 'visa' | 'contacts' | 'jobchange' | 'housing';
+type SafetyView = 'home' | 'injured' | 'unpaid' | 'contacts';
 
 const VIEW_BY_KEY: Record<string, SafetyView> = {
-  chat: 'chat',
-  visa: 'visa',
-  jobchange: 'jobchange',
-  housing: 'housing',
+  injured: 'injured',
+  unpaid: 'unpaid',
   contacts: 'contacts',
 };
 
@@ -34,18 +32,20 @@ const QUICK_CALLS: { number: string; labelKey: StringKey; emoji: string; tone: '
 
 type Props = {
   request?: OpenRequest;
-  /** 소리 카드(한국어 탭)로 바로 이동 */
-  onOpenSpeak?: () => void;
+  /** 병원 문진 카드처럼 다른 탭 화면으로 넘어가는 카드 */
+  onOpenTab?: (tab: HubTab, key: string) => void;
 };
 
 /**
- * 🆘 질문·긴급 탭
- * 맨 위 원터치 긴급전화(112·119·1350) → 2열 카드(AI 질문 / 비자 D-Day / 사업장 변경·퇴직 / 원룸·부동산 / 전체 긴급연락처)
- * 채팅은 탭을 오가도 대화가 남도록 항상 마운트해 두고 display 로만 숨깁니다.
+ * 🆘 긴급 탭 — 정말 급한 것만
+ * 119·112·1350 원터치, 1345(통역) 카드, 오프라인 큰 글씨 카드,
+ * 산재·사고 / 임금 체불 / 병원 문진 / 전체 긴급연락처.
  */
-export function SafetyScreen({ request, onOpenSpeak }: Props) {
+export function SafetyScreen({ request, onOpenTab }: Props) {
   const { t, isRTL } = useLanguage();
+  const online = useOnlineStatus();
   const [view, setView] = useState<SafetyView>('home');
+  const [cardOpen, setCardOpen] = useState(false);
 
   useEffect(() => {
     if (!request || request.tab !== 'safety') return;
@@ -58,98 +58,132 @@ export function SafetyScreen({ request, onOpenSpeak }: Props) {
   const textAlign = isRTL ? 'right' : 'left';
   const textDir = isRTL ? urduText : null;
 
+  if (view === 'injured' || view === 'unpaid') {
+    return <UrgentScreen kind={view as UrgentKind} onBack={back} />;
+  }
+  if (view === 'contacts') {
+    return <EmergencyContactsScreen onBack={back} />;
+  }
+
   return (
     <View style={styles.screen}>
-      {view === 'home' ? (
-        <>
-          <Header title={t('hubSafetyTitle')} subtitle={t('appName')} />
-          <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-            <Text style={[styles.intro, { textAlign }, textDir]}>{t('hubSafetySub')}</Text>
+      <Header title={t('hubSafetyTitle')} subtitle={t('appName')} />
 
-            <View style={[styles.emBar, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
-              {QUICK_CALLS.map((item) => (
-                <Pressable
-                  key={item.number}
-                  onPress={() =>
-                    placeCall(item.number, {
-                      title: t('callConfirmTitle'),
-                      body: t('callConfirmBody', { name: t(item.labelKey), number: item.number }),
-                      cancel: t('cancel'),
-                      confirm: t('call'),
-                      failure: t('callFailed', { number: item.number }),
-                    })
-                  }
-                  accessibilityRole="button"
-                  accessibilityLabel={`${item.number} ${t(item.labelKey)}`}
-                  style={({ pressed }) => [
-                    styles.emButton,
-                    item.tone === 'police' && styles.emPolice,
-                    item.tone === 'danger' && styles.emDanger,
-                    item.tone === 'labor' && styles.emLabor,
-                    pressed && { opacity: 0.85 },
-                  ]}
-                >
-                  <Text style={styles.emEmoji}>{item.emoji}</Text>
-                  <Text style={styles.emNumber}>{item.number}</Text>
-                  <Text style={styles.emLabel} numberOfLines={1}>
-                    {t(item.labelKey)}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+        <Text style={[styles.intro, { textAlign }, textDir]}>{t('hubSafetySub')}</Text>
 
-            {onOpenSpeak ? (
-              <Pressable
-                onPress={onOpenSpeak}
-                accessibilityRole="button"
-                style={({ pressed }) => [
-                  styles.speakBanner,
-                  { flexDirection: isRTL ? 'row-reverse' : 'row' },
-                  pressed && { opacity: 0.85 },
-                ]}
-              >
-                <Text style={styles.speakEmoji}>🔊</Text>
-                <View style={styles.speakBox}>
-                  <Text style={[styles.speakTitle, { textAlign }, textDir]}>
-                    {t('speakQuickCardTitle')}
-                  </Text>
-                  <Text style={[styles.speakDesc, { textAlign }, textDir]}>
-                    {t('speakQuickCardDesc')}
-                  </Text>
-                </View>
-                <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={16} color={colors.primary} />
-              </Pressable>
-            ) : null}
+        {!online ? (
+          <View style={styles.offlineStrip}>
+            <Text style={styles.offlineText}>{`📴 ${t('offlineBanner')}`}</Text>
+          </View>
+        ) : null}
 
-            <HubGrid>
-              {HUB_CARDS.safety.map((card, index) => (
-                <HubTile
-                  key={card.key}
-                  card={card}
-                  wide={
-                    index === HUB_CARDS.safety.length - 1 && HUB_CARDS.safety.length % 2 === 1
-                  }
-                  onPress={() => {
-                    const next = VIEW_BY_KEY[card.key];
-                    if (next) setView(next);
-                  }}
-                />
-              ))}
-            </HubGrid>
+        <View style={styles.heroBox}>
+          <Text style={[styles.heroTitle, { textAlign }, textDir]}>{t('safetyHeroTitle')}</Text>
+          <Text style={[styles.heroSub, { textAlign }, textDir]}>{t('safetyHeroSub')}</Text>
+        </View>
 
-            <Text style={[styles.notice, { textAlign }, textDir]}>{t('disclaimer')}</Text>
-          </ScrollView>
-        </>
-      ) : null}
+        <View style={[styles.emBar, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
+          {QUICK_CALLS.map((item) => (
+            <Pressable
+              key={item.number}
+              onPress={() =>
+                placeCall(item.number, {
+                  title: t('callConfirmTitle'),
+                  body: t('callConfirmBody', { name: t(item.labelKey), number: item.number }),
+                  cancel: t('cancel'),
+                  confirm: t('call'),
+                  failure: t('callFailed', { number: item.number }),
+                })
+              }
+              accessibilityRole="button"
+              accessibilityLabel={`${item.number} ${t(item.labelKey)}`}
+              style={({ pressed }) => [
+                styles.emButton,
+                item.tone === 'police' && styles.emPolice,
+                item.tone === 'danger' && styles.emDanger,
+                item.tone === 'labor' && styles.emLabor,
+                pressed && { opacity: 0.85 },
+              ]}
+            >
+              <Text style={styles.emEmoji}>{item.emoji}</Text>
+              <Text style={styles.emNumber}>{item.number}</Text>
+              <Text style={styles.emLabel} numberOfLines={1}>
+                {t(item.labelKey)}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
 
-      {view === 'visa' ? <VisaScreen onBack={back} /> : null}
-      {view === 'jobchange' ? <JobChangeScreen onBack={back} /> : null}
-      {view === 'housing' ? <HousingBoardScreen onBack={back} /> : null}
-      {view === 'contacts' ? <EmergencyContactsScreen onBack={back} /> : null}
+        {/* 1345 통역 — 운영시간·기준일을 함께 */}
+        <View style={styles.h1345}>
+          <View style={[styles.h1345Top, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
+            <Text style={styles.h1345Number}>1345</Text>
+            <Text style={[styles.h1345Name, { textAlign }, textDir]} numberOfLines={2}>
+              {t('interpretName')}
+            </Text>
+            <Pressable
+              onPress={() =>
+                placeCall('1345', {
+                  title: t('callConfirmTitle'),
+                  body: t('callConfirmBody', { name: t('interpretName'), number: '1345' }),
+                  cancel: t('cancel'),
+                  confirm: t('call'),
+                  failure: t('callFailed', { number: '1345' }),
+                })
+              }
+              accessibilityRole="button"
+              accessibilityLabel="1345"
+              style={({ pressed }) => [styles.roundCall, pressed && { opacity: 0.85 }]}
+            >
+              <Ionicons name="call" size={16} color={colors.white} />
+            </Pressable>
+          </View>
+          <Text style={[styles.h1345Hours, { textAlign }, textDir]}>{t('interpretHours')}</Text>
+          <Text style={[styles.h1345When, { textAlign }, textDir]}>{t('interpretNote')}</Text>
+          <TrustBadge id="h1345" />
+        </View>
 
-      <View style={[styles.fill, view !== 'chat' && styles.hidden]}>
-        <ChatScreen onBack={back} />
-      </View>
+        {/* 오프라인 큰 글씨 카드 */}
+        <Pressable
+          onPress={() => setCardOpen(true)}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.offlineButton, pressed && { opacity: 0.9 }]}
+        >
+          <Text style={styles.offlineIcon}>🪪</Text>
+          <View style={styles.offlineBox}>
+            <Text style={[styles.offlineTitle, { textAlign }, textDir]}>{t('offlineCardTitle')}</Text>
+            <Text style={[styles.offlineSub, { textAlign }, textDir]}>{t('offlineCardSub')}</Text>
+          </View>
+          <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={16} color="rgba(255,255,255,0.7)" />
+        </Pressable>
+
+        <HubGrid>
+          {HUB_CARDS.safety.map((card, index) => (
+            <HubTile
+              key={card.key}
+              card={card}
+              wide={index === HUB_CARDS.safety.length - 1 && HUB_CARDS.safety.length % 2 === 1}
+              onPress={() => {
+                if (card.go) {
+                  onOpenTab?.(card.go.tab, card.go.key);
+                  return;
+                }
+                const next = VIEW_BY_KEY[card.key];
+                if (next) setView(next);
+              }}
+            />
+          ))}
+        </HubGrid>
+
+        <View style={styles.trustCard}>
+          <TrustNote text={t('trustNote')} />
+        </View>
+
+        <Text style={[styles.notice, { textAlign }, textDir]}>{t('disclaimer')}</Text>
+      </ScrollView>
+
+      <EmergencyCardModal visible={cardOpen} onClose={() => setCardOpen(false)} />
     </View>
   );
 }
@@ -159,8 +193,31 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: { padding: spacing.lg, paddingBottom: spacing.xxl },
   intro: { fontSize: 11.5, lineHeight: 18, color: colors.textMuted, marginBottom: spacing.md },
-  fill: { flex: 1 },
-  hidden: { display: 'none' },
+
+  offlineStrip: {
+    backgroundColor: '#FFFBEB',
+    borderWidth: 1,
+    borderColor: '#FDE68A',
+    borderRadius: radius.sm + 2,
+    paddingVertical: 7,
+    paddingHorizontal: 10,
+    marginBottom: spacing.md,
+  },
+  offlineText: { fontSize: 10.5, lineHeight: 16, fontWeight: '700', color: '#92400E' },
+
+  heroBox: {
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#FECACA',
+    borderLeftWidth: 4,
+    borderLeftColor: colors.danger,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+  },
+  heroTitle: { fontSize: 13.5, fontWeight: '900', color: '#991B1B' },
+  heroSub: { fontSize: 10.5, lineHeight: 16, color: '#7F1D1D', marginTop: 3 },
+
   emBar: { gap: spacing.sm, marginBottom: spacing.md },
   emButton: {
     flex: 1,
@@ -177,20 +234,51 @@ const styles = StyleSheet.create({
   emEmoji: { fontSize: 15 },
   emNumber: { fontSize: 17, fontWeight: '800', color: colors.text, marginTop: 1 },
   emLabel: { fontSize: 10, fontWeight: '700', color: colors.textMuted, marginTop: 1 },
-  speakBanner: {
-    alignItems: 'center',
-    gap: spacing.sm,
+
+  h1345: {
     backgroundColor: colors.surface,
-    borderRadius: radius.md,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.primarySoft,
+    borderColor: colors.border,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.md,
-    ...shadow.card,
   },
-  speakEmoji: { fontSize: 19 },
-  speakBox: { flex: 1 },
-  speakTitle: { fontSize: 12.5, fontWeight: '800', color: colors.text },
-  speakDesc: { fontSize: 10.5, lineHeight: 15, color: colors.textMuted, marginTop: 1 },
+  h1345Top: { alignItems: 'center', gap: spacing.sm },
+  h1345Number: { fontSize: 22, fontWeight: '900', color: colors.primaryDark, letterSpacing: -0.5 },
+  h1345Name: { flex: 1, fontSize: 12, fontWeight: '800', color: colors.text },
+  roundCall: {
+    width: 34,
+    height: 34,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  h1345Hours: { fontSize: 11.5, fontWeight: '800', color: colors.primaryDark, marginTop: 6 },
+  h1345When: { fontSize: 10.5, lineHeight: 16, color: colors.textMuted, marginTop: 4 },
+
+  offlineButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+    backgroundColor: '#0F172A',
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
+    marginBottom: spacing.md,
+  },
+  offlineIcon: { fontSize: 20 },
+  offlineBox: { flex: 1 },
+  offlineTitle: { fontSize: 12.5, fontWeight: '800', color: colors.white },
+  offlineSub: { fontSize: 10, color: 'rgba(255,255,255,0.72)', marginTop: 1 },
+
+  trustCard: {
+    backgroundColor: colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    padding: spacing.sm + 2,
+    marginTop: spacing.xs,
+  },
   notice: { fontSize: 11, lineHeight: 18, color: colors.textFaint, marginTop: spacing.sm },
 });

@@ -432,6 +432,10 @@ export function DocumentAnalyzerScreen({ onBack, onOpenContract }: Props) {
           <Text style={[styles.premiumBody, { textAlign }, textDir]}>{t('docPremiumBody')}</Text>
         </View>
 
+        <View style={styles.aiNoticeBox}>
+          <Text style={[styles.aiNotice, { textAlign }, textDir]}>{t('aiDocNotice')}</Text>
+        </View>
+
         <Text style={[styles.notice, { textAlign }, textDir]}>{t('disclaimer')}</Text>
       </ScrollView>
 
@@ -582,6 +586,15 @@ const styles = StyleSheet.create({
   previewBox: { marginTop: spacing.md },
   preview: { width: '100%', height: 180, borderRadius: radius.md, backgroundColor: colors.border },
   previewNote: { fontSize: 11, color: colors.textFaint, marginTop: 6 },
+  aiNotice: { fontSize: 10.5, lineHeight: 16, color: colors.textMuted, marginTop: 8 },
+  aiNoticeBox: {
+    backgroundColor: '#FFFBEB',
+    borderWidth: 1,
+    borderColor: '#FDE68A',
+    borderRadius: radius.sm + 2,
+    padding: spacing.sm + 2,
+    marginTop: spacing.sm,
+  },
   analyzeButton: {
     marginTop: spacing.sm,
     flexDirection: 'row',

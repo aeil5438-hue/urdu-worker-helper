@@ -37,9 +37,14 @@ const PROVIDER_LABEL: Record<AiProviderName, 'answeredByLocal' | 'answeredByGemi
   proxy: 'answeredByProxy',
 };
 
-type Props = { onBack?: () => void };
+type Props = {
+  onBack?: () => void;
+  /** 검색·FAQ에서 넘어올 때 자동으로 물어 볼 질문 (한 번만 전송) */
+  initialQuestion?: string | null;
+  onQuestionSent?: () => void;
+};
 
-export function ChatScreen({ onBack }: Props = {}) {
+export function ChatScreen({ onBack, initialQuestion, onQuestionSent }: Props = {}) {
   const { lang, bi, isRTL, t } = useLanguage();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
@@ -111,6 +116,15 @@ export function ChatScreen({ onBack }: Props = {}) {
     setMessages([{ id: 'greeting', role: 'assistant', text: t('chatWelcome') }]);
     setInput('');
   }, [t]);
+
+  // 검색 결과·FAQ에서 넘긴 질문은 자동으로 한 번 보냅니다.
+  const sentInitial = useRef<string | null>(null);
+  useEffect(() => {
+    if (!initialQuestion || !initialQuestion.trim()) return;
+    if (sentInitial.current === initialQuestion) return;
+    sentInitial.current = initialQuestion;
+    send(initialQuestion).finally(() => onQuestionSent?.());
+  }, [initialQuestion, onQuestionSent, send]);
 
   const mode = getAiMode();
   const modeBanner =

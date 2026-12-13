@@ -107,7 +107,7 @@ export const EMERGENCY_GROUPS: EmergencyGroup[] = [
           ur: 'ویزا، اقامت، رجسٹریشن، مترجم، عام معلومات',
           ko: '비자·체류·외국인등록·통역·생활 안내',
         },
-        hours: { ur: '24 گھنٹے', ko: '24시간' },
+        hours: { ur: 'پیر تا جمعہ 09:00–22:00 (فون چارج)', ko: '평일 09:00~22:00 · 유료' },
         tone: 'info',
         icon: 'globe-outline',
       },

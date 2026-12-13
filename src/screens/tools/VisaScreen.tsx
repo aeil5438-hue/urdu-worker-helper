@@ -6,6 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BackButton } from '../../components/BackButton';
 import { FormField } from '../../components/FormField';
 import { Header } from '../../components/Header';
+import { TrustBadge } from '../../components/TrustBadge';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { colors, radius, shadow, spacing, urduText } from '../../theme/theme';
 import {
@@ -95,6 +96,9 @@ export function VisaScreen({ onBack }: Props) {
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={[styles.intro, { textAlign }, textDir]}>{t('visaIntro')}</Text>
+        <View style={styles.trustRow}>
+          <TrustBadge id="visa" />
+        </View>
 
         <View style={styles.card}>
           <FormField
@@ -219,6 +223,7 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: { padding: spacing.lg, paddingBottom: spacing.xxl },
   intro: { fontSize: 13, lineHeight: 21, color: colors.textMuted, marginBottom: spacing.md },
+  trustRow: { marginTop: -spacing.sm, marginBottom: spacing.md },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,

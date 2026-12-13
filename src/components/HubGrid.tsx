@@ -21,10 +21,13 @@ type TileProps = {
   onPress: () => void;
   /** 한 줄 전체를 쓰는 카드 */
   wide?: boolean;
+  /** 즐겨찾기 상태 (넘기면 카드 오른쪽 위에 별이 생깁니다) */
+  favorite?: boolean;
+  onToggleFavorite?: () => void;
 };
 
-export function HubTile({ card, onPress, wide = false }: TileProps) {
-  const { bi, isRTL } = useLanguage();
+export function HubTile({ card, onPress, wide = false, favorite, onToggleFavorite }: TileProps) {
+  const { t, bi, isRTL } = useLanguage();
   const textAlign = isRTL ? 'right' : 'left';
   const textDir = isRTL ? urduText : null;
 
@@ -39,6 +42,19 @@ export function HubTile({ card, onPress, wide = false }: TileProps) {
         pressed && styles.tilePressed,
       ]}
     >
+      {onToggleFavorite ? (
+        <Pressable
+          onPress={onToggleFavorite}
+          accessibilityRole="button"
+          accessibilityLabel={favorite ? t('a11yUnfavorite') : t('a11yFavorite')}
+          accessibilityState={{ selected: favorite }}
+          hitSlop={8}
+          style={styles.starButton}
+        >
+          <Text style={[styles.star, favorite && styles.starOn]}>{favorite ? '★' : '☆'}</Text>
+        </Pressable>
+      ) : null}
+
       <View style={[styles.tileTop, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
         <View style={styles.emojiBox}>
           <Text style={styles.emoji}>{card.emoji}</Text>
@@ -84,6 +100,18 @@ const styles = StyleSheet.create({
     minHeight: 142,
     ...shadow.card,
   },
+  starButton: {
+    position: 'absolute',
+    top: 2,
+    right: 4,
+    zIndex: 2,
+    width: 26,
+    height: 26,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  star: { fontSize: 15, lineHeight: 18, color: colors.textFaint },
+  starOn: { color: colors.accent },
   tileHalf: { width: '48.5%' },
   tileWide: { width: '100%', minHeight: 116 },
   tilePressed: { opacity: 0.9, borderColor: colors.primarySoft },

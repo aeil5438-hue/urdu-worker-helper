@@ -18,7 +18,7 @@ const TABS: {
 }[] = [
   { key: 'home', icon: 'home-outline', activeIcon: 'home', labelKey: 'tabHome' },
   { key: 'pay', icon: 'briefcase-outline', activeIcon: 'briefcase', labelKey: 'tabPay' },
-  { key: 'learn', icon: 'book-outline', activeIcon: 'book', labelKey: 'tabLearn' },
+  { key: 'learn', icon: 'compass-outline', activeIcon: 'compass', labelKey: 'tabLearn' },
   { key: 'life', icon: 'restaurant-outline', activeIcon: 'restaurant', labelKey: 'tabLife' },
   { key: 'safety', icon: 'shield-checkmark-outline', activeIcon: 'shield-checkmark', labelKey: 'tabSafety' },
 ];
