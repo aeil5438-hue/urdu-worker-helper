@@ -120,7 +120,10 @@ export function ChatScreen({ onBack, initialQuestion, onQuestionSent }: Props = 
   // 검색 결과·FAQ에서 넘긴 질문은 자동으로 한 번 보냅니다.
   const sentInitial = useRef<string | null>(null);
   useEffect(() => {
-    if (!initialQuestion || !initialQuestion.trim()) return;
+    if (!initialQuestion || !initialQuestion.trim()) {
+      sentInitial.current = null;
+      return;
+    }
     if (sentInitial.current === initialQuestion) return;
     sentInitial.current = initialQuestion;
     send(initialQuestion).finally(() => onQuestionSent?.());

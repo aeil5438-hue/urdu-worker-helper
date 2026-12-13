@@ -63,7 +63,7 @@ type Props = {
  * 탭별로 묶어 보여 주고, 체크리스트·AI 질문은 홈 안에서 엽니다.
  */
 export function HomeScreen({ active, onOpen, request }: Props) {
-  const { t, bi, isRTL } = useLanguage();
+  const { t, bi, isRTL, lang } = useLanguage();
   const online = useOnlineStatus();
   const [view, setView] = useState<HomeView>('hub');
   const [filter, setFilter] = useState<StageFilter>(STAGES[0].id);
@@ -182,7 +182,7 @@ export function HomeScreen({ active, onOpen, request }: Props) {
         return;
       }
       if (result.kind === 'faq') {
-        askAi(result.title.ko);
+        askAi(result.title[lang]);
         return;
       }
       if (result.kind === 'guide') {
@@ -191,7 +191,7 @@ export function HomeScreen({ active, onOpen, request }: Props) {
       }
       onOpen('learn', 'speak');
     },
-    [askAi, bi, onOpen, openCard, t],
+    [askAi, bi, lang, onOpen, openCard, t],
   );
 
   const textAlign = isRTL ? 'right' : 'left';
