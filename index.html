@@ -3756,15 +3756,48 @@
       { id: 'namaste', name: { ur: 'نمستے ہیونڈے', ko: '나마스테 해운대점' }, area: 'busan', kind: 'restaurant', cert: 'self', address: '부산 해운대구 해운대해변로265번길 7', phone: '051-746-1946', lat: 35.16022, lng: 129.16061 }
     ];
 
-    const HALAL_AREA_LABEL = {
-      all: { ur: 'سب', ko: '전체' },
-      seoul: { ur: 'سیول ایتھوون', ko: '서울 이태원' },
-      ansan: { ur: 'انسان', ko: '안산' },
-      hwaseong: { ur: 'ہواسونگ', ko: '화성' },
-      changwon: { ur: 'چانگوون', ko: '창원' },
-      gimhae: { ur: 'گمہے', ko: '김해' },
-      busan: { ur: 'بوسان', ko: '부산' }
+    /**
+     * 지역 선택(권역) — 2026-12-19: 기기 위치(GPS) 조회를 완전히 빼고
+     * 이용자가 직접 고른 지역으로 모스크·무료진료소·할랄 음식점 목록을 거릅니다.
+     */
+    const HALAL_AREA_ZONE = { seoul: 'seoul', ansan: 'seoul', hwaseong: 'seoul', changwon: 'gyeongnam', gimhae: 'gyeongnam', busan: 'busan' };
+    const KOREA_ZONES = {
+      all: { label: { ur: 'سب', ko: '전체' }, hint: '' },
+      seoul: { label: { ur: 'سیول/دارالحکومت علاقہ', ko: '서울/수도권' }, hint: '서울' },
+      gyeongnam: { label: { ur: 'چانگوون/گیانگنام', ko: '창원/경남' }, hint: '창원' },
+      busan: { label: { ur: 'بوسان/السان', ko: '부산·울산' }, hint: '부산' },
+      daegu: { label: { ur: 'ڈائے گو/گیانگبوک', ko: '대구/경북' }, hint: '대구' },
+      chungcheong: { label: { ur: 'چنگچونگ', ko: '충청' }, hint: '대전' },
+      honam: { label: { ur: 'ہونام', ko: '호남' }, hint: '광주' }
     };
+    const ZONE_TEXT = {
+      title: { ur: 'علاقہ منتخب کریں', ko: '지역 선택' },
+      hint: { ur: 'علاقہ منتخب کریں — لوکیشن (GPS) استعمال نہیں ہوتی۔', ko: '지역을 고르면 해당 지역의 할랄 음식점·모스크·무료진료소를 보여 드립니다. 위치정보(GPS)는 사용하지 않습니다.' },
+      emptyMosque: { ur: 'اس علاقے کی مسجد ابھی درج نہیں ہے۔ قومی مشورہ 1345 (مترجم) یا نقشہ تلاش استعمال کریں۔', ko: '이 지역의 모스크는 아직 등록되어 있지 않습니다. 1345(통역) 상담이나 지도 검색을 이용하세요.' },
+      emptyHalal: { ur: 'اس علاقے کے حلال ریسٹورنٹ یا مارٹ ابھی درج نہیں ہیں۔ اوپر نقشہ تلاش سے قریبی جگہیں دیکھیں۔', ko: '이 지역의 할랄 음식점·마트는 아직 등록되어 있지 않습니다. 위의 지도 검색으로 주변을 확인해 보세요.' }
+    };
+    function zoneFromAddress(address) {
+      const text = String(address || '');
+      if (/서울|경기|인천/.test(text)) return 'seoul';
+      if (/경남|창원|김해|양산|울산/.test(text)) return 'gyeongnam';
+      if (/부산/.test(text)) return 'busan';
+      if (/대구|경북/.test(text)) return 'daegu';
+      if (/충청|대전|충남|충북|세종/.test(text)) return 'chungcheong';
+      if (/호남|광주|전라|전남|전북/.test(text)) return 'honam';
+      return '';
+    }
+    function zoneBarHtml() {
+      return `<div class="place-meta" style="margin-bottom:4px;"><b>${escHtml(bi(ZONE_TEXT.title))}</b> · ${escHtml(bi(ZONE_TEXT.hint))}</div>` +
+        `<div class="chip-scroll">` +
+        Object.keys(KOREA_ZONES).map(key => `<button class="mini-chip ${selectedZone === key ? 'active' : ''}" onclick="setZone('${key}')">${escHtml(bi(KOREA_ZONES[key].label))}</button>`).join('') +
+        `</div>`;
+    }
+    function setZone(zone) {
+      selectedZone = KOREA_ZONES[zone] ? zone : 'all';
+      renderMosquePanel();
+      renderClinicPanel();
+      renderHalal();
+    }
 
     /* ══════════ 제휴·추천인 설정 (AFFILIATE_CONFIG) ══════════
        송금·유심 제휴 주소와 추천인 코드는 여기 한 곳에서만 고치면 됩니다. (2026-12-04 조사 반영)
@@ -4004,10 +4037,7 @@
 
     let prayerRegion = 'gyeongnam';
     let prayerMonth = new Date().getMonth() + 1;
-    let halalArea = 'all';
-    let halalCoords = null;
-    let halalStatus = '';
-    let halalLoading = false;
+    let selectedZone = 'all';
     let payState = Object.assign(
       { hourly: 10320, monthlyHours: 209, overtime: 0, night: 0, holiday: 0, dorm: 0, meal: 0, months: 12, insurance: true },
       JSON.parse(localStorage.getItem('urdu_pay_inputs') || '{}')
@@ -4402,8 +4432,10 @@
         map: { ur: 'نقشہ', ko: '지도' },
         call: { ur: 'کال', ko: '전화' }
       };
-      let html = '';
-      MOSQUES.forEach(mosque => {
+      const list = MOSQUES.filter(mosque => selectedZone === 'all' || zoneFromAddress(mosque.address) === selectedZone);
+      let html = zoneBarHtml();
+      if (list.length === 0) html += `<div class="info-box">${escHtml(bi(ZONE_TEXT.emptyMosque))}</div>`;
+      list.forEach(mosque => {
         html += `<div class="place-item">
           <div class="place-name">${escHtml(bi(mosque.name))} <span class="tag soft">${escHtml(bi(mosque.city))}</span></div>
           <div class="place-meta">${escHtml(mosque.address)}</div>
@@ -4498,8 +4530,14 @@
       let html = `<div class="seg-row">${seg('symptom', L.segSymptom)}${seg('free', L.segFree)}</div>`;
 
       if (clinicView === 'free') {
+        const zoneClinics = CLINICS.filter(clinic => {
+          if (selectedZone === 'all') return true;
+          const clinicZone = zoneFromAddress(clinic.address);
+          return !clinicZone || clinicZone === selectedZone;
+        });
+        html += zoneBarHtml();
         html += `<div class="place-meta" style="margin-bottom:8px;">${escHtml(L.freeNote)}</div>`;
-        CLINICS.forEach(clinic => {
+        zoneClinics.forEach(clinic => {
           html += `<div class="place-item">
             <div class="place-name">${escHtml(bi(clinic.name))}</div>
             <div class="place-meta">${escHtml(clinic.address)}</div>
@@ -4581,26 +4619,17 @@
 
     function setPrayerRegion(id) { prayerRegion = id; renderPrayerPanel(); }
     function setPrayerMonth(month) { prayerMonth = month; renderPrayerPanel(); }
-    function setHalalArea(area) { halalArea = area; renderHalal(); }
-
-    function distanceKm(a, b) {
-      const R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLng = (b.lng - a.lng) * Math.PI / 180;
-      const la1 = a.lat * Math.PI / 180, la2 = b.lat * Math.PI / 180;
-      const h = Math.sin(dLat / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dLng / 2) ** 2;
-      return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
-    }
-
-    function halalMapLinks(coords) {
-      const center = coords ? `&center=${coords.lat},${coords.lng}` : '';
+    function halalMapLinks() {
+      const hint = selectedZone === 'all' ? '' : ' ' + (KOREA_ZONES[selectedZone].hint || '');
       const rows = [
-        { query: '할랄 음식점', label: { ur: 'حلال ریستوران', ko: '할랄 음식점' } },
-        { query: '할랄 마트', label: { ur: 'حلال مارٹ', ko: '할랄 마트' } }
+        { query: '할랄 음식점' + hint, label: { ur: 'حلال ریسٹورنٹ', ko: '할랄 음식점' } },
+        { query: '할랄 마트' + hint, label: { ur: 'حلال مارٹ', ko: '할랄 마트' } }
       ];
       return rows.map(row => {
         const q = encodeURIComponent(row.query);
         return `<div class="place-meta" style="margin-top:6px;">${escHtml(bi(row.label))}</div>` +
           `<div class="place-actions">` +
-          `<a class="btn-soft" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}${center}">Google Maps</a>` +
+          `<a class="btn-soft" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">Google Maps</a>` +
           `<a class="btn-soft" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${q}">네이버지도</a>` +
           `<a class="btn-soft" target="_blank" rel="noopener" href="https://map.kakao.com/link/search/${q}">카카오맵</a>` +
           `</div>`;
@@ -4611,14 +4640,9 @@
       const box = document.getElementById('halal-body');
       if (!box) return;
       const L = {
-        intro: { ur: 'بٹن دبائیں تو موجودہ لوکیشن سے 5 کلومیٹر کے اندر حلال ریستوران/مارٹ کی فہرست اور نقشہ لنکس ملیں گے۔ لوکیشن کی اجازت نہ ہو تو نیچے نمایاں علاقوں کی فہرست استعمال کریں۔', ko: '버튼을 누르면 현재 위치 기준 반경 5km의 할랄 음식점·마트 목록과 지도 링크를 보여 드립니다. 위치 권한이 없어도 아래 대표 지역 목록을 쓸 수 있습니다.' },
-        find: { ur: 'میری لوکیشن سے تلاش کریں', ko: '내 위치로 주변 찾기' },
-        loading: { ur: 'لوکیشن حاصل کی جا رہی ہے…', ko: '위치를 확인하는 중…' },
-        denied: { ur: 'لوکیشن کی اجازت نہیں ملی۔ نیچے کی فہرست یا نقشہ لنکس استعمال کریں۔', ko: '위치 권한이 없어 대표 목록과 지도 링크를 보여 드립니다.' },
-        fail: { ur: 'لوکیشن دستیاب نہیں۔ نیچے کی فہرست استعمال کریں۔', ko: '위치를 확인하지 못했습니다. 대표 목록을 이용하세요.' },
-        unsupported: { ur: 'اس آلے میں لوکیشن سپورٹ نہیں۔', ko: '이 기기에서는 위치 기능을 지원하지 않습니다.' },
-        near: { ur: 'آپ کے قریب (اندازاً)', ko: '내 위치 기준 거리순' },
-        seed: { ur: 'نمایاں علاقوں کی فہرست', ko: '대표 지역 추천 목록' },
+        intro: { ur: 'اپنا علاقہ منتخب کریں تو اسی علاقے کے حلال ریسٹورنٹ اور مارٹ نظر آئیں گے۔ لوکیشن (GPS) استعمال نہیں ہوتی۔', ko: '지역을 고르면 그 지역의 할랄 음식점·마트를 보여 드립니다. 위치정보(GPS)는 사용하지 않습니다.' },
+        seed: { ur: 'منتخب علاقے کی فہرست', ko: '선택 지역 목록' },
+        empty: { ur: 'اس علاقے کے حلال ریسٹورنٹ یا مارٹ ابھی درج نہیں ہیں۔ اوپر نقشہ تلاش سے قریبی جگہیں دیکھیں۔', ko: '이 지역의 할랄 음식점·마트는 아직 등록되어 있지 않습니다. 위의 지도 검색으로 주변을 확인해 보세요.' },
         maps: { ur: 'نقشے میں تلاش کریں', ko: '지도에서 검색' },
         tips: { ur: 'حلال تصدیق کے نکات', ko: '할랄 확인 팁' },
         tip1: { ur: 'دروازے پر KMF سرٹیفکیٹ دیکھیں', ko: '매장에 KMF 인증서가 있는지 확인' },
@@ -4626,37 +4650,29 @@
         tip3: { ur: 'شراب فروخت ہوتی ہے؟ پوچھیں', ko: '주류 판매 여부를 확인하세요' },
         tip4: { ur: 'کھانے سے پہلے «حلال گوشت ہے؟» پوچھیں', ko: '주문 전 "할랄 고기예요?"라고 물어보세요' },
         note: { ur: 'فہرست صرف رہنمائی کے لیے ہے؛ حلال کی حتمی تصدیق دکان پر کریں۔', ko: '목록은 참고용이며 할랄 여부는 매장에서 최종 확인하세요.' },
-        tipDefault: { ur: 'سور کا گوشت، شراب اور حلال سرٹیفکیٹ دکان پر چیک کریں۔', ko: '돼지고기·주류 여부와 할랄 인증을 매장에서 확인하세요.' },
-        km: { ur: 'کلومیٹر', ko: 'km' }
+        tipDefault: { ur: 'سور کا گوشت، شراب اور حلال سرٹیفکیٹ دکان پر چیک کریں۔', ko: '돼지고기·주류 여부와 할랄 인증을 매장에서 확인하세요.' }
       };
       const certText = cert => cert === 'kmf' ? { ur: 'KMF تصدیق', ko: 'KMF 인증' } : cert === 'muslim' ? { ur: 'مسلم کی طرف سے', ko: '무슬림 운영' } : { ur: 'خود تصدیق', ko: '자체 인증' };
       const kindText = kind => kind === 'mart' ? { ur: 'مارٹ', ko: '마트' } : { ur: 'ریستوران', ko: '식당' };
 
       let html = `<div class="tool-card">
         <div class="place-meta" style="margin-bottom:8px;">${escHtml(bi(L.intro))}</div>
-        <button class="btn-primary" onclick="findNearbyHalal()">📍 ${escHtml(halalLoading ? bi(L.loading) : bi(L.find))}</button>`;
-      if (halalStatus) html += `<div class="info-box">${escHtml(halalStatus)}</div>`;
-      if (halalCoords) html += `<div class="place-meta">${halalCoords.lat.toFixed(4)}, ${halalCoords.lng.toFixed(4)}</div>`;
-      html += `<div class="place-actions">${halalMapLinks(halalCoords)}</div></div>`;
+        ${zoneBarHtml()}
+        <div class="place-meta" style="margin:8px 0 2px;"><b>${escHtml(bi(L.maps))}</b></div>
+        ${halalMapLinks()}</div>`;
 
       // 스폰서 슬롯: 목록 최상단, [추천 · Sponsor] 배지 + 점선 테두리로 공익 정보와 분리
       html += sponsorSlotHtml();
 
-      let list = HALAL_PLACES.slice();
-      if (halalCoords) {
-        list = list.map(p => Object.assign({}, p, { dist: distanceKm(halalCoords, { lat: p.lat, lng: p.lng }) })).sort((a, b) => a.dist - b.dist);
-      }
-      if (halalArea !== 'all') list = list.filter(p => p.area === halalArea);
-
-      html += `<div class="chip-scroll">` +
-        Object.keys(HALAL_AREA_LABEL).map(key => `<button class="mini-chip ${halalArea === key ? 'active' : ''}" onclick="setHalalArea('${key}')">${escHtml(bi(HALAL_AREA_LABEL[key]))}</button>`).join('') + `</div>`;
-      html += `<div class="place-meta" style="margin-bottom:6px;">${escHtml(bi(halalCoords ? L.near : L.seed))}</div>`;
+      const list = HALAL_PLACES.filter(place => selectedZone === 'all' || HALAL_AREA_ZONE[place.area] === selectedZone);
+      const zoneName = bi(KOREA_ZONES[selectedZone].label);
+      html += `<div class="place-meta" style="margin:10px 0 6px;"><b>${escHtml(bi(L.seed))}</b> · ${escHtml(zoneName)} (${list.length})</div>`;
+      if (list.length === 0) html += `<div class="info-box">${escHtml(bi(L.empty))}</div>`;
 
       list.forEach(place => {
         const phone = place.phone ? `<a class="btn-soft" href="tel:${place.phone.replace(/[^0-9]/g, '')}">📞 ${place.phone}</a>` : '';
-        const dist = typeof place.dist === 'number' ? `<span class="tag soft">${place.dist.toFixed(1)}${bi(L.km)}</span>` : '';
         html += `<div class="place-item">
-          <div class="place-name">${escHtml(bi(place.name))} ${dist}</div>
+          <div class="place-name">${escHtml(bi(place.name))}</div>
           <div style="margin-top:3px;"><span class="tag">${escHtml(bi(certText(place.cert)))}</span><span class="tag soft">${escHtml(bi(kindText(place.kind)))}</span></div>
           <div class="place-meta">${escHtml(place.address)}</div>
           <div class="place-meta">${escHtml(bi(L.tipDefault))}</div>
@@ -4752,33 +4768,6 @@
 
     function closeCouponModal() {
       document.getElementById('coupon-modal').classList.remove('open');
-    }
-
-    function findNearbyHalal() {
-      if (!navigator.geolocation) {
-        halalStatus = currentLang === 'ur' ? 'اس آلے میں لوکیشن سپورٹ نہیں۔' : '이 기기에서는 위치 기능을 지원하지 않습니다.';
-        renderHalal();
-        return;
-      }
-      halalLoading = true;
-      halalStatus = '';
-      renderHalal();
-      navigator.geolocation.getCurrentPosition(
-        position => {
-          halalCoords = { lat: position.coords.latitude, lng: position.coords.longitude };
-          halalLoading = false;
-          halalStatus = '';
-          renderHalal();
-        },
-        error => {
-          halalLoading = false;
-          halalStatus = error && error.code === 1
-            ? (currentLang === 'ur' ? 'لوکیشن کی اجازت نہیں ملی۔ نیچے کی فہرست یا نقشہ لنکس استعمال کریں۔' : '위치 권한이 없어 대표 목록과 지도 링크를 보여 드립니다.')
-            : (currentLang === 'ur' ? 'لوکیشن دستیاب نہیں۔ نیچے کی فہرست استعمال کریں۔' : '위치를 확인하지 못했습니다. 대표 목록을 이용하세요.');
-          renderHalal();
-        },
-        { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
-      );
     }
 
     /* ── 4) 비자·여권 D-Day ── */
@@ -7516,8 +7505,8 @@
               {
                 title: { ur: '2) منزل تلاش کریں', ko: '2) 목적지 검색' },
                 body: {
-                  ur: 'اوپر سرچ باکس میں کورین پتہ یا جگہ کا نام لکھیں (مثلاً «창원역»، «평화마을아파트»)۔ پتہ معلوم نہ ہو تو «현재 위치» سے اپنی جگہ دیکھیں۔',
-                  ko: '위 검색창에 한국어 주소나 장소 이름(예: 창원역)을 입력합니다. 주소를 모르면 현재 위치 버튼으로 내 자리를 확인하세요.',
+                  ur: 'اوپر سرچ باکس میں کورین پتہ یا جگہ کا نام لکھیں (مثلاً «창원역»، «평화마을아파트»)۔ پتہ معلوم نہ ہو تو نیویگیشن ایپ کے «현재 위치» بٹن سے اپنی جگہ دیکھیں۔',
+                  ko: '위 검색창에 한국어 주소나 장소 이름(예: 창원역)을 입력합니다. 주소를 모르면 네이버 지도의 \"현재 위치\" 버튼으로 내 자리를 확인하세요.',
                 },
               },
               {
@@ -7578,8 +7567,8 @@
               {
                 title: { ur: '2) منزل لکھیں', ko: '2) 목적지 입력' },
                 body: {
-                  ur: '«목적지 입력» میں پتہ لکھیں یا نقشے پر جگہ چنیں۔ اپنی موجودہ جگہ GPS سے خود آ جاتی ہے۔',
-                  ko: '"목적지 입력"에 주소를 쓰거나 지도에서 위치를 고릅니다. 출발지는 GPS로 자동 설정됩니다.',
+                  ur: '«목적지 입력» میں پتہ لکھیں یا نقشے پر جگہ چنیں۔ اپنی موجودہ جگہ خود بخود آ جاتی ہے۔',
+                  ko: '"목적지 입력"에 주소를 쓰거나 지도에서 위치를 고릅니다. 출발지는 현재 위치로 자동 설정됩니다.',
                 },
               },
               {
@@ -7760,8 +7749,8 @@
               ko: '동네 중고거래·직거래',
             },
             install: {
-              ur: '«당근» نصب کریں۔ «동네 인증» لازمی ہے — اپنا موبائل نمبر یا GPS سے محلے کی تصدیق کریں۔ اکاؤنٹ نکل نیم (닉네임) سے بنتا ہے، اصل نام ضروری نہیں۔',
-              ko: '"당근"을 설치합니다. 동네 인증이 필요하며 휴대폰 번호나 GPS로 동네를 확인합니다. 닉네임으로 가입하므로 실명은 필요하지 않습니다.',
+              ur: '«당근» نصب کریں۔ «동네 인증» لازمی ہے — اپنا موبائل نمبر یا علاقہ منتخب کر کے محلے کی تصدیق کریں۔ اکاؤنٹ نکل نیم (닉네임) سے بنتا ہے، اصل نام ضروری نہیں۔',
+              ko: '"당근"을 설치합니다. 동네 인증이 필요하며 휴대폰 번호나 동네 선택으로 확인합니다. 닉네임으로 가입하므로 실명은 필요하지 않습니다.',
             },
             steps: [
               {
@@ -8553,9 +8542,9 @@
           desc: { ur: 'اشتہار اور شراکت کے لنک — معلومات سے الگ', ko: '광고/제휴 링크 — 공익 정보와 분리' } }
       ],
       life: [
-        { key: 'halal', emoji: '🍛', tag: 'GPS',
-          title: { ur: 'قریبی حلال ریستوران', ko: '주변 할랄 식당' },
-          desc: { ur: 'لوکیشن سے 5 کلومیٹر کے اندر تلاش', ko: '내 위치 5km 안에서 찾기' } },
+        { key: 'halal', emoji: '🍛', tag: '지역',
+          title: { ur: 'علاقے کے حلال ریسٹورنٹ', ko: '지역별 할랄 음식점' },
+          desc: { ur: 'علاقہ منتخب کر کے حلال ریسٹورنٹ اور مارٹ تلاش کریں', ko: '지역을 골라 할랄 식당·마트 찾기' } },
         { key: 'mosque', emoji: '🕌', tag: 'MAP',
           title: { ur: 'مسجد کا مقام', ko: '모스크 위치' },
           desc: { ur: 'کوریا بھر کی مساجد اور اسلامک سینٹر', ko: '전국 모스크·이슬람센터' } },
