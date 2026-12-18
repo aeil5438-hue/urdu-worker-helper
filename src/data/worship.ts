@@ -112,6 +112,39 @@ export const PRAYER_REGIONS: PrayerRegion[] = [
   },
 ];
 
+
+/**
+ * 지역 선택(권역) — 기기 위치(GPS)를 쓰지 않고 이용자가 직접 고른 지역으로
+ * 할랄 음식점·모스크·무료진료소 목록을 거릅니다.
+ */
+export type ZoneId = 'seoul' | 'gyeongnam' | 'busan' | 'daegu' | 'chungcheong' | 'honam';
+export type ZoneFilter = 'all' | ZoneId;
+
+export type KoreaZone = {
+  id: ZoneFilter;
+  label: Bi;
+  /** 지도 검색어에 덧붙이는 대표 도시 이름(한국어) */
+  mapHint?: string;
+};
+
+export const KOREA_ZONES: KoreaZone[] = [
+  { id: 'all', label: { ur: 'سب', ko: '전체' } },
+  { id: 'seoul', label: { ur: 'سیول/دارالحکومت علاقہ', ko: '서울/수도권' }, mapHint: '서울' },
+  { id: 'gyeongnam', label: { ur: 'چانگوون/گیانگنام', ko: '창원/경남' }, mapHint: '창원' },
+  { id: 'busan', label: { ur: 'بوسان/السان', ko: '부산·울산' }, mapHint: '부산' },
+  { id: 'daegu', label: { ur: 'ڈائے گو/گیانگبوک', ko: '대구/경북' }, mapHint: '대구' },
+  { id: 'chungcheong', label: { ur: 'چنگچونگ', ko: '충청' }, mapHint: '대전' },
+  { id: 'honam', label: { ur: 'ہونام', ko: '호남' }, mapHint: '광주' },
+];
+
+export function zoneLabel(id: ZoneFilter): Bi {
+  return (KOREA_ZONES.find((zone) => zone.id === id) ?? KOREA_ZONES[0]).label;
+}
+
+export function zoneMapHint(id: ZoneFilter): string {
+  return KOREA_ZONES.find((zone) => zone.id === id)?.mapHint ?? '';
+}
+
 export type Mosque = {
   id: string;
   name: Bi;
@@ -119,6 +152,7 @@ export type Mosque = {
   address: string;
   phone?: string;
   note: Bi;
+  zone: ZoneId;
 };
 
 export const MOSQUES: Mosque[] = [
@@ -132,6 +166,7 @@ export const MOSQUES: Mosque[] = [
       ur: 'ایتھوون اسٹیشن 3 نمبر ایگزٹ سے پیدل 10–15 منٹ۔ ارد گرد حلال ریستوران، قصائی اور مارکیٹیں ہیں۔ جمعہ کی نماز میں رش زیادہ ہوتا ہے۔',
       ko: '이태원역 3번 출구에서 도보 10~15분. 주변에 할랄 식당·정육점·마트가 모여 있고 금요 예배는 인원이 많습니다.',
     },
+    zone: 'seoul',
   },
   {
     id: 'ansan',
@@ -143,6 +178,7 @@ export const MOSQUES: Mosque[] = [
       ur: 'انسان صنعتی علاقے (وونگوک-ڈونگ) کی مرکزی مسجد۔ بنگلہ دیشی، پاکستانی اور انڈونیشی مزدوروں کی بڑی تعداد۔ پیدل قریب حلال دکانیں۔',
       ko: '원곡동 공단 지역의 중심 성원. 방글라데시·파키스탄·인도네시아 근로자가 많고 주변에 할랄 상점이 밀집해 있습니다.',
     },
+    zone: 'seoul',
   },
   {
     id: 'hwaseong-paltan',
@@ -154,6 +190,7 @@ export const MOSQUES: Mosque[] = [
       ur: 'پالتان صنعتی علاقے میں، بنگلہ دیشی برادری کی مسجد۔ چھوٹی مسجد ہے، نماز سے پہلے فون کر کے وقت معلوم کر لیں۔',
       ko: '팔탄 산업단지 인근의 작은 성원. 예배 시간은 전화로 확인하는 것이 안전합니다.',
     },
+    zone: 'seoul',
   },
   {
     id: 'hwaseong-balan',
@@ -165,6 +202,7 @@ export const MOSQUES: Mosque[] = [
       ur: 'ہیانگنام علاقے میں انڈونیشی برادری کی مسجد۔ عمارت کی چوتھی منزل پر۔',
       ko: '향남읍 건물 4층에 있는 인도네시아 무슬림 중심 성원입니다.',
     },
+    zone: 'seoul',
   },
   {
     id: 'changwon',
@@ -176,6 +214,7 @@ export const MOSQUES: Mosque[] = [
       ur: 'انڈونیشی مسلمانوں کی زیرِ انتظام۔ چانگوون صنعتی علاقے کے قریب۔',
       ko: '창원 성산구의 성원으로 인도네시아 무슬림이 중심이 되어 운영합니다.',
     },
+    zone: 'gyeongnam',
   },
   {
     id: 'changwon-palyong',
@@ -187,6 +226,7 @@ export const MOSQUES: Mosque[] = [
       ur: 'پال یونگ-ڈونگ میں چھوٹا اسلامک سنٹر، روزمرہ نماز کے لیے۔',
       ko: '팔용동의 작은 이슬람센터로 일상 예배에 이용합니다. 방문 전 전화 확인을 권합니다.',
     },
+    zone: 'gyeongnam',
   },
   {
     id: 'gimhae',
@@ -198,6 +238,7 @@ export const MOSQUES: Mosque[] = [
       ur: 'گمہے اور چانگوون صنعتی راہداری کے مسلم مزدوروں کی مسجد۔ قریب ہی حلال ریستوران اور دکانیں ہیں۔',
       ko: '김해·창원 산업단지 무슬림 근로자의 성원. 주변 서상동에 할랄 식당과 마트가 모여 있습니다.',
     },
+    zone: 'gyeongnam',
   },
   {
     id: 'busan',
@@ -209,6 +250,7 @@ export const MOSQUES: Mosque[] = [
       ur: 'کوریا کی دوسری قدیم مسجد (1980)۔ بوسان اور قریبی علاقوں کے لیے مرکزی مسجد۔',
       ko: '1980년에 세워진 한국 두 번째 성원으로 부산·경남 지역의 중심 성원입니다.',
     },
+    zone: 'busan',
   },
   {
     id: 'busan-sasang',
@@ -220,6 +262,7 @@ export const MOSQUES: Mosque[] = [
       ur: 'ساسانگ بس ٹرمینل کے قریب، پاکستانی اور وسطی ایشیائی کمیونٹی کی مسجد۔',
       ko: '부산 서부시외버스터미널 인근으로 파키스탄·중앙아시아 커뮤니티가 이용합니다.',
     },
+    zone: 'busan',
   },
 ];
 
@@ -230,6 +273,8 @@ export type Clinic = {
   phone: string;
   when: Bi;
   note: Bi;
+  /** 없으면 전국 어디서나 전화로 이용하는 안내처 */
+  zone?: ZoneId;
 };
 
 export const CLINICS: Clinic[] = [
@@ -243,6 +288,7 @@ export const CLINICS: Clinic[] = [
       ur: 'غیر ملکی مزدوروں کے لیے مفت: عمومی/ہانبنگ (کوریائی طب) اور ماہ کے دوسرے اور چوتھے منگل کو دانتوں کا علاج۔ ARC یا پاسپورٹ لائیں۔',
       ko: '외국인 근로자 무료 진료. 한방 진료 상시, 치과는 매월 둘째·넷째 화요일. 외국인등록증이나 여권을 지참하세요.',
     },
+    zone: 'seoul',
   },
   {
     id: 'raphael',
@@ -254,6 +300,7 @@ export const CLINICS: Clinic[] = [
       ur: 'مہاجر مزدوروں کے لیے مفت علاج (عمومی، دانت وغیرہ)۔ جانے سے پہلے فون کر کے تصدیق کریں۔',
       ko: '이주노동자 무료 진료(내과·치과 등). 방문 전 전화로 당일 진료 여부를 확인하세요.',
     },
+    zone: 'seoul',
   },
   {
     id: 'onnurim',
@@ -265,6 +312,7 @@ export const CLINICS: Clinic[] = [
       ur: 'رضاکار ڈاکٹروں کی مفت کلینک۔ شیڈول ہر ماہ بدلتا ہے، فون کر کے وقت لیں۔',
       ko: '자원봉사 의료진의 무료 진료. 주차별 일정이 바뀌므로 전화로 확인하세요.',
     },
+    zone: 'seoul',
   },
   {
     id: 'busan-on',
@@ -276,6 +324,7 @@ export const CLINICS: Clinic[] = [
       ur: 'غیر ملکی طلبہ اور مزدوروں کے لیے ہفتہ وار مفت علاج۔',
       ko: '외국인 유학생·근로자 대상 주 1회 무료 진료입니다.',
     },
+    zone: 'busan',
   },
   {
     id: 'changwon-migrant',
@@ -287,6 +336,7 @@ export const CLINICS: Clinic[] = [
       ur: 'مشورہ، کوریائی کلاس اور طبی/قانونی مدد سے رابطہ۔ مفت۔',
       ko: '상담·한국어 교실·의료·법률 기관 연계를 지원합니다. 무료 상담.',
     },
+    zone: 'gyeongnam',
   },
   {
     id: 'danuri',
@@ -337,6 +387,36 @@ export const HALAL_AREA_LABEL: Record<HalalArea, Bi> = {
   gimhae: { ur: 'گمہے', ko: '김해' },
   busan: { ur: 'بوسان', ko: '부산' },
 };
+
+/** 할랄 장소의 세부 지역(HalalArea)을 권역(ZoneId)으로 묶습니다. */
+export const HALAL_AREA_ZONE: Record<HalalArea, ZoneId> = {
+  seoul: 'seoul',
+  ansan: 'seoul',
+  hwaseong: 'seoul',
+  changwon: 'gyeongnam',
+  gimhae: 'gyeongnam',
+  busan: 'busan',
+};
+
+export function zoneOfHalalArea(area: HalalArea): ZoneId {
+  return HALAL_AREA_ZONE[area];
+}
+
+export function halalPlacesInZone(zone: ZoneFilter): HalalSeedPlace[] {
+  if (zone === 'all') return HALAL_PLACES;
+  return HALAL_PLACES.filter((place) => HALAL_AREA_ZONE[place.area] === zone);
+}
+
+export function mosquesInZone(zone: ZoneFilter): Mosque[] {
+  if (zone === 'all') return MOSQUES;
+  return MOSQUES.filter((mosque) => mosque.zone === zone);
+}
+
+export function clinicsInZone(zone: ZoneFilter): Clinic[] {
+  if (zone === 'all') return CLINICS;
+  // zone이 없는 항목은 전국 전화 안내처라 어느 지역에서나 보여 줍니다.
+  return CLINICS.filter((clinic) => !clinic.zone || clinic.zone === zone);
+}
 
 export const HALAL_PLACES: HalalSeedPlace[] = [
   {

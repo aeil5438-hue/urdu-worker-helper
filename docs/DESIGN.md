@@ -70,7 +70,7 @@
 - 환율·송금: 원화↔PKR 양방향 계산, 기본 0.20, 사용자가 오늘 환율을 수정·저장, 10만/50만/100만/200만 빠른 금액, SentBe·GME·Hanpass 제휴 카드 연결.
 - 급여 계산기: 시급·월 209시간·연장/야간/휴일 시간·숙식비·근속 개월 입력 → 기본급, 1.5배/0.5배 가산, 4대보험 약 9.4%, 실수령액, 퇴직금(1일 평균임금×30일×근속연수) 실시간 산출. 최저임금(10,320원) 미달·숙식비 20% 초과 경고.
 - 계약서 점검: 4묶음 12항목 아코디언 + 사업주/1350/1577-0071용 문구 복사(expo-clipboard).
-- 예배·할랄: 2026년 월별 예배 시간표(4개 지역), 모스크 9곳, 무료 진료·상담 7곳, GPS 반경 5km 할랄 음식점·마트(키 없으면 대표 15곳).
+- 예배·할랄: 2026년 월별 예배 시간표(4개 지역), 모스크 9곳, 무료 진료·상담 7곳, 지역 선택(권역)으로 거르는 할랄 음식점·마트 15곳. (2026-12-19 GPS·위치 권한 제거)
 - 비자 D-Day: 입국일·체류만료일(+3년/+4년 10개월 자동)·여권 만료일 → D-Day와 90/60일·여권 6개월 경고. AsyncStorage 저장.
 
 **④ 한국어·가이드 탭 (LearnScreen)**
@@ -244,22 +244,13 @@ askAssistant()
 - 최저임금 미달(시급 < 10,320)과 숙식비 공제율 20% 초과를 경고 카드로 표시하고 1350 전화 버튼을 제공합니다.
 - 계산은 **참고용**이며 사업장 정산과 다를 수 있음을 화면 하단에 명시합니다.
 
-### 11-2. GPS 할랄 찾기 (src/services/location.ts, halalPlacesService.ts)
+### 11-2. 지역 선택 할랄 찾기 (src/data/worship.ts, halalPlacesService.ts) — 2026-12-19 GPS 제거
 
-```
-[내 위치로 주변 찾기] 버튼
-   └ expo-location 권한 요청 → 현재 좌표(12초 타임아웃)
-        ├ 실패(거부/시간초과/미지원) → 대표 지역 목록 + 지도 링크 유지
-        └ 성공
-             ├ EXPO_PUBLIC_KAKAO_REST_API_KEY → Kakao Local 키워드 검색(할랄·할랄마트, 5km)
-             ├ EXPO_PUBLIC_GOOGLE_PLACES_API_KEY → Google Places 주변 검색(keyword=halal)
-             └ 결과 없음/키 없음 → 내장 HALAL_PLACES(15곳) 거리순
-```
-
-- 키가 없어도 앱이 멈추지 않고, 실패 사유(`no-api-key`, `denied`, `timeout`)를 구분해 안내합니다.
-- 지도 열기는 외부 앱 딥링크 대신 `google.com/maps/search`, `map.naver.com/p/search`, `map.kakao.com/link/search` URL을 사용합니다(설치 앱이 있으면 앱으로 열림).
-- 외부 API에 보내는 정보는 좌표와 검색어뿐이며, 좌표를 저장하지 않습니다.
-- 미니앱은 외부 API 호출이 차단되므로 **버튼을 눌렀을 때만** `navigator.geolocation.getCurrentPosition`을 호출하고, 좌표로 지도 검색 링크와 내장 목록 거리만 계산합니다(페이지 로드 시 자동 호출 없음).
+- 기기 위치(GPS) 조회, `expo-location`, `navigator.geolocation`, Android 위치 권한을 모두 제거했습니다.
+- 화면 위 **지역 선택 칩**(전체·서울/수도권·창원/경남·부산·울산·대구/경북·충청·호남)으로 모스크·무료진료소·할랄 음식점·마트 목록을 거릅니다.
+- `HALAL_AREA_ZONE`이 세부 지역(이태원·안산·화성 → 서울/수도권, 창원·김해 → 창원/경남, 부산 → 부산·울산)을 묶고, 모스크·무료진료소는 `zone` 필드로 거릅니다. 전국 전화 안내처는 `zone`이 없어 항상 표시됩니다.
+- 지도 열기는 `google.com/maps/search`, `map.naver.com/p/search`, `map.kakao.com/link/search` URL을 사용하며, 선택한 지역명(예: 창원)을 검색어에 덧붙입니다. 업소의 '지도' 버튼은 앱에 저장된 업소 자체 좌표로 핀을 찍습니다(기기 위치 아님).
+- 미니앱·GitHub Pages 웹앱도 같은 지역 선택 방식으로 맞추었고, 개인정보처리방침에는 위치정보를 수집·전송하지 않는다고 적었습니다.
 
 ### 11-3. 예배 시간 기준표 (src/data/worship.ts)
 
@@ -274,7 +265,7 @@ askAssistant()
 | TypeScript | `npx tsc --noEmit` (strict) | 오류 0건 |
 | Android 번들 | `npx expo export --platform android` | 성공 · 2.52MB (hbc) |
 | 미니앱 문법 | `<script>` 추출 후 `node --check` | 통과 (alert/confirm/prompt 0건) |
-| 미니앱 동작 | jsdom 로드 후 도구 4종·언어 토글·저장·GPS 링크 | 31/31 통과 |
+| 미니앱 동작 | jsdom 로드 후 도구 4종·언어 토글·저장·지역 칩 | 31/31 통과 |
 | 배포 묶음 | `downloads/urdu-worker-helper.zip` (node_modules·dist 제외) | 재생성 |
 
 ## 12. 고도화 4종 + 인트로 스플래시 (2026-12-03 추가)

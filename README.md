@@ -58,8 +58,7 @@ urdu-worker-helper/
 │  │  ├─ analytics.ts       # 방문자 집계 (기기 기본, EXPO_PUBLIC_ANALYTICS_URL 서버 연동)
 │  │  ├─ stage.ts           # 홈에서 고른 단계 저장(AsyncStorage)
 │  │  ├─ checklist.ts       # 체크리스트 체크 상태 공유(홈·체크리스트 화면)
-│  │  ├─ location.ts        # expo-location 권한·위치 래퍼 (거부/시간초과 구분)
-│  │  └─ halalPlacesService.ts # Kakao Local·Google Places 호출 + 대표 목록·지도 링크
+│  │  └─ halalPlacesService.ts # 지역 선택 기준 지도 링크 도우미 (기기 위치 미사용)
 │  ├─ components/           # 헤더, 언어 토글, 아코디언, 전화 버튼, 말풍선, 탭바, 도구 카드·입력칸, 방문자 배지, 2열 허브 카드(HubGrid)
 │  ├─ utils/call.ts         # tel: 연결 (확인창 포함)
 │  ├─ utils/format.ts       # 금액·날짜·D-Day 계산 도우미
@@ -77,7 +76,7 @@ urdu-worker-helper/
 │     ├─ tools/RemittanceScreen.tsx # 원화↔PKR 송금 계산기
 │     ├─ tools/QuizScreen.tsx       # 하루 1분 한국어 퀴즈
 │     ├─ tools/ContractScreen.tsx   # 계약서·월급명세서 점검 + 문구 복사
-│     ├─ tools/WorshipScreen.tsx    # 예배·모스크·무료진료·GPS 할랄 (section 으로 한 화면씩)
+│     ├─ tools/WorshipScreen.tsx    # 예배·모스크·무료진료·지역별 할랄 (section 으로 한 화면씩)
 │     ├─ tools/EmergencyContactsScreen.tsx # 전체 긴급연락처
 │     └─ tools/VisaScreen.tsx       # E-9 체류·여권 D-Day (AsyncStorage)
 └─ server/
@@ -257,21 +256,15 @@ npx expo export --platform android   # Android 번들 생성 (dist/)
 |---|---|---|
 | 💰 급여 계산기 | 2026년 최저임금(시간급 10,320원) 기본값으로 기본급·연장(1.5배)·야간(0.5배 추가)·휴일(1.5배) 수당, 숙식비·4대보험(약 9.4%) 공제 후 실수령액, 1년 이상 근속 시 예상 퇴직금을 실시간 계산합니다. 최저임금 미달·숙식비 과다 공제를 경고합니다. | 없음 (오프라인) |
 | 📄 계약서 점검 | 서면 계약서·수습 감액·기본급/고정연장수당·숙식비 공제·4대보험·퇴직금·임금명세서 12항목을 카드로 설명하고, 사업주에게 보낼 문자·1350·1577-0071 상담 문구를 복사할 수 있습니다. | 없음 (복사는 expo-clipboard) |
-| 🕌 예배·할랄 | 2026년 예배 시간표(서울·경기/안산·화성·경남/창원·김해·부산, 월별), 모스크 9곳, 무료 진료·상담 7곳, **GPS 기반 인근 할랄 음식점·마트**를 보여 줍니다. | 위치 권한 + (선택) 지도 API 키 |
+| 🕌 예배·할랄 | 2026년 예배 시간표(서울·경기/안산·화성·경남/창원·김해·부산, 월별), 모스크 9곳, 무료 진료·상담 7곳, **지역 선택(전체·서울/수도권·창원/경남·부산·울산·대구/경북·충청·호남)으로 거르는 할랄 음식점·마트**를 보여 줍니다. | 없음 (기기 위치·GPS 권한 미사용) |
 | 📅 비자 D-Day | 입국일·E-9 체류만료일(3년/4년 10개월 자동 계산)·여권 만료일을 입력하면 남은 D-Day와 90/60일 전 준비 안내, 여권 6개월 경고를 보여 줍니다. | 없음 (AsyncStorage 저장) |
 
-### 7-1. GPS 할랄 음식점 찾기 — 키 설정
+### 7-1. 지역 선택 할랄 음식점 찾기 (2026-12-19 GPS 제거)
 
-`.env` 에 아래를 넣으면 현재 위치 반경 5km를 실제로 검색합니다. **키가 없거나 위치 권한이 없어도 화면은 멈추지 않고**, 앱에 내장된 주요 공단(안산·화성·창원·김해·이태원·부산) 대표 목록과 Google/네이버/카카오 지도 검색 버튼으로 이어집니다.
-
-```bash
-EXPO_PUBLIC_KAKAO_REST_API_KEY=      # developers.kakao.com > REST API 키
-EXPO_PUBLIC_GOOGLE_PLACES_API_KEY=   # Google Cloud > Places API
-```
-
-- 검색 순서: **Kakao Local 키워드 검색** → **Google Places 주변 검색** → 내장 대표 목록.
-- `EXPO_PUBLIC_` 키는 앱 번들에 포함됩니다. 공개 배포 시에는 카카오/구글 콘솔에서 Android 패키지명(`com.kongbomin.urduworkerhelper`)·SHA-1로 제한하거나 `server/` 프록시를 쓰세요.
-- 위치는 **버튼을 눌렀을 때만** 요청하고, 수집·전송·저장하지 않습니다.
+기기 위치(GPS)와 Android 위치 권한(`ACCESS_FINE_LOCATION`·`ACCESS_COARSE_LOCATION`)·`expo-location`을 완전히 빼고, 화면 위의 **지역 선택 칩**(전체·서울/수도권·창원/경남·부산·울산·대구/경북·충청·호남)으로 모스크·무료진료소·할랄 음식점·마트 목록을 거릅니다. 앱은 이용자의 위치를 조회·수집·전송하지 않습니다.
+- 앱에 내장된 주요 공단(이태원·안산·화성·창원·김해·부산) 대표 목록 15곳과 Google/네이버/카카오 지도 검색 버튼(선택 지역명을 검색어에 덧붙임)으로 동작합니다.
+- 전국 전화 안내처(1345·다누리콜센터)는 어느 지역을 골라도 함께 보입니다.
+- 아직 대표 목록에 없는 지역(대구/경북·충청·호남)은 빈 안내 문구와 지도 검색으로 연결합니다.
 
 ### 7-2. 수익화 구조 — 제휴 · 스폰서 · 광고 (2026-12 추가)
 

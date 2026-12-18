@@ -3,7 +3,7 @@
     "name": "Korea Dost",
     "slug": "urdu-worker-helper",
     "owner": "min9424s-team",
-    "version": "1.5.0",
+    "version": "1.5.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "urduworkerhelper",
@@ -30,8 +30,6 @@
       },
       "edgeToEdgeEnabled": false,
       "permissions": [
-        "ACCESS_COARSE_LOCATION",
-        "ACCESS_FINE_LOCATION",
         "CAMERA",
         "READ_MEDIA_IMAGES"
       ]
@@ -46,12 +44,6 @@
     "plugins": [
       "expo-asset",
       "expo-font",
-      [
-        "expo-location",
-        {
-          "locationWhenInUsePermission": "현재 위치에서 가까운 할랄 음식점과 모스크를 찾는 데 사용합니다."
-        }
-      ],
       [
         "expo-image-picker",
         {
