@@ -277,7 +277,7 @@ export const HUB_CARDS: Record<AppTab, HubCard[]> = {
       key: 'halal',
       emoji: '🍛',
       icon: 'restaurant-outline',
-      tag: '지역',
+      tag: 'ZONE',
       title: { ur: 'علاقے کے حلال ریسٹورنٹ', ko: '지역별 할랄 음식점' },
       desc: { ur: 'علاقہ منتخب کر کے حلال ریسٹورنٹ اور مارٹ تلاش کریں', ko: '지역을 골라 할랄 식당·마트 찾기' },
     },
