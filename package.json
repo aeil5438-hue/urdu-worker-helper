@@ -1,6 +1,6 @@
 {
   "name": "wood-memo",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "main": "index.ts",
   "description": "우드 메모 — 우드 & 딥그린 광고 없는 메모·체크리스트 앱 (Android APK)",
@@ -9,10 +9,17 @@
     "android": "expo start --android",
     "typecheck": "tsc --noEmit",
     "html": "node scripts/build-app.mjs",
-    "build:apk": "eas build -p android --profile preview"
+    "build:apk": "eas build -p android --profile preview",
+    "check:expo-modules": "node scripts/check-expo-modules.mjs",
+    "eas-build-post-install": "node scripts/check-expo-modules.mjs"
   },
   "dependencies": {
     "expo": "~53.0.22",
+    "expo-asset": "~11.1.7",
+    "expo-constants": "~17.1.8",
+    "expo-file-system": "~18.1.11",
+    "expo-font": "~13.3.2",
+    "expo-keep-awake": "~14.1.4",
     "expo-status-bar": "~2.2.3",
     "react": "19.0.0",
     "react-native": "0.79.5",

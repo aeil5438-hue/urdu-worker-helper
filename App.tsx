@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Component, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   AppState,
@@ -9,6 +9,7 @@ import {
   Platform,
   StatusBar,
   StyleSheet,
+  Text,
   View,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
@@ -38,7 +39,7 @@ function getAutoOpenModule(): any | null {
   }
 }
 
-export default function App() {
+function Root() {
   const webRef = useRef<WebView>(null);
   const [loading, setLoading] = useState(true);
   const sheetOpen = useRef(false);
@@ -205,7 +206,52 @@ export default function App() {
   );
 }
 
+/**
+ * 최상위 오류 경계 — 화면을 그리다 예외가 나도 앱이 통째로 죽지 않고 안내 화면을 보여 준다.
+ * (JS 모듈을 불러오는 단계의 오류는 여기까지 오지 않으므로, 네이티브 모듈 링크 상태가 더 중요하다.)
+ */
+class AppErrorBoundary extends Component<{ children: React.ReactNode }, { error: Error | null }> {
+  state: { error: Error | null } = { error: null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+
+  componentDidCatch(_error: Error) {}
+
+  render() {
+    if (this.state.error) {
+      return (
+        <View style={styles.fallback}>
+          <Text style={styles.fallbackTitle}>우드 메모</Text>
+          <Text style={styles.fallbackText}>
+            화면을 여는 중 문제가 생겼어요.{'\n'}앱을 완전히 닫았다가 다시 열어 주세요.
+          </Text>
+        </View>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+export default function App() {
+  return (
+    <AppErrorBoundary>
+      <Root />
+    </AppErrorBoundary>
+  );
+}
+
 const styles = StyleSheet.create({
+  fallback: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 28,
+    backgroundColor: BG,
+  },
+  fallbackTitle: { color: '#fefae0', fontSize: 20, fontWeight: '700', marginBottom: 10 },
+  fallbackText: { color: '#d9e4dc', fontSize: 14, lineHeight: 21, textAlign: 'center' },
   safe: { flex: 1, backgroundColor: BG },
   wrap: { flex: 1, backgroundColor: BG },
   web: { flex: 1, backgroundColor: BG },
