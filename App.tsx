@@ -1,5 +1,16 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Linking, Platform, StatusBar, StyleSheet, View } from 'react-native';
+import {
+  ActivityIndicator,
+  AppState,
+  BackHandler,
+  Linking,
+  NativeModules,
+  PermissionsAndroid,
+  Platform,
+  StatusBar,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
 
@@ -8,10 +19,86 @@ import { APP_HTML } from './src/appHtml';
 const BG = '#1b4332';
 const LOCAL_HOST = 'woodmemo.local';
 
+type AutoOpenStatus = {
+  supported?: boolean;
+  enabled?: boolean;
+  overlay?: boolean;
+  running?: boolean;
+  notifications?: boolean;
+  needOverlay?: boolean;
+};
+
+/** 잠금 해제 시 자동 열기 네이티브 모듈 (없으면 기능만 꺼진 채로 앱은 정상 동작) */
+function getAutoOpenModule(): any | null {
+  try {
+    const mod = NativeModules ? NativeModules.WoodMemoAutoOpen : null;
+    return mod || null;
+  } catch (_) {
+    return null;
+  }
+}
+
 export default function App() {
   const webRef = useRef<WebView>(null);
   const [loading, setLoading] = useState(true);
   const sheetOpen = useRef(false);
+
+  const sendAutoOpenState = useCallback((st: AutoOpenStatus) => {
+    try {
+      const payload = JSON.stringify({
+        supported: st.supported !== false,
+        enabled: !!st.enabled,
+        overlay: !!st.overlay,
+        running: !!st.running,
+      });
+      webRef.current?.injectJavaScript(
+        `try { window.__autoOpenState && window.__autoOpenState(${payload}); } catch (e) {} true;`,
+      );
+    } catch (_) {}
+  }, []);
+
+  const refreshAutoOpen = useCallback(() => {
+    const mod = getAutoOpenModule();
+    if (!mod) {
+      sendAutoOpenState({ supported: false });
+      return;
+    }
+    try {
+      Promise.resolve(mod.getStatus())
+        .then((st: AutoOpenStatus) => sendAutoOpenState({ ...st, supported: true }))
+        .catch(() => {});
+    } catch (_) {
+      sendAutoOpenState({ supported: false });
+    }
+  }, [sendAutoOpenState]);
+
+  const setAutoOpen = useCallback(
+    async (enabled: boolean) => {
+      const mod = getAutoOpenModule();
+      if (!mod) {
+        sendAutoOpenState({ supported: false });
+        return;
+      }
+      try {
+        if (enabled && Platform.OS === 'android' && typeof Platform.Version === 'number' && Platform.Version >= 33) {
+          try {
+            const perm = (PermissionsAndroid.PERMISSIONS as any).POST_NOTIFICATIONS;
+            if (perm) await PermissionsAndroid.request(perm);
+          } catch (_) {}
+        }
+        const st: AutoOpenStatus = await mod.setEnabled(enabled);
+        sendAutoOpenState({ ...(st || {}), supported: true });
+        if (enabled && st && st.needOverlay) {
+          try {
+            await mod.openOverlaySettings();
+          } catch (_) {}
+        }
+      } catch (_) {
+        refreshAutoOpen();
+      }
+    },
+    [refreshAutoOpen, sendAutoOpenState],
+  );
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -24,12 +111,40 @@ export default function App() {
     return () => sub.remove();
   }, []);
 
-  const onMessage = useCallback((e: WebViewMessageEvent) => {
-    try {
-      const data = JSON.parse(e.nativeEvent.data || '{}');
-      if (data && data.type === 'sheet') sheetOpen.current = !!data.open;
-    } catch (_) {}
-  }, []);
+  // 설정 화면(다른 앱 위에 표시)에서 돌아오면 권한 상태를 다시 확인한다.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refreshAutoOpen();
+    });
+    return () => sub.remove();
+  }, [refreshAutoOpen]);
+
+  const onMessage = useCallback(
+    (e: WebViewMessageEvent) => {
+      try {
+        const data = JSON.parse(e.nativeEvent.data || '{}');
+        if (data && data.type === 'sheet') {
+          sheetOpen.current = !!data.open;
+          return;
+        }
+        if (data && data.type === 'autoOpen') {
+          if (data.action === 'get') {
+            refreshAutoOpen();
+          } else if (data.action === 'set') {
+            setAutoOpen(!!data.enabled);
+          } else if (data.action === 'overlaySettings') {
+            const mod = getAutoOpenModule();
+            if (mod) {
+              try {
+                Promise.resolve(mod.openOverlaySettings()).catch(() => {});
+              } catch (_) {}
+            }
+          }
+        }
+      } catch (_) {}
+    },
+    [refreshAutoOpen, setAutoOpen],
+  );
 
   /**
    * 앱 안의 페이지(https://woodmemo.local)만 WebView에서 열고, 바깥 주소는 기본 앱으로 넘깁니다.
@@ -67,7 +182,7 @@ export default function App() {
             setSupportMultipleWindows={false}
             javaScriptCanOpenWindowsAutomatically={false}
             setBuiltInZoomControls={false}
-            displayZoomControls={false}
+            setDisplayZoomControls={false}
             mixedContentMode="compatibility"
             textZoom={100}
             overScrollMode="never"

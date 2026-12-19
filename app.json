@@ -3,7 +3,7 @@
     "name": "우드 메모",
     "slug": "wood-memo",
     "owner": "min9424s-team",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "woodmemo",
@@ -24,7 +24,7 @@
     },
     "android": {
       "package": "com.kongbomin.woodmemo",
-      "versionCode": 1,
+      "versionCode": 2,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#1b4332"
@@ -32,7 +32,12 @@
       "edgeToEdgeEnabled": false,
       "softwareKeyboardLayoutMode": "resize",
       "permissions": [
-        "android.permission.INTERNET"
+        "android.permission.INTERNET",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.POST_NOTIFICATIONS"
       ],
       "blockedPermissions": [
         "android.permission.ACCESS_FINE_LOCATION",
@@ -42,8 +47,7 @@
         "android.permission.READ_MEDIA_IMAGES",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
-        "android.permission.VIBRATE",
-        "android.permission.SYSTEM_ALERT_WINDOW"
+        "android.permission.VIBRATE"
       ]
     },
     "extra": {
@@ -51,6 +55,8 @@
         "projectId": "183e6fe4-b852-461f-ae24-b6bc268ed570"
       }
     },
-    "plugins": []
+    "plugins": [
+      "./plugins/withAutoOpenOnUnlock"
+    ]
   }
 }
