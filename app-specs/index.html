@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>토스 미니앱 4종 · 공개 스펙·코드</title>
+<meta name="description" content="파크골프 올인원·오늘 잡아도 돼?·현장엑셀·알고리즘 세탁소 4종 토스 미니앱의 공개 스펙(spec.md)과 실제 구현 코드(source.txt). 외부 AI가 정확히 읽고 교차검증할 수 있도록 공개한 페이지입니다.">
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#f4f6f8;
+  --card:#ffffff;
+  --ink:#0f172a;
+  --ink-2:#334155;
+  --muted:#64748b;
+  --line:#e2e8f0;
+  --line-2:#cbd5e1;
+  --code:#f1f5f9;
+  --accent:#0f766e;
+  --ok:#047857;
+  --ok-bg:#ecfdf5;
+  --wait:#b45309;
+  --wait-bg:#fffbeb;
+  --none:#64748b;
+  --none-bg:#f1f5f9;
+  --shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.05);
+  --radius:18px;
+  --font:'Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,-apple-system,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.6;font-size:15px}
+.wrap{max-width:980px;margin:0 auto;padding:28px 16px 64px}
+header.hero{background:linear-gradient(135deg,#0f172a 0%,#134e4a 100%);color:#fff;border-radius:22px;padding:26px 22px 24px;box-shadow:var(--shadow)}
+header.hero .eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;color:#99f6e4;background:rgba(153,246,228,.12);border:1px solid rgba(153,246,228,.28);padding:3px 10px;border-radius:999px}
+header.hero h1{margin:12px 0 6px;font-size:26px;line-height:1.25;letter-spacing:-.02em}
+header.hero p{margin:0;color:#cbd5e1;font-size:14px}
+header.hero .meta{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12.5px;color:#a7f3d0}
+header.hero .meta b{color:#fff;font-weight:700}
+header.hero code{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:#fff}
+main{margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 18px;min-width:0}
+section.card > h2{margin:0 0 12px;font-size:18px;letter-spacing:-.01em}
+section.card > h2 small{font-size:12.5px;color:var(--muted);font-weight:500;margin-left:6px}
+p.lead{margin:0 0 12px;color:var(--ink-2);font-size:14px}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:13px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f8fafc;color:var(--ink-2);font-size:12px;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{white-space:nowrap}
+td code,p code,li code{font-family:var(--mono);font-size:12px;background:var(--code);border:1px solid var(--line);border-radius:6px;padding:1px 5px;white-space:nowrap}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.status.live{color:var(--ok);background:var(--ok-bg);border:1px solid #a7f3d0}
+.status.wait{color:var(--wait);background:var(--wait-bg);border:1px solid #fde68a}
+.status.none{color:var(--none);background:var(--none-bg);border:1px solid var(--line-2)}
+.apps{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.apps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+article.app{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+article.app .bar{height:6px;background:var(--app-color,#0f766e)}
+article.app .body{padding:18px 16px 16px;display:flex;flex-direction:column;gap:12px;flex:1}
+article.app h2{margin:0;font-size:20px;letter-spacing:-.02em;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+article.app h2 .en{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:0;font-family:var(--mono)}
+.keyline{display:flex;flex-wrap:wrap;gap:6px}
+.keyline .k{font-size:12px;color:var(--ink-2);background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:3px 8px}
+.keyline .k b{color:var(--ink);font-weight:700}
+.verbox{border:1px solid var(--line);border-radius:12px;background:#fcfdfe;padding:10px 12px;display:grid;gap:6px;font-size:13px}
+.verbox .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.verbox .lbl{font-size:11.5px;font-weight:700;color:var(--muted);min-width:62px}
+.verbox .v{font-family:var(--mono);font-weight:700;font-size:13px}
+.verbox .d{color:var(--muted);font-size:12px}
+.feats{margin:0;padding-left:18px;color:var(--ink-2);font-size:13.5px;display:grid;gap:4px}
+.feats li::marker{color:var(--muted)}
+.facts{display:grid;grid-template-columns:1fr;gap:6px;font-size:12.5px;border-top:1px dashed var(--line);padding-top:10px}
+.facts div{display:flex;gap:8px}
+.facts dt{flex:0 0 76px;color:var(--muted);font-weight:700;font-size:12px;margin:0}
+.facts dd{margin:0;color:var(--ink-2);min-width:0;overflow-wrap:anywhere}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}
+.links a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:700;font-size:13px;border-radius:10px;padding:8px 12px;border:1px solid var(--line-2);color:var(--ink);background:#fff}
+.links a.spec{background:var(--app-color,#0f766e);border-color:var(--app-color,#0f766e);color:#fff}
+.links a:hover{filter:brightness(.96)}
+.url{font-family:var(--mono);font-size:11.5px;color:var(--muted);overflow-wrap:anywhere;line-height:1.5}
+details.how{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fcfdfe}
+details.how summary{cursor:pointer;font-weight:700;font-size:14px}
+details.how ol{margin:10px 0 0;padding-left:20px;font-size:13.5px;color:var(--ink-2);display:grid;gap:6px}
+.note{font-size:12.5px;color:var(--muted)}
+.badge-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+footer{margin-top:26px;text-align:center;font-size:12px;color:var(--muted)}
+footer code{font-family:var(--mono)}
+@media(max-width:480px){
+  .wrap{padding:16px 12px 48px}
+  header.hero{padding:20px 16px}
+  header.hero h1{font-size:22px}
+  section.card{padding:16px 14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">PUBLIC SPEC · SOURCE</span>
+  <h1>토스 미니앱 4종 · 공개 스펙·코드</h1>
+  <p>뮤즈·버드·클루드 등 외부 AI가 앱을 정확히 읽고 교차검증할 수 있도록, 토스 앱인토스 미니앱 4종의 1페이지 명세서(<code>spec.md</code>)와 실제 구현 코드 원문(<code>source.txt</code>)을 공개합니다.</p>
+  <div class="meta">
+    <span>공개 기준 <b>2026-12-20 08:25 KST</b></span>
+    <span>기준 저장소 <b>aeil5438-hue/urdu-worker-helper</b></span>
+    <span>경로 <b>/app-specs/</b></span>
+  </div>
+</header>
+
+<main>
+
+<section class="card" aria-labelledby="summaryTitle">
+  <h2 id="summaryTitle">한눈에 보기 <small>라이브·심사 상태는 2026-12-20 08:25 KST 기준</small></h2>
+  <div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">앱</th>
+        <th scope="col">appName</th>
+        <th scope="col">현재 라이브</th>
+        <th scope="col">심사 중</th>
+        <th scope="col">저장</th>
+        <th scope="col">외부 API·권한</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>파크골프 올인원</strong></td>
+        <td><code>park-golf-allinone</code></td>
+        <td><span class="status live">● 20261219-8</span><br><span class="note">2026-12-20 07:57 출시</span></td>
+        <td><span class="status wait">● 20261220-9</span><br><span class="note">08:13 검토 요청</span></td>
+        <td>localStorage · sessionStorage<br>커뮤니티만 Supabase</td>
+        <td>Supabase RPC(커뮤니티) · Open-Meteo(구장 날씨)<br><code>permissions: []</code> · GPS 없음</td>
+      </tr>
+      <tr>
+        <td><strong>오늘 잡아도 돼?</strong></td>
+        <td><code>geumeogi-check</code></td>
+        <td><span class="status live">● 20261219-7</span><br><span class="note">v1.7 · 2026-12-19 11:31 출시</span></td>
+        <td><span class="status none">없음</span><br><span class="note">앱 정보 수정안 별도 검토 중</span></td>
+        <td>localStorage 2키<br>(서버 없음)</td>
+        <td>외부 요청 0 · 완전 오프라인<br><code>permissions: []</code> · GPS 없음</td>
+      </tr>
+      <tr>
+        <td><strong>현장엑셀</strong></td>
+        <td><code>hyeonjang-excel</code></td>
+        <td><span class="status live">● 20261218-6</span><br><span class="note">v2 · 2026-12-18 20:10 출시</span></td>
+        <td><span class="status none">없음</span></td>
+        <td>localStorage(토스 Storage)<br>+ Supabase Edge Function·사용량 테이블</td>
+        <td>Supabase Edge Function → Google Gemini(AI 기능 시)<br><code>clipboard · microphone · photos</code></td>
+      </tr>
+      <tr>
+        <td><strong>알고리즘 세탁소</strong></td>
+        <td><code>algorithm-laundry</code></td>
+        <td><span class="status live">● 20261218-4</span><br><span class="note">2026-12-18 20:11 출시</span></td>
+        <td><span class="status none">없음</span></td>
+        <td>localStorage 2키<br>(서버 없음)</td>
+        <td>외부 요청 0 · 외부 링크 0<br><code>permissions: []</code> · GPS 없음</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note" style="margin:10px 0 0">※ <code>source.txt</code>는 각 앱의 최신 소스입니다. 파크골프는 심사 중인 <code>20261220-9</code>(파일명 <code>20261219-9</code>) 소스이고, 나머지 3종은 현재 라이브 버전의 소스입니다. 자세한 버전 차이는 각 <code>spec.md</code>의 "버전 상태"를 보세요.</p>
+</section>
+
+<section class="card" aria-labelledby="howTitle">
+  <h2 id="howTitle">읽는 법</h2>
+  <details class="how" open>
+    <summary>외부 AI · 사람이 함께 보는 순서</summary>
+    <ol>
+      <li><strong>먼저 <code>spec.md</code></strong> — 현재 라이브·심사 중 버전, 구현 기능, 데이터 저장 방식(localStorage vs 백엔드/DB), 외부 API·권한, 알려진 제약, 최근 반영 사항을 1페이지로 정리했습니다.</li>
+      <li><strong>다음 <code>source.txt</code></strong> — 실제 구현 코드 원문을 텍스트(<code>text/plain</code>)로 둔 파일입니다. 웹 페이지가 아니라 텍스트 파일이므로 <code>web_fetch</code>가 HTML 태그를 걷어내지 않고 코드를 그대로 읽습니다.</li>
+      <li><strong>보안</strong> — API 키·토큰·개인정보·회사 실명은 넣지 않았습니다. Supabase의 클라이언트 키(publishable key)와 프로젝트 ref만 <code>[REDACTED]</code> / <code>[REDACTED_PROJECT_REF]</code>로 가렸습니다(각 <code>spec.md</code> 8번 항목에 위치 표기).</li>
+    </ol>
+  </details>
+</section>
+
+<div class="apps">
+
+<!-- 1. 파크골프 올인원 -->
+<article class="app" style="--app-color:#0d3b26" aria-labelledby="pgTitle">
+  <div class="bar"></div>
+  <div class="body">
+    <h2 id="pgTitle">파크골프 올인원 <span class="en">park-golf-allinone</span></h2>
+    <div class="keyline">
+      <span class="k">슬러그 <b>park-golf</b></span>
+      <span class="k">4탭 <b>구장·스코어·커뮤니티·가이드</b></span>
+      <span class="k">전국 <b>810곳</b></span>
+    </div>
+    <div class="verbox">
+      <div class="row"><span class="lbl">현재 라이브</span><span class="status live">● 20261219-8</span><span class="d">2026-12-20 07:57 KST 출시</span></div>
+      <div class="row"><span class="lbl">심사 중</span><span class="status wait">● 20261220-9</span><span class="d">2026-12-20 08:13 KST 검토 요청 · <code>source.txt</code> 기준 버전</span></div>
+    </div>
+    <ul class="feats">
+      <li>전국 810곳 구장 찾기(시·도 선택, 띄어쓰기 무관 검색, 출처·확인일 배지, 도장·즐겨찾기)</li>
+      <li>스코어카드(혼자~4명·9/18홀, 자동 저장·복원, 홀 선택, 평균 타수·핸디캡, 결과표 PNG·텍스트 공유)</li>
+      <li>커뮤니티(닉네임, Supabase RPC, 금칙어·30초 쿨타임·신고 3회 자동 숨김·작성자 차단)</li>
+      <li>가이드(규칙·입문·장비) · 구장별 날씨(Open-Meteo)</li>
+    </ul>
+    <dl class="facts">
+      <div><dt>데이터 저장</dt><dd>localStorage(<code>pg_draft</code>·<code>pg_setup</code>·<code>pg_round:*</code>·<code>pg_fav:*</code> 등) + sessionStorage(날씨 캐시) / 커뮤니티만 Supabase REST RPC</dd></div>
+      <div><dt>외부 API·권한</dt><dd>Open-Meteo 날씨(구장 좌표) · Supabase RPC(커뮤니티) · <code>permissions: []</code> · GPS 0건</dd></div>
+      <div><dt>Analytics</dt><dd><code>course_viewed</code> · <code>round_saved</code> · <code>community_posted</code></dd></div>
+    </dl>
+    <div class="links">
+      <a class="spec" href="./park-golf/spec.md">📄 spec.md</a>
+      <a href="./park-golf/source.txt">🧾 source.txt</a>
+    </div>
+    <div class="url">https://aeil5438-hue.github.io/urdu-worker-helper/app-specs/park-golf/spec.md<br>https://aeil5438-hue.github.io/urdu-worker-helper/app-specs/park-golf/source.txt</div>
+  </div>
+</article>
+
+<!-- 2. 오늘 잡아도 돼? -->
+<article class="app" style="--app-color:#0e7490" aria-labelledby="gmTitle">
+  <div class="bar"></div>
+  <div class="body">
+    <h2 id="gmTitle">오늘 잡아도 돼? <span class="en">geumeogi-check</span></h2>
+    <div class="keyline">
+      <span class="k">슬러그 <b>geumeogi</b></span>
+      <span class="k">5탭 <b>오늘·어종·물때·판정·현장</b></span>
+      <span class="k">완전 <b>오프라인</b></span>
+    </div>
+    <div class="verbox">
+      <div class="row"><span class="lbl">현재 라이브</span><span class="status live">● 20261219-7</span><span class="d">v1.7 · 2026-12-19 11:31 KST 출시</span></div>
+      <div class="row"><span class="lbl">심사 중</span><span class="status none">없음</span><span class="d">앱 정보 수정안이 별도 검토 중 · 차기 v1.8은 제작 중(미제출)</span></div>
+    </div>
+    <ul class="feats">
+      <li>금어기·금지체장 64종(법령 원문 기준) · 오늘 상태판 · 초성 검색 · 체장/무게 판정기 · 실물자(카드 눈금자)</li>
+      <li>물때·조석표: 83개 지점 × 46일(2026-12-17~2027-01-31), 24시간 타임라인, 월별 달력, 오프라인 천문 계산</li>
+      <li>v1.7: 내 고정 어종 · 출조 준비물 체크리스트 8항목 · 독·위험 생물 5종 · 권역별 대표 어종·시즌 팁</li>
+    </ul>
+    <dl class="facts">
+      <div><dt>데이터 저장</dt><dd>localStorage 2키(<code>geumeogi.favs.v1</code>·<code>geumeogi.check.v1</code>) / 서버·DB 없음, 데이터는 번들 내장</dd></div>
+      <div><dt>외부 API·권한</dt><dd>외부 요청 0건(완전 오프라인) · <code>permissions: []</code> · GPS 0건 · 광고·제휴 0건</dd></div>
+      <div><dt>Analytics</dt><dd><code>species_viewed</code> · <code>judge_checked</code> · <code>tide_viewed</code> · <code>favorite_toggled</code> · <code>region_viewed</code> · <code>safety_guide_viewed</code></dd></div>
+    </dl>
+    <div class="links">
+      <a class="spec" href="./geumeogi/spec.md">📄 spec.md</a>
+      <a href="./geumeogi/source.txt">🧾 source.txt</a>
+    </div>
+    <div class="url">https://aeil5438-hue.github.io/urdu-worker-helper/app-specs/geumeogi/spec.md<br>https://aeil5438-hue.github.io/urdu-worker-helper/app-specs/geumeogi/source.txt</div>
+  </div>
+</article>
+
+<!-- 3. 현장엑셀 -->
+<article class="app" style="--app-color:#3182f6" aria-labelledby="hjTitle">
+  <div class="bar"></div>
+  <div class="body">
+    <h2 id="hjTitle">현장엑셀 <span class="en">hyeonjang-excel</span></h2>
+    <div class="keyline">
+      <span class="k">슬러그 <b>hyeonjang-excel</b></span>
+      <span class="k">2개 카테고리 <b>수식 도우미 · 내 엑셀 고쳐 보내기</b></span>
+    </div>
+    <div class="verbox">
+      <div class="row"><span class="lbl">현재 라이브</span><span class="status live">● 20261218-6</span><span class="d">v2 · 2026-12-18 20:10 KST 출시</span></div>
+      <div class="row"><span class="lbl">심사 중</span><span class="status none">없음</span></div>
+    </div>
+    <ul class="feats">
+      <li>수식 도우미: 말·글로 수식 만들기, 레시피 20개, 오류 해결사, 보관함, 복사</li>
+      <li>내 엑셀 고쳐 보내기: ① 표 불러오기(클립보드·사진 OCR) → ② 말/음성으로 고치기 → ③ .xlsx 저장·공유</li>
+      <li>AI 고지·동의 모달, 무료 한도 하루 100건·기기 10건(Asia/Seoul), 회사명은 <code>OO기업</code> 표기</li>
+    </ul>
+    <dl class="facts">
+      <div><dt>데이터 저장</dt><dd>토스 Storage/localStorage(<code>hj_work</code>·<code>hj_history_v2</code>·<code>hj_favs_v2</code>·<code>hj_device_id</code>) + Supabase Edge Function <code>field-excel-ai</code>·사용량 테이블 <code>field_excel_usage_events</code></dd></div>
+      <div><dt>외부 API·권한</dt><dd>Supabase Edge Function → Google Gemini(동의 후 AI 기능 사용 시) · <code>clipboard(read/write) · microphone · photos(read)</code></dd></div>
+      <div><dt>Analytics</dt><dd><code>formula_copied</code> · <code>excel_exported</code></dd></div>
+    </dl>
+    <div class="links">
+      <a class="spec" href="./hyeonjang-excel/spec.md">📄 spec.md</a>
+      <a href="./hyeonjang-excel/source.txt">🧾 source.txt</a>
+    </div>
+    <div class="url">https://aeil5438-hue.github.io/urdu-worker-helper/app-specs/hyeonjang-excel/spec.md<br>https://aeil5438-hue.github.io/urdu-worker-helper/app-specs/hyeonjang-excel/source.txt</div>
+  </div>
+</article>
+
+<!-- 4. 알고리즘 세탁소 -->
+<article class="app" style="--app-color:#0ea5e9" aria-labelledby="alTitle">
+  <div class="bar"></div>
+  <div class="body">
+    <h2 id="alTitle">알고리즘 세탁소 <span class="en">algorithm-laundry</span></h2>
+    <div class="keyline">
+      <span class="k">슬러그 <b>algorithm-laundry</b></span>
+      <span class="k">4탭 <b>세탁 코스 · 헌 물 빼기 · 새 물 붓기 · 세탁 기록</b></span>
+    </div>
+    <div class="verbox">
+      <div class="row"><span class="lbl">현재 라이브</span><span class="status live">● 20261218-4</span><span class="d">2026-12-18 20:11 KST 출시</span></div>
+      <div class="row"><span class="lbl">심사 중</span><span class="status none">없음</span></div>
+    </div>
+    <ul class="feats">
+      <li>9문항 진단 → 오염도·5유형 판정, 720×1320 영수증 PNG 카드, 맞춤 처방전</li>
+      <li>5개 플랫폼 숨은 설정 15단계 체크리스트 · 관심사 테마 6종 검색어 5개 · 오염도 추이(7/14/30일)</li>
+      <li>숏폼 참기 세탁 타이머(1·15·30·60분, 종료 시각 저장·복원)</li>
+    </ul>
+    <dl class="facts">
+      <div><dt>데이터 저장</dt><dd>localStorage 2키(<code>algoLaundry.v2</code>·<code>algoLaundry.timer.v1</code>) / 서버·DB·로그인 없음</dd></div>
+      <div><dt>외부 API·권한</dt><dd>외부 요청 0건 · 외부 링크 0건 · <code>permissions: []</code> · 광고·제휴 0건</dd></div>
+      <div><dt>Analytics</dt><dd><code>diagnosis_completed</code> · <code>routine_checked</code></dd></div>
+    </dl>
+    <div class="links">
+      <a class="spec" href="./algorithm-laundry/spec.md">📄 spec.md</a>
+      <a href="./algorithm-laundry/source.txt">🧾 source.txt</a>
+    </div>
+    <div class="url">https://aeil5438-hue.github.io/urdu-worker-helper/app-specs/algorithm-laundry/spec.md<br>https://aeil5438-hue.github.io/urdu-worker-helper/app-specs/algorithm-laundry/source.txt</div>
+  </div>
+</article>
+
+</div>
+
+<section class="card" aria-labelledby="secTitle">
+  <h2 id="secTitle">보안·개인정보 점검 요약</h2>
+  <p class="lead">공개 전 4종 소스 전체를 스캔했습니다.</p>
+  <ul class="feats">
+    <li><strong>Gemini API 키 · 서비스 롤 키 · 개인 토큰 · 비밀번호: 0건</strong></li>
+    <li><strong>개인정보(이름·연락처·이메일) · 회사 실명: 0건</strong> — 현장엑셀 예시 회사명은 <code>OO기업</code>으로만 표기</li>
+    <li><strong>[REDACTED] 처리</strong>: 파크골프 <code>index.html</code> 2곳(Supabase publishable key·프로젝트 ref), 현장엑셀 <code>src/lib/ai.js</code> 2곳(같은 값) — 원문 대비 유일한 변경</li>
+    <li>파크골프 구장 전화번호는 공개 기관·시설 대표번호(공개 데이터)입니다.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <p>토스 앱인토스 미니앱 공개 스펙·코드 페이지 · <code>/app-specs/</code> · 2026-12-20 08:25 KST 기준</p>
+</footer>
+
+</div>
+</body>
+</html>
