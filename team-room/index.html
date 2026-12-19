@@ -19,6 +19,12 @@
     --muse-bg1:#f1eaff;
     --muse-bg2:#e4d9ff;
     --muse-bd:#c6b2f3;
+    --bird-bg1:#fff2df;
+    --bird-bg2:#e2f1c5;
+    --bird-bd:#c7d8a4;
+    --claude-bg1:#fdf3e6;
+    --claude-bg2:#f4d4bf;
+    --claude-bd:#ddb096;
     --blue:#2563eb;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -132,6 +138,8 @@
   .av-bomin{background:linear-gradient(135deg,#ffe873,#ffd43b)}
   .av-pickle{background:linear-gradient(135deg,#c9f0ff,#b6f2d6)}
   .av-muse{background:linear-gradient(135deg,#e4d5ff,#c6adff)}
+  .av-bird{background:linear-gradient(135deg,#ffddb5,#c9e39f)}
+  .av-claude{background:linear-gradient(135deg,#f9e6d3,#e7b79b)}
   .body{display:flex;flex-direction:column;min-width:0;max-width:calc(100% - 46px)}
   .row.me .body{align-items:flex-end;max-width:86%}
   .who{font-size:11.5px;font-weight:700;color:#2e4759;margin:0 0 3px 2px}
@@ -146,6 +154,8 @@
   .b-bomin{background:var(--bomin);color:#1b1b1b;border-top-right-radius:5px}
   .b-pickle{background:linear-gradient(135deg,var(--pickle-bg1),var(--pickle-bg2));border:1px solid var(--pickle-bd);border-top-left-radius:5px}
   .b-muse{background:linear-gradient(135deg,var(--muse-bg1),var(--muse-bg2));border:1px solid var(--muse-bd);border-top-left-radius:5px}
+  .b-bird{background:linear-gradient(135deg,var(--bird-bg1),var(--bird-bg2));border:1px solid var(--bird-bd);border-top-left-radius:5px}
+  .b-claude{background:linear-gradient(135deg,var(--claude-bg1),var(--claude-bg2));border:1px solid var(--claude-bd);border-top-left-radius:5px}
 
   /* 작업/검토 카드 */
   .bubble.task{padding:9px 10px 9px}
@@ -193,10 +203,10 @@
     box-shadow:0 -4px 14px rgba(20,45,70,.08);
   }
   .crow{display:flex;align-items:center;gap:6px;min-width:0}
-  .snd{flex:1;min-width:0}
-  .snd button{flex:1;justify-content:center;padding:6px 4px;font-size:11.5px}
-  .typ{width:100%}
-  .typ button{flex:1;justify-content:center;padding:6px 4px;font-size:11.5px}
+  .snd{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}
+  .snd button{justify-content:center;padding:6px 2px;font-size:11px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .typ{flex:1;min-width:0}
+  .typ button{flex:1;justify-content:center;padding:6px 4px;font-size:11.5px;min-width:0}
   .crow select{
     height:31px;border:1px solid #d5e0e8;border-radius:10px;background:#f7fafc;color:#253541;font-size:12px;
     font-weight:700;padding:0 6px;max-width:98px;flex-shrink:0;font-family:inherit;
@@ -292,8 +302,17 @@
       <div class="crow">
         <div class="seg snd" id="senderSeg" role="group" aria-label="보낸이">
           <button type="button" data-v="bomin" class="on">🙂 보민</button>
+          <button type="button" data-v="pickle">🥒 피클</button>
           <button type="button" data-v="muse">🎵 뮤즈</button>
-          <button type="button" data-v="pickle">🐤 피클</button>
+          <button type="button" data-v="bird">🐦 버드</button>
+          <button type="button" data-v="claude">🤖 클루드</button>
+        </div>
+      </div>
+      <div class="crow">
+        <div class="seg typ" id="typeSeg" role="group" aria-label="메시지 종류">
+          <button type="button" data-v="chat" class="on">💬 일반 대화</button>
+          <button type="button" data-v="task">📋 작업 등록</button>
+          <button type="button" data-v="review">🔍 검토 요청</button>
         </div>
         <select id="tagSel" aria-label="앱 태그">
           <option value="일반">🏷 일반</option>
@@ -304,13 +323,6 @@
           <option value="세탁소">🧺 세탁소</option>
           <option value="코리아더스트">🌏 코리아더스트</option>
         </select>
-      </div>
-      <div class="crow">
-        <div class="seg typ" id="typeSeg" role="group" aria-label="메시지 종류">
-          <button type="button" data-v="chat" class="on">💬 일반 대화</button>
-          <button type="button" data-v="task">📋 작업 등록</button>
-          <button type="button" data-v="review">🔍 검토 요청</button>
-        </div>
       </div>
       <div class="crow sendrow">
         <textarea id="msgInput" rows="1" maxlength="4000" placeholder="메시지를 입력하세요" enterkeyhint="send" aria-label="메시지"></textarea>
@@ -344,11 +356,13 @@
   const PULL_LIMIT = 400;
 
   const SENDERS = {
-    bomin:  { name:'보민',        av:'🙂', avc:'av-bomin',  bubble:'b-bomin',  me:true  },
-    pickle: { name:'피클 (버드)', av:'🐤', avc:'av-pickle', bubble:'b-pickle', me:false },
-    muse:   { name:'뮤즈',        av:'🎵', avc:'av-muse',   bubble:'b-muse',   me:false }
+    bomin:  { name:'보민',   av:'🙂', avc:'av-bomin',  bubble:'b-bomin',  me:true  },
+    pickle: { name:'피클',   av:'🥒', avc:'av-pickle', bubble:'b-pickle', me:false },
+    muse:   { name:'뮤즈',   av:'🎵', avc:'av-muse',   bubble:'b-muse',   me:false },
+    bird:   { name:'버드',   av:'🐦', avc:'av-bird',   bubble:'b-bird',   me:false },
+    claude: { name:'클루드', av:'🤖', avc:'av-claude', bubble:'b-claude', me:false }
   };
-  const SENDER_ORDER = ['bomin','pickle','muse'];
+  const SENDER_ORDER = ['bomin','pickle','muse','bird','claude'];
   const TAGS = ['일반','파크골프','금어기','열약수첩','현장엑셀','세탁소','코리아더스트'];
   const STATUSES = ['대기','뮤즈검토','피클작업','확인필요','완료'];
   const ST_CLASS = {'대기':'st-wait','뮤즈검토':'st-muse','피클작업':'st-pickle','확인필요':'st-check','완료':'st-done'};
