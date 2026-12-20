@@ -1,0 +1,2845 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>알고리즘 세탁소</title>
+<meta name="description" content="내 피드, 왜 이래? 9가지 질문으로 알고리즘 오염도와 유형을 진단하고, 제일 망가진 앱 맞춤 세탁 처방전·플랫폼별 숨은 설정·관심사 물갈이 코스·숏폼 참기 세탁 타이머와 주간 세탁 기록으로 피드를 산뜻하게 정리하는 가이드">
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#F8FAFC;
+  --ink:#0F172A;
+  --slate:#64748B;
+  --muted:#94A3B8;
+  --line:#E2E8F0;
+  --aqua:#0EA5E9;
+  --aqua-deep:#0284C7;
+  --cobalt:#2563EB;
+  --mint:#14B8A6;
+  --mint-deep:#0F766E;
+  --tint:#E0F2FE;
+  --mint-tint:#CCFBF1;
+  --danger:#F97316;
+  --white:#FFFFFF;
+  --radius:22px;
+  --shadow:0 6px 18px rgba(15,23,42,.05);
+  --font:'Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{overscroll-behavior:none}
+body{
+  font-family:var(--font);
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 12% 8%, rgba(14,165,233,.18), transparent 34%),
+    radial-gradient(circle at 88% 92%, rgba(20,184,166,.16), transparent 36%),
+    #EAF4FA;
+  display:flex;justify-content:center;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  line-height:1.45;
+  word-break:keep-all;
+  overflow-wrap:break-word;
+}
+button,a{font-family:inherit}
+h1,h2,h3,p,ul,ol{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit}
+[hidden]{display:none !important}
+
+.app{
+  width:100%;max-width:420px;height:100dvh;
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  position:relative;overflow:hidden;
+  box-shadow:0 0 60px rgba(2,132,199,.12);
+  /* 앱인토스 WebView(노치·상태바) 안전 영역 대응 */
+  padding-top:env(safe-area-inset-top,0px);
+  padding-left:env(safe-area-inset-left,0px);
+  padding-right:env(safe-area-inset-right,0px);
+}
+@media (min-width:520px){
+  .app{height:calc(100dvh - 32px);margin:16px 0;border-radius:32px;border:1px solid rgba(255,255,255,.9)}
+}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  flex:none;display:flex;align-items:center;gap:11px;
+  padding:12px 16px 11px;
+  background:rgba(248,250,252,.9);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(226,232,240,.7);
+  z-index:5;
+}
+.brand__logo{
+  width:40px;height:40px;border-radius:14px;flex:none;
+  display:grid;place-items:center;font-size:21px;
+  background:linear-gradient(140deg,#0EA5E9,#14B8A6);
+  box-shadow:0 6px 14px rgba(14,165,233,.32), inset 0 1px 0 rgba(255,255,255,.45);
+  padding:0;overflow:hidden;
+}
+.brand__logo img{display:block;width:100%;height:100%;object-fit:cover}
+.brand__text h1{font-size:17.5px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.brand__text p{font-size:11px;color:var(--slate);font-weight:600;letter-spacing:-.01em;margin-top:1px}
+
+/* ---------- Main scroll ---------- */
+main{
+  flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding:16px 16px 26px;
+  scroll-behavior:smooth;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.panel{display:flex;flex-direction:column;gap:14px;animation:fadeIn .28s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- Hero ---------- */
+.hero{
+  position:relative;overflow:hidden;
+  border-radius:26px;padding:20px 20px 18px;
+  background:linear-gradient(152deg,#E0F2FE 0%,#DDFBF4 58%,#F0FDFA 100%);
+  border:1px solid #CFF0FA;
+}
+.bubble{
+  position:absolute;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 32% 30%, rgba(255,255,255,.95), rgba(255,255,255,.28) 58%, rgba(186,230,253,.15) 100%);
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:inset 0 0 0 1px rgba(125,211,252,.25);
+  animation:float 7s ease-in-out infinite;
+}
+.b1{width:54px;height:54px;right:-10px;top:-8px;animation-delay:-1s}
+.b2{width:26px;height:26px;right:58px;top:34px;animation-delay:-3s}
+.b3{width:18px;height:18px;right:36px;top:8px;animation-delay:-5s}
+.b4{width:38px;height:38px;left:-14px;bottom:56px;animation-delay:-2.2s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.hero__badge{
+  position:relative;display:inline-flex;align-items:center;gap:5px;
+  font-size:11px;font-weight:700;color:#0369A1;
+  background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.95);
+  padding:5px 10px;border-radius:999px;
+}
+.hero__art{display:flex;justify-content:center;margin:16px 0 12px;position:relative}
+.drum-ring{
+  width:104px;height:104px;border-radius:50%;
+  border:2px dashed rgba(14,165,233,.38);
+  display:grid;place-items:center;
+  animation:spin 18s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.drum{
+  width:82px;height:82px;border-radius:50%;
+  display:grid;place-items:center;font-size:33px;
+  background:radial-gradient(circle at 34% 28%, #ffffff 0%, #E0F2FE 58%, #BAE6FD 100%);
+  border:5px solid #ffffff;
+  box-shadow:0 12px 24px rgba(14,165,233,.2), inset 0 0 0 2px #7DD3FC;
+  animation:spinBack 18s linear infinite;
+}
+@keyframes spinBack{to{transform:rotate(-360deg)}}
+.hero__title{position:relative;font-size:26px;font-weight:800;letter-spacing:-.04em;line-height:1.22;text-align:center}
+.hero__desc{position:relative;font-size:13.5px;color:#334155;text-align:center;margin-top:8px;line-height:1.55;font-weight:500}
+.hero__desc b{color:#0369A1;font-weight:800}
+.hero__chips{position:relative;display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:14px}
+.hero__chips span{
+  font-size:11px;font-weight:700;color:#0F766E;
+  background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.95);
+  padding:5px 9px;border-radius:999px;
+}
+
+/* ---------- Cards ---------- */
+.card{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:17px;
+  box-shadow:var(--shadow);
+}
+.steps-preview h3{font-size:14px;font-weight:800;letter-spacing:-.02em;margin-bottom:12px}
+.steps-preview ul{display:flex;flex-direction:column;gap:11px}
+.steps-preview li{display:flex;gap:11px;align-items:flex-start}
+.mini-ico{
+  flex:none;width:28px;height:28px;border-radius:10px;
+  display:grid;place-items:center;font-size:12.5px;font-weight:800;color:#0369A1;
+  background:var(--tint);
+}
+.steps-preview li:nth-child(2) .mini-ico{color:#0F766E;background:var(--mint-tint)}
+.steps-preview li:nth-child(3) .mini-ico{color:#1D4ED8;background:#DBEAFE}
+.steps-preview li:nth-child(4) .mini-ico{color:#B45309;background:#FEF3C7}
+.steps-preview b{display:block;font-size:13.5px;font-weight:700;letter-spacing:-.01em}
+.steps-preview small{display:block;font-size:12px;color:var(--slate);margin-top:1px;line-height:1.45}
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  width:100%;min-height:52px;padding:12px 16px;
+  border:0;border-radius:16px;cursor:pointer;
+  font-size:15px;font-weight:800;letter-spacing:-.02em;text-decoration:none;
+  transition:transform .12s ease, box-shadow .15s ease, filter .15s ease;
+}
+.btn:active{transform:scale(.975)}
+.btn:focus-visible,.option:focus-visible,.iconbtn:focus-visible,.tabbtn:focus-visible,.platform__head:focus-visible,.theme-card:focus-visible,.kw__check:focus-visible,.rx__go:focus-visible,.done-card:focus-visible,.stepchk:focus-visible,.day:focus-visible,.reset-steps:focus-visible,.card-preview:focus-visible,.kw__copy:focus-visible,.cycle-btn:focus-visible{
+  outline:3px solid rgba(14,165,233,.45);outline-offset:2px;
+}
+.btn--primary{background:linear-gradient(135deg,#0EA5E9,#2563EB);color:#fff;box-shadow:0 10px 22px rgba(14,165,233,.28)}
+.btn--mint{background:linear-gradient(135deg,#14B8A6,#0EA5E9);color:#fff;box-shadow:0 10px 22px rgba(20,184,166,.24)}
+.btn--soft{background:var(--tint);color:#0369A1}
+.btn--ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.btn--sm{min-height:46px;font-size:13.5px;border-radius:14px;padding:10px 12px}
+.btn--xl{min-height:56px;font-size:16px;border-radius:18px}
+.btn[disabled]{opacity:.42;cursor:not-allowed;box-shadow:none}
+
+/* ---------- Pills & status ---------- */
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.pill--mint{background:var(--mint-tint);color:var(--mint-deep)}
+.pill--soft{background:var(--tint);color:#0369A1}
+.status-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.status-pill{
+  font-size:12px;font-weight:700;color:#0F766E;
+  background:var(--mint-tint);border-radius:999px;padding:6px 12px;
+}
+.status-pill b{font-weight:800}
+.status-note{font-size:11px;color:var(--muted);font-weight:500}
+
+/* ---------- Section head ---------- */
+.section-head h2{font-size:21px;font-weight:800;letter-spacing:-.03em}
+.section-head p{font-size:12.5px;color:var(--slate);margin-top:5px;line-height:1.55;font-weight:500}
+.section-head p b{color:#0369A1;font-weight:700}
+
+/* ---------- Quiz ---------- */
+.quiz{display:flex;flex-direction:column;gap:14px}
+.quiz__top{display:flex;align-items:center;gap:12px}
+.iconbtn{
+  flex:none;width:42px;height:42px;border-radius:14px;border:1.5px solid var(--line);
+  background:#fff;font-size:18px;font-weight:700;color:var(--ink);cursor:pointer;
+  display:grid;place-items:center;
+}
+.quiz__meta{flex:1;min-width:0}
+.quiz__meta span{display:block;font-size:12px;font-weight:800;color:#0369A1;margin-bottom:6px}
+.bar{height:8px;border-radius:999px;background:#E2E8F0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#14B8A6,#0EA5E9);transition:width .3s ease}
+.bar--lg{height:12px;margin-top:11px}
+.quiz__card{padding:20px 17px 17px;display:flex;flex-direction:column}
+.quiz__emoji{
+  width:52px;height:52px;border-radius:17px;display:grid;place-items:center;font-size:26px;
+  background:linear-gradient(145deg,#E0F2FE,#CCFBF1);margin-bottom:13px;
+}
+.quiz__card h2{font-size:19px;font-weight:800;letter-spacing:-.025em;line-height:1.36;word-break:keep-all}
+.quiz__hint{font-size:12px;color:var(--slate);margin-top:6px;font-weight:500}
+.options{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.option{
+  display:flex;align-items:center;gap:10px;width:100%;min-height:50px;
+  padding:12px 13px;border-radius:15px;
+  border:1.5px solid var(--line);background:#F8FAFC;color:var(--ink);
+  font-size:14px;font-weight:600;text-align:left;cursor:pointer;letter-spacing:-.01em;
+  transition:border-color .15s, background .15s, transform .1s;
+}
+.option:active{transform:scale(.985)}
+.option__dot{
+  flex:none;width:20px;height:20px;border-radius:50%;
+  border:2px solid #CBD5E1;background:#fff;position:relative;
+}
+.option.is-selected{border-color:var(--aqua);background:#F0F9FF;color:#0C4A6E;font-weight:700;box-shadow:0 6px 14px rgba(14,165,233,.12)}
+.option.is-selected .option__dot{border-color:var(--aqua);background:var(--aqua)}
+.option.is-selected .option__dot::after{
+  content:"";position:absolute;inset:5px;border-radius:50%;background:#fff;
+}
+
+/* ---------- Result ---------- */
+.result{display:flex;flex-direction:column;gap:14px}
+.result-card{padding:17px 16px 15px;display:flex;flex-direction:column}
+.result-card__top{width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.result-card__date{font-size:11px;color:var(--muted);font-weight:600}
+.type-hero{display:grid;grid-template-columns:132px 1fr;gap:13px;align-items:center;margin-top:6px}
+.gauge{
+  --p:0;
+  width:132px;height:132px;border-radius:50%;flex:none;
+  background:conic-gradient(from -90deg, #14B8A6 0%, #0EA5E9 calc(var(--p) * 1%), #E2E8F0 0);
+  display:grid;place-items:center;
+  box-shadow:0 10px 22px rgba(14,165,233,.14);
+}
+.gauge__inner{
+  width:102px;height:102px;border-radius:50%;background:#fff;
+  display:grid;place-items:center;text-align:center;
+  box-shadow:inset 0 2px 8px rgba(15,23,42,.06);
+}
+.gauge__num{font-size:30px;font-weight:800;letter-spacing:-.04em;color:#0369A1;line-height:1;font-variant-numeric:tabular-nums}
+.gauge__num small{font-size:14px;font-weight:800;margin-left:1px}
+.gauge__label{font-size:9.5px;font-weight:700;color:var(--slate);margin-top:4px}
+.type-badge{display:flex;flex-direction:column;gap:5px;min-width:0}
+.type-badge__name{font-size:19.5px;font-weight:800;letter-spacing:-.035em;line-height:1.25;word-break:keep-all}
+.type-badge__tag{font-size:11px;color:var(--slate);font-weight:600;line-height:1.45}
+.type-badge__grade{
+  align-self:flex-start;margin-top:1px;
+  font-size:10.5px;font-weight:800;color:#0F766E;background:var(--mint-tint);
+  padding:4px 8px;border-radius:999px;
+}
+.type-desc{
+  font-size:12px;color:#475569;line-height:1.55;font-weight:500;
+  margin-top:11px;padding-top:10px;border-top:1px dashed var(--line);word-break:keep-all;
+}
+.breakdown{width:100%;margin-top:11px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:8px}
+.bd-row{display:grid;grid-template-columns:78px 1fr 40px;align-items:center;gap:8px}
+.bd-row__label{font-size:11px;font-weight:700;color:#334155;letter-spacing:-.02em}
+.bd-row__track{height:8px;border-radius:999px;background:#EEF2F6;overflow:hidden}
+.bd-row__fill{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#14B8A6,#0EA5E9);min-width:6px}
+.bd-row__val{font-size:10px;font-weight:800;color:#0369A1;text-align:right}
+
+/* ---------- Type card generator ---------- */
+.cardgen{padding:16px}
+.cardgen__head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cardgen__head h3{font-size:15.5px;font-weight:800;letter-spacing:-.025em}
+.cardgen__body{display:grid;grid-template-columns:150px 1fr;gap:12px;margin-top:9px;align-items:start}
+.card-preview{
+  display:block;width:150px;padding:0;border:1px solid var(--line);border-radius:14px;
+  background:#EFF8FC;overflow:hidden;cursor:zoom-in;line-height:0;
+}
+.card-preview img{display:block;width:100%;height:auto}
+.card-preview.is-full{grid-column:1 / -1;width:100%;cursor:zoom-out}
+.cardgen__info{display:flex;flex-direction:column;gap:7px;min-width:0}
+.cardgen__info p{font-size:11px;color:var(--slate);line-height:1.5;font-weight:500;word-break:keep-all}
+.cardgen__info .btn{min-height:40px;font-size:12px;border-radius:12px;padding:8px 10px}
+.cardgen__note{font-size:10.5px;color:var(--muted);font-weight:600;margin-top:9px;line-height:1.45}
+
+/* ---------- Prescription ---------- */
+.rx-card__head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rx-card__head h3{font-size:15.5px;font-weight:800;letter-spacing:-.025em}
+.rx-card__sub{font-size:11.5px;color:var(--slate);margin-top:5px;line-height:1.5}
+.rx-note{
+  margin-top:10px;padding:10px 12px;border-radius:13px;background:#EFF6FF;border:1px solid #BFDBFE;
+  font-size:11.5px;font-weight:600;color:#1E40AF;line-height:1.5;word-break:keep-all;
+}
+.rx__item--first{background:linear-gradient(150deg,#E0F2FE,#CCFBF1);border-color:#7DD3FC}
+.rx__badge{
+  display:inline-block;margin-bottom:4px;padding:2px 8px;border-radius:999px;
+  background:linear-gradient(140deg,#0EA5E9,#14B8A6);color:#fff;
+  font-size:9.5px;font-weight:800;letter-spacing:.01em;
+}
+.rx{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+.rx__item{
+  display:flex;gap:10px;align-items:flex-start;
+  padding:11px 12px;border-radius:15px;background:#F8FAFC;border:1px solid #EDF2F7;
+}
+.rx__n{
+  flex:none;width:24px;height:24px;border-radius:9px;display:grid;place-items:center;
+  font-size:11.5px;font-weight:800;color:#fff;background:linear-gradient(140deg,#0EA5E9,#14B8A6);
+}
+.rx__body{flex:1;min-width:0}
+.rx__body strong{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.015em;line-height:1.35}
+.rx__body p{font-size:11.5px;color:var(--slate);margin-top:3px;line-height:1.45;font-weight:500}
+.rx__go{
+  flex:none;align-self:center;border:0;border-radius:10px;background:var(--tint);color:#0369A1;
+  font-size:11px;font-weight:800;padding:7px 9px;cursor:pointer;white-space:nowrap;
+}
+
+.share-card{display:flex;flex-direction:column;gap:9px}
+.share-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.done-card{
+  display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+  padding:13px 13px;border-radius:16px;cursor:pointer;
+  border:1.5px dashed #CBD5E1;background:#F8FAFC;color:var(--ink);
+  transition:background .18s, border-color .18s;
+}
+.done-card__box{
+  flex:none;width:26px;height:26px;border-radius:9px;border:2px solid #CBD5E1;background:#fff;
+  display:grid;place-items:center;font-size:14px;font-weight:800;color:transparent;
+  transition:all .18s;
+}
+.done-card__text strong{display:block;font-size:13px;font-weight:800;letter-spacing:-.01em}
+.done-card__text small{display:block;font-size:11px;color:var(--slate);margin-top:2px;line-height:1.4}
+.done-card.is-done{border-style:solid;border-color:var(--mint);background:#F0FDFA}
+.done-card.is-done .done-card__box{background:var(--mint);border-color:var(--mint);color:#fff}
+.done-card.is-done .done-card__text strong{color:var(--mint-deep)}
+
+/* ---------- Guide: overall progress ---------- */
+.prog-card{padding:16px}
+.prog-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.prog-head__label{font-size:11.5px;font-weight:700;color:var(--slate);display:block;margin-bottom:3px}
+.prog-head__pct{font-size:30px;font-weight:800;color:#0369A1;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.prog-head__cnt{font-size:11.5px;font-weight:800;color:var(--mint-deep);background:var(--mint-tint);padding:5px 10px;border-radius:999px;white-space:nowrap}
+.prog-list{display:flex;flex-direction:column;gap:9px;margin-top:14px;padding-top:13px;border-top:1px dashed var(--line)}
+.prog-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}
+.prog-row__name{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#334155;white-space:nowrap}
+.prog-row__name span{font-size:12px}
+.seg{display:flex;gap:4px}
+.seg i{flex:1;height:7px;border-radius:999px;background:#E7EDF3;min-width:14px}
+.seg i.on{background:linear-gradient(90deg,#14B8A6,#0EA5E9)}
+.prog-row__val{font-size:10.5px;font-weight:800;color:#0369A1;min-width:30px;text-align:right;font-variant-numeric:tabular-nums}
+.prog-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.prog-foot small{font-size:10.5px;color:var(--muted);font-weight:600}
+.reset-steps{
+  border:0;background:transparent;color:var(--muted);font-size:10.5px;font-weight:800;
+  padding:6px 8px;border-radius:9px;cursor:pointer;text-decoration:underline;text-underline-offset:2px;
+}
+.reset-steps.is-armed{background:#FFEDD5;color:#C2410C;text-decoration:none}
+
+/* ---------- Platform guide ---------- */
+.stack{display:flex;flex-direction:column;gap:10px}
+.platform{
+  background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;
+  box-shadow:0 4px 14px rgba(15,23,42,.04);
+  scroll-margin-top:12px;
+}
+.platform.is-open{border-color:#BAE6FD;box-shadow:0 10px 24px rgba(14,165,233,.1)}
+.platform__head{
+  width:100%;display:flex;align-items:center;gap:11px;padding:13px 13px;
+  background:transparent;border:0;cursor:pointer;text-align:left;color:var(--ink);
+}
+.platform__ico{
+  flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:19px;
+}
+.platform__title{flex:1;min-width:0}
+.platform__title strong{display:block;font-size:14.5px;font-weight:800;letter-spacing:-.015em}
+.platform__title small{display:block;font-size:11px;color:var(--slate);font-weight:600;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.platform__badge{
+  flex:none;font-size:10px;font-weight:800;color:var(--mint-deep);
+  background:var(--mint-tint);padding:3px 7px;border-radius:999px;white-space:nowrap;
+}
+.platform__count{flex:none;font-size:10.5px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.chev{flex:none;color:var(--muted);font-size:13px;transition:transform .2s ease}
+.platform.is-open .chev{transform:rotate(180deg);color:var(--aqua)}
+.platform__body{padding:0 14px 14px;display:flex;flex-direction:column;gap:11px}
+.platform__intro{font-size:12px;color:#475569;line-height:1.55;background:#F8FAFC;border-radius:12px;padding:10px 11px;font-weight:500}
+.steps{display:flex;flex-direction:column;gap:10px}
+.steps li{display:flex;gap:10px;align-items:flex-start}
+.stepchk{
+  flex:none;width:30px;height:30px;border-radius:50%;border:2px solid #CBD5E1;background:#fff;
+  color:#0369A1;font-size:11.5px;font-weight:800;cursor:pointer;display:grid;place-items:center;
+  margin-top:0;transition:background .15s,border-color .15s,color .15s;
+}
+.stepchk.is-done{background:linear-gradient(140deg,#14B8A6,#0EA5E9);border-color:transparent;color:#fff;font-size:14px}
+.step__txt{flex:1;min-width:0}
+.step__txt strong{display:block;font-size:13px;font-weight:800;letter-spacing:-.015em;line-height:1.4;word-break:keep-all}
+.step__txt p{font-size:11.5px;color:var(--slate);margin-top:2px;line-height:1.5;font-weight:500;word-break:keep-all}
+.steps li.is-done .step__txt strong{color:var(--mint-deep)}
+.steps li.is-done .step__txt p{color:#94A3B8}
+.tip{
+  font-size:11.5px;color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;
+  border-radius:12px;padding:9px 11px;line-height:1.5;font-weight:500;word-break:keep-all;
+}
+.platform__actions{display:flex;flex-direction:column;gap:7px}
+.kw__text{flex:1;min-width:0;font-size:13px;font-weight:700;letter-spacing:-.01em;color:#0C4A6E;line-height:1.35;padding:6px 2px;word-break:keep-all}
+.kw__copy{
+  flex:none;width:34px;height:34px;border-radius:11px;border:1.5px solid #CBD5E1;background:#fff;
+  font-size:13px;cursor:pointer;display:grid;place-items:center;
+}
+.kw__copy:active{transform:scale(.94)}
+.cycle{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:11px}
+.cycle-btn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:#fff;
+  font-size:13.5px;font-weight:800;color:#334155;cursor:pointer;
+}
+.cycle-btn small{font-size:9.5px;font-weight:700;color:var(--muted)}
+.cycle-btn.is-on{background:linear-gradient(150deg,#E0F2FE,#CCFBF1);border-color:#7DD3FC;color:#0369A1}
+.cycle-btn.is-on small{color:#0F766E}
+.days-label{display:block;font-size:11px;font-weight:700;color:var(--slate);margin-top:14px}
+.plat-wash{margin-top:6px}
+.pw-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:9px;padding:9px 0;border-top:1px dashed #EDF2F7}
+.pw-row:first-child{border-top:0}
+.pw-row__name{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:#334155}
+.pw-row__name span{font-size:12px}
+.pw-row__date{font-size:11px;font-weight:800;color:#0369A1;font-variant-numeric:tabular-nums}
+.pw-row__date.is-none{color:var(--muted);font-weight:700}
+.pw-row__rel{font-size:10px;font-weight:700;color:var(--muted);min-width:42px;text-align:right}
+.copy-route{
+  width:100%;min-height:38px;border-radius:12px;border:0;background:#F1F5F9;color:#475569;
+  font-size:11.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;
+}
+
+/* ---------- Record tab ---------- */
+.rec-hero{
+  padding:16px;display:flex;flex-direction:column;gap:12px;
+  background:linear-gradient(155deg,#F0F9FF 0%,#ECFDF5 100%);
+  border:1px solid #D7F0FA;
+}
+.streak-row{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.streak{display:flex;align-items:baseline;gap:5px}
+.streak__fire{font-size:16px}
+.streak b{font-size:27px;font-weight:800;color:#0369A1;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.streak span{font-size:11.5px;font-weight:700;color:var(--slate)}
+.mission{background:#fff;border-radius:16px;padding:13px;border:1px solid #E4F1F9}
+.mission__top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mission__tag{font-size:10.5px;font-weight:800;color:#0F766E;background:var(--mint-tint);padding:4px 8px;border-radius:999px}
+.mission__state{font-size:10px;font-weight:800;color:var(--muted)}
+.mission__state.is-done{color:var(--mint-deep)}
+.mission p{font-size:13.5px;font-weight:800;line-height:1.45;margin-top:9px;letter-spacing:-.015em;word-break:keep-all}
+.mission p em{font-style:normal;color:#0369A1}
+.mission__actions{display:flex;gap:7px;margin-top:11px}
+.mission__actions .btn{flex:1;min-height:42px;font-size:12.5px;border-radius:13px}
+.trend-card{padding:16px}
+.trend-card__head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.trend-card__head h3{font-size:15.5px;font-weight:800;letter-spacing:-.025em}
+.delta{font-size:10.5px;font-weight:800;padding:5px 9px;border-radius:999px;background:var(--mint-tint);color:var(--mint-deep);white-space:nowrap}
+.delta.up{background:#FFEDD5;color:#C2410C}
+.delta.same{background:#EEF2F6;color:#64748B}
+.chart-empty{
+  margin-top:11px;border:1.5px dashed #CBD5E1;border-radius:16px;padding:26px 16px;text-align:center;
+  background:#FBFEFF;
+}
+.chart-empty span{font-size:26px;display:block}
+.chart-empty p{font-size:12px;color:var(--slate);font-weight:600;line-height:1.5;margin-top:7px;word-break:keep-all}
+#chartWrap{margin-top:10px}
+#trendChart{width:100%;height:auto;display:block}
+.trend-hint{font-size:11px;color:var(--muted);font-weight:600;line-height:1.5;margin-top:9px;word-break:keep-all}
+.routine-card{padding:16px}
+.routine-sub{font-size:11.5px;color:var(--slate);font-weight:500;margin-top:5px;line-height:1.5}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:11px}
+.day{
+  min-height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;
+  font-size:12px;font-weight:700;color:var(--slate);cursor:pointer;display:grid;place-items:center;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.day.is-on{background:linear-gradient(150deg,#E0F2FE,#CCFBF1);border-color:#7DD3FC;color:#0369A1;font-weight:800}
+.next-wash{
+  display:flex;align-items:center;justify-content:space-between;gap:9px;
+  margin-top:13px;padding:11px 12px;border-radius:14px;background:#F0F9FF;border:1px solid #DBEEFA;
+}
+.next-wash__label{font-size:11px;font-weight:700;color:var(--slate)}
+.next-wash strong{font-size:13px;font-weight:800;color:#0369A1;text-align:right;letter-spacing:-.02em}
+.routine-note{font-size:10.5px;color:var(--muted);font-weight:600;margin-top:8px}
+.log-card{padding:16px}
+#logList{margin-top:4px}
+.log-group{margin-top:12px}
+.log-date{font-size:10.5px;font-weight:800;color:var(--slate);margin-bottom:2px}
+.log-item{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-top:1px dashed #EDF2F7}
+.log-ico{flex:none;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:12px;background:var(--tint)}
+.log-item__body{flex:1;min-width:0}
+.log-item__body strong{display:block;font-size:12.5px;font-weight:700;line-height:1.35;letter-spacing:-.01em;word-break:keep-all}
+.log-item__body small{display:block;font-size:10px;color:var(--muted);margin-top:1px;font-weight:600}
+.log-empty{
+  margin-top:11px;border:1.5px dashed #CBD5E1;border-radius:16px;padding:24px 16px;text-align:center;
+  font-size:12px;color:var(--slate);font-weight:600;background:#FBFEFF;line-height:1.5;
+}
+.log-empty span{font-size:24px;display:block;margin-bottom:6px}
+
+/* ---------- Refresh course ---------- */
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.theme-card{
+  position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;
+  padding:13px 12px;border-radius:17px;border:1.5px solid var(--line);background:#fff;
+  text-align:left;cursor:pointer;color:var(--ink);box-shadow:0 3px 10px rgba(15,23,42,.03);
+  transition:border-color .15s, background .15s, transform .1s;
+}
+.theme-card:active{transform:scale(.98)}
+.theme-card__emoji{font-size:22px;line-height:1.2}
+.theme-card strong{font-size:13.5px;font-weight:800;letter-spacing:-.015em}
+.theme-card small{font-size:10.5px;color:var(--slate);line-height:1.35;font-weight:500;word-break:keep-all}
+.theme-card.is-selected{border-color:var(--aqua);background:linear-gradient(150deg,#F0F9FF,#F0FDFA);box-shadow:0 8px 18px rgba(14,165,233,.14)}
+.theme-card.is-selected::after{
+  content:"✓";position:absolute;top:9px;right:9px;width:20px;height:20px;border-radius:50%;
+  background:var(--aqua);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;
+}
+.kw-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--shadow)}
+.kw-card__head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kw-card__head h3{font-size:16px;font-weight:800;letter-spacing:-.025em}
+.kw-card__sub{font-size:11.5px;color:var(--slate);margin-top:4px;line-height:1.5;font-weight:500}
+.kw-progress{display:flex;align-items:center;gap:9px;margin-top:12px}
+.kw-progress .bar{flex:1}
+.kw-progress span{font-size:11px;font-weight:800;color:#0369A1;white-space:nowrap}
+.kw-list{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.kw{
+  display:flex;align-items:center;gap:8px;padding:8px 8px 8px 10px;border-radius:14px;
+  background:#F8FAFC;border:1px solid #EDF2F7;
+}
+.kw.is-watched{background:#F0FDFA;border-color:#99F6E4}
+.kw__n{flex:none;width:20px;font-size:11px;font-weight:800;color:var(--muted);text-align:center}
+.kw__check{
+  flex:none;width:34px;height:34px;border-radius:11px;border:1.5px solid #CBD5E1;background:#fff;
+  font-size:14px;font-weight:800;color:transparent;cursor:pointer;display:grid;place-items:center;
+}
+.kw.is-watched .kw__check{background:var(--mint);border-color:var(--mint);color:#fff}
+.kw__actions{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.kw__howto{font-size:10.5px;color:var(--muted);font-weight:600;line-height:1.45;text-align:center;padding:0 4px}
+.kw__done-banner{
+  margin-top:11px;padding:10px 11px;border-radius:13px;background:linear-gradient(135deg,#CCFBF1,#E0F2FE);
+  font-size:12px;font-weight:700;color:#0F766E;line-height:1.45;text-align:center;
+}
+.kw-empty{
+  border:1.5px dashed #CBD5E1;border-radius:20px;padding:22px 16px;text-align:center;
+  font-size:12.5px;color:var(--slate);font-weight:600;background:#fff;
+}
+
+/* ---------- Notice ---------- */
+.notice{
+  background:#F1F5F9;border:1px solid #E2E8F0;border-radius:16px;padding:12px 13px;
+  color:#475569;
+}
+.notice strong{display:block;font-size:11.5px;font-weight:800;color:#334155;margin-bottom:3px}
+.notice p{font-size:11px;line-height:1.55;font-weight:500;word-break:keep-all}
+.notice__fine{color:var(--muted);margin-top:5px !important;font-size:10.5px !important}
+
+/* ---------- Tab bar ---------- */
+.tabbar{
+  flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;
+  padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));
+  background:rgba(255,255,255,.96);
+  border-top:1px solid var(--line);
+  backdrop-filter:blur(12px);
+  z-index:6;
+}
+.tabbtn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-height:56px;border:0;border-radius:14px;background:transparent;cursor:pointer;
+  font-size:10.5px;font-weight:700;color:var(--slate);letter-spacing:-.02em;
+  transition:background .15s, color .15s;padding:0 2px;white-space:nowrap;
+}
+.tabbtn__ico{font-size:18px;line-height:1.1;filter:grayscale(.35);opacity:.8}
+.tabbtn.is-active{background:linear-gradient(150deg,#E0F2FE,#CCFBF1);color:#0369A1;font-weight:800}
+.tabbtn.is-active .tabbtn__ico{filter:none;opacity:1}
+
+/* ---------- Copy fallback sheet (WebView 안전망) ---------- */
+.copysheet{
+  position:absolute;inset:0;z-index:30;display:none;align-items:flex-end;
+  background:rgba(15,23,42,.44);
+}
+.copysheet.is-show{display:flex}
+.copysheet__panel{
+  width:100%;background:var(--white);border-radius:22px 22px 0 0;
+  padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));
+  display:flex;flex-direction:column;gap:9px;
+  box-shadow:0 -10px 30px rgba(15,23,42,.18);
+  animation:sheetUp .18s ease-out;
+}
+@keyframes sheetUp{from{transform:translateY(14px);opacity:.6}to{transform:translateY(0);opacity:1}}
+.copysheet__panel h2{font-size:15px;font-weight:800;letter-spacing:-.02em}
+.copysheet__desc{font-size:12px;color:var(--slate);font-weight:600;line-height:1.5}
+.copysheet__text{
+  width:100%;min-height:104px;max-height:180px;resize:none;
+  padding:12px;border:1px solid var(--line);border-radius:14px;
+  background:var(--bg);color:var(--ink);
+  font-family:inherit;font-size:12.5px;line-height:1.55;font-weight:600;
+  -webkit-user-select:text;user-select:text;
+}
+.copysheet__text:focus{outline:none;border-color:var(--aqua);box-shadow:0 0 0 3px rgba(14,165,233,.16)}
+.copysheet__close{
+  width:100%;min-height:48px;border:0;border-radius:14px;cursor:pointer;
+  background:linear-gradient(150deg,#0EA5E9,#14B8A6);color:#fff;
+  font-size:14px;font-weight:800;letter-spacing:-.01em;
+}
+
+/* ---------- ⏱️ 숏폼 참기 세탁 타이머 ---------- */
+.timer-card{
+  padding:16px;
+  background:linear-gradient(160deg,#F0F9FF 0%,#F0FDFA 60%,#ECFDF5 100%);
+  border:1px solid #D7F0FA;
+}
+.timer-card.is-running{border-color:#7DD3FC;box-shadow:0 10px 26px rgba(14,165,233,.14)}
+.timer-sub{font-size:11.5px;color:var(--slate);font-weight:600;line-height:1.55;margin-top:6px;word-break:keep-all}
+.timer-stage{display:flex;flex-direction:column;align-items:center;gap:6px;margin:15px 0 2px}
+.timer-drum{
+  position:relative;
+  width:106px;height:106px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:radial-gradient(circle at 34% 28%,#FFFFFF 0%,#E0F2FE 58%,#BAE6FD 100%);
+  border:5px solid #FFFFFF;
+  box-shadow:0 12px 24px rgba(14,165,233,.18), inset 0 0 0 2px #7DD3FC;
+}
+.timer-drum__ico{font-size:34px;line-height:1;display:block}
+.timer-drum::before{content:'';position:absolute;inset:-8px;border-radius:50%;border:2px dashed rgba(14,165,233,.38)}
+.timer-card.is-running .timer-drum::before{animation:spin 9s linear infinite}
+.timer-card.is-running .timer-drum{animation:spin 6s linear infinite}
+.timer-card.is-running .timer-drum__ico{animation:spinBack 6s linear infinite}
+.timer-time{
+  font-size:38px;font-weight:800;letter-spacing:-.04em;line-height:1.05;
+  color:#0369A1;font-variant-numeric:tabular-nums;margin-top:2px;
+}
+.timer-state{font-size:11.5px;font-weight:700;color:var(--slate);text-align:center;line-height:1.45;word-break:keep-all}
+.timer-bar{height:6px;border-radius:999px;background:#DBEEFA;overflow:hidden;margin-top:12px}
+.timer-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#0EA5E9,#14B8A6);transition:width .25s linear}
+.timer-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.timer-preset{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  min-height:54px;border-radius:14px;border:1.5px solid var(--line);background:#fff;
+  font-size:12.5px;font-weight:800;color:#334155;cursor:pointer;letter-spacing:-.02em;
+}
+.timer-preset small{font-size:9.5px;font-weight:700;color:var(--muted)}
+.timer-preset.is-on{background:linear-gradient(150deg,#E0F2FE,#CCFBF1);border-color:#7DD3FC;color:#0369A1}
+.timer-preset.is-on small{color:#0F766E}
+.timer-preset.is-locked{opacity:.62}
+.timer-actions{display:flex;gap:7px;margin-top:9px}
+.timer-actions .btn{flex:1;min-width:0;min-height:46px;font-size:12.5px;border-radius:14px;padding:8px 5px;white-space:nowrap}
+.timer-banner{
+  display:flex;align-items:center;gap:9px;margin-top:11px;padding:11px 12px;
+  border-radius:14px;background:#ECFDF5;border:1px solid #A7F3D0;
+}
+.timer-banner__ico{font-size:18px;flex:none}
+.timer-banner strong{display:block;font-size:12.5px;font-weight:800;color:#0F766E;letter-spacing:-.02em}
+.timer-banner small{display:block;font-size:10.5px;font-weight:600;color:#0F766E;margin-top:1px}
+.timer-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px}
+.timer-stat{background:#fff;border:1px solid #E4F1F9;border-radius:14px;padding:9px 11px}
+.timer-stat span{display:block;font-size:10px;font-weight:700;color:var(--muted)}
+.timer-stat b{font-size:17px;font-weight:800;color:#0369A1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.timer-stat b small{font-size:10.5px;font-weight:700;color:var(--slate);margin-left:2px}
+.timer-card.is-flash{animation:timerFlash 1.15s ease}
+@keyframes timerFlash{
+  0%{box-shadow:0 0 0 0 rgba(14,165,233,.55)}
+  60%{box-shadow:0 0 0 9px rgba(14,165,233,0)}
+  100%{box-shadow:0 0 0 0 rgba(14,165,233,0)}
+}
+
+/* ---------- Toast ---------- */
+.toast{
+  position:absolute;left:50%;bottom:88px;transform:translate(-50%,10px);
+  padding:10px 16px;border-radius:999px;background:#0F172A;color:#fff;
+  font-size:12.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;
+  box-shadow:0 12px 28px rgba(15,23,42,.28);
+  opacity:0;pointer-events:none;transition:opacity .2s ease, transform .2s ease;
+  z-index:20;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;
+}
+.toast.is-show{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+<script>
+/* 토스 앱인토스 Analytics 이벤트 헬퍼 — 실제 SDK 호출은 아래 module 스크립트가 맡고, 여기서는 큐에만 담아 둔다 */
+window.__aitTrackEvent = function(name, params){
+  try{
+    if(window.__aitTrack) window.__aitTrack(name, params);
+    else (window.__aitAnalyticsQueue = window.__aitAnalyticsQueue || []).push([name, params]);
+  }catch(e){}
+};
+</script>
+<div class="app" id="app">
+  <div id="demo-safe-banner" role="note" style="position:sticky;top:0;z-index:2147483647;box-sizing:border-box;flex:none;width:100%;margin:0;padding:6px 10px;background:#0f172a;color:#a7f3d0;font:700 11.5px/1.35 -apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:.01em;text-align:center;border-bottom:1px solid rgba(167,243,208,.25)">[안전 데모 · 서버 전송 없음]</div>
+  <header class="topbar">
+    <div class="brand__logo" aria-hidden="true"><img src="data:image/png;base64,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" alt="" width="40" height="40"></div>
+    <div class="brand__text">
+      <h1>알고리즘 세탁소</h1>
+      <p>숨은 설정 찾기 · 관심사 물갈이 가이드</p>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- ================= TAB 1: 세탁 코스 ================= -->
+    <section class="panel" id="tab-checkup" role="tabpanel" aria-labelledby="tabbtn-checkup">
+      <!-- Intro -->
+      <div id="checkupIntro" class="panel" style="gap:14px">
+        <div class="hero">
+          <span class="bubble b1" aria-hidden="true"></span>
+          <span class="bubble b2" aria-hidden="true"></span>
+          <span class="bubble b3" aria-hidden="true"></span>
+          <span class="bubble b4" aria-hidden="true"></span>
+          <span class="hero__badge">🫧 숨은 설정 찾기 · 관심사 물갈이 가이드</span>
+          <div class="hero__art" aria-hidden="true">
+            <div class="drum-ring"><div class="drum">🫧</div></div>
+          </div>
+          <h2 class="hero__title">내 피드, 왜 이래?</h2>
+          <p class="hero__desc">9가지 질문으로 <b>오염도와 유형</b>을 진단하고<br><b>맞춤 세탁 처방전</b>을 받아보세요.</p>
+          <div class="hero__chips">
+            <span>⏱ 질문 9개 · 약 1분</span>
+            <span>🔒 로그인 없음</span>
+            <span>🖼 유형 카드 PNG</span>
+            <span>⏱ 숏폼 참기 타이머</span>
+          </div>
+        </div>
+
+        <div class="card steps-preview">
+          <h3>알고리즘 세탁소에서 하는 일</h3>
+          <ul>
+            <li>
+              <span class="mini-ico">1</span>
+              <div><b>진단 · 유형 판정</b><small>9가지 질문으로 오염도와 내 피드 유형, 1순위 세탁 앱까지 뽑아요.</small></div>
+            </li>
+            <li>
+              <span class="mini-ico">2</span>
+              <div><b>헌 물 빼기</b><small>유튜브·인스타·틱톡·구글·네이버 설정 15단계를 체크하며 정리해요.</small></div>
+            </li>
+            <li>
+              <span class="mini-ico">3</span>
+              <div><b>새 물 붓기</b><small>관심사 테마 6종의 검색어 5개로 새 시청 신호를 채워요.</small></div>
+            </li>
+            <li>
+              <span class="mini-ico">4</span>
+              <div><b>세탁 기록</b><small>날짜별 기록장과 오염도 추이, 숏폼 참기 세탁 타이머까지 남겨요.</small></div>
+            </li>
+          </ul>
+        </div>
+
+        <button class="btn btn--primary btn--xl" id="startBtn">🫧 세탁 코스 시작하기</button>
+        <p id="lastDone" class="status-pill" style="display:block;text-align:center;font-size:11.5px" hidden></p>
+        <button class="btn btn--ghost btn--sm" id="reopenResult" hidden>📄 지난 진단 결과 다시 보기</button>
+
+        <aside class="notice" role="note">
+          <strong>꼭 알아두세요</strong>
+          <p>이 앱은 계정에 직접 접근해 기록을 삭제하지 않으며, 각 플랫폼의 공식 설정 위치 안내와 관심사 검색 도우미를 제공합니다.</p>
+          <p class="notice__fine">각 플랫폼 명칭은 안내를 위해 사용한 것으로, 해당 서비스와 제휴·제공 관계가 없습니다.</p>
+        </aside>
+      </div>
+
+      <!-- Quiz -->
+      <div id="checkupQuiz" class="quiz" hidden>
+        <div class="quiz__top">
+          <button class="iconbtn" id="quizBack" type="button" aria-label="이전 화면으로">←</button>
+          <div class="quiz__meta">
+            <span id="quizStep">질문 1/9</span>
+            <div class="bar"><i id="quizBar"></i></div>
+          </div>
+        </div>
+        <div class="card quiz__card">
+          <div class="quiz__emoji" id="quizEmoji" aria-hidden="true">📱</div>
+          <h2 id="quizQuestion"></h2>
+          <p class="quiz__hint" id="quizHint"></p>
+          <div class="options" id="quizOptions" role="radiogroup" aria-labelledby="quizQuestion"></div>
+        </div>
+        <button class="btn btn--primary" id="quizNext" type="button" disabled>다음 질문</button>
+      </div>
+
+      <!-- Result -->
+      <div id="checkupResult" class="result" hidden>
+        <div class="card result-card">
+          <div class="result-card__top">
+            <span class="pill pill--mint">✔ 진단 완료 · 기록에 저장됨</span>
+            <span class="result-card__date" id="resultDate"></span>
+          </div>
+          <div class="type-hero">
+            <div class="gauge" id="gauge" style="--p:0" role="img" aria-label="알고리즘 오염도">
+              <div class="gauge__inner">
+                <div>
+                  <div class="gauge__num"><span id="gaugeNum">0</span><small>%</small></div>
+                  <div class="gauge__label">알고리즘 오염도</div>
+                </div>
+              </div>
+            </div>
+            <div class="type-badge">
+              <span class="type-badge__name" id="typeName"></span>
+              <span class="type-badge__tag" id="typeTag"></span>
+              <span class="type-badge__grade" id="typeGrade"></span>
+            </div>
+          </div>
+          <p class="type-desc" id="typeDesc"></p>
+          <div class="breakdown" id="breakdown" aria-label="항목별 오염 신호"></div>
+        </div>
+
+        <div class="card cardgen">
+          <div class="cardgen__head">
+            <h3>🖼 내 유형 판정 카드</h3>
+            <span class="pill pill--soft">PNG</span>
+          </div>
+          <div class="cardgen__body">
+            <button class="card-preview" id="cardPreview" type="button" aria-label="유형 판정 카드 크게 보기">
+              <img id="cardPreviewImg" alt="내 유형 판정 카드 미리보기">
+            </button>
+            <div class="cardgen__info">
+              <p>세탁소 영수증 스타일로 <b>이 기기에서 바로</b> 만들어요. 눌러서 크게 볼 수 있어요.</p>
+              <button class="btn btn--primary" id="savePng" type="button">⬇ PNG로 저장</button>
+              <button class="btn btn--soft" id="copyVersus" type="button">📋 대결 문구 복사</button>
+            </div>
+          </div>
+          <p class="cardgen__note" id="cardgenNote">카드에는 개인정보가 담기지 않아요. 오염도·유형·처방만 들어갑니다.</p>
+        </div>
+
+        <div class="card rx-card">
+          <div class="rx-card__head">
+            <h3>🩺 오늘의 세탁 처방전</h3>
+            <span class="pill pill--soft">약 3분</span>
+          </div>
+          <p class="rx-card__sub">내 답변과 유형에 맞춰 뽑은 실행 순서예요. 고른 앱이 1순위로 올라오고, 각 항목의 버튼을 누르면 해당 가이드로 바로 이동해요.</p>
+          <p class="rx-note" id="rxNote" hidden></p>
+          <ol class="rx" id="rxList"></ol>
+        </div>
+
+        <div class="card share-card">
+          <div class="share-row">
+            <button class="btn btn--soft btn--sm" id="copyResult" type="button">📋 결과 복사</button>
+            <button class="btn btn--ghost btn--sm" id="retryBtn" type="button">🔄 다시 진단</button>
+          </div>
+          <button class="btn btn--primary" id="goGuide" type="button">🧭 헌 물 빼러 가기</button>
+          <button class="btn btn--mint" id="goRefresh" type="button">🌊 새 물 부으러 가기</button>
+          <button class="done-card" id="doneToggle" type="button" aria-pressed="false">
+            <span class="done-card__box" aria-hidden="true">✓</span>
+            <span class="done-card__text">
+              <strong id="doneTitle">세탁 완료 체크</strong>
+              <small id="doneSub">직접 설정을 정리했다면 눌러서 오늘의 세탁을 완료해요. 세탁 기록장에 남아요.</small>
+            </span>
+          </button>
+          <button class="btn btn--soft" id="goTimer" type="button">⏱️ 숏폼 참기 세탁 타이머로 가기</button>
+        </div>
+
+        <aside class="notice" role="note">
+          <strong>꼭 알아두세요</strong>
+          <p>이 앱은 계정에 직접 접근해 기록을 삭제하지 않으며, 각 플랫폼의 공식 설정 위치 안내와 관심사 검색 도우미를 제공합니다.</p>
+          <p class="notice__fine">진단 결과는 답변을 바탕으로 한 참고용 안내예요. 각 플랫폼 명칭은 안내를 위해 사용했으며, 해당 서비스와 제휴·제공 관계가 없습니다.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: 헌 물 빼기 ================= -->
+    <section class="panel" id="tab-guide" role="tabpanel" aria-labelledby="tabbtn-guide" hidden>
+      <div class="section-head">
+        <h2>🧭 헌 물 빼기</h2>
+        <p>플랫폼별 <b>숨은 설정 3단계</b>를 직접 체크하며 정리해요. 앱이 대신 조작하지 않으니, 공식 설정 화면에서 하나씩 눌러 주세요.</p>
+      </div>
+
+      <div class="card prog-card">
+        <div class="prog-head">
+          <div>
+            <span class="prog-head__label">전체 완료율</span>
+            <div class="prog-head__pct" id="overallPct">0%</div>
+          </div>
+          <span class="prog-head__cnt" id="overallCount">0 / 15단계</span>
+        </div>
+        <div class="bar bar--lg"><i id="overallBar"></i></div>
+        <div class="prog-list" id="platGauges"></div>
+        <div class="prog-foot">
+          <small>체크는 이 기기에만 저장돼요</small>
+          <button type="button" class="reset-steps" id="resetSteps">체크 초기화</button>
+        </div>
+      </div>
+
+      <div id="platformList" class="stack"></div>
+
+      <p style="font-size:11.5px;color:#64748B;font-weight:500;line-height:1.55;word-break:keep-all">
+        메뉴 이름은 앱 버전·기기에 따라 조금 다를 수 있어요. 설정 화면 검색창에 ‘기록’·‘추천’·‘광고’를 입력해도 빨리 찾을 수 있어요.
+      </p>
+
+      <aside class="notice" role="note">
+        <strong>꼭 알아두세요</strong>
+        <p>이 앱은 계정에 직접 접근해 기록을 삭제하지 않으며, 각 플랫폼의 공식 설정 위치 안내와 관심사 검색 도우미를 제공합니다.</p>
+        <p class="notice__fine">각 플랫폼 명칭은 안내를 위해 사용했으며, 해당 서비스와 제휴·제공 관계가 없습니다. 이 앱은 외부 페이지를 열지 않고, 앱 안의 경로 안내와 체크리스트로만 진행해요.</p>
+      </aside>
+    </section>
+
+    <!-- ================= TAB 3: 새 물 붓기 ================= -->
+    <section class="panel" id="tab-refresh" role="tabpanel" aria-labelledby="tabbtn-refresh" hidden>
+      <div class="section-head">
+        <h2>🌊 새 물 붓기</h2>
+        <p>관심사 테마를 고르면 <b>검색어 5개</b>를 드려요. 복사해서 유튜브 앱 검색창에 붙여넣고, 영상을 끝까지 본 뒤 좋아요를 누르면 새 관심사로 신호가 덮여요.</p>
+      </div>
+      <div id="themeGrid" class="theme-grid" role="group" aria-label="관심사 테마 선택"></div>
+      <div id="keywordBox"></div>
+      <aside class="notice" role="note">
+        <strong>꼭 알아두세요</strong>
+        <p>이 앱은 계정에 직접 접근해 기록을 삭제하지 않으며, 각 플랫폼의 공식 설정 위치 안내와 관심사 검색 도우미를 제공합니다.</p>
+        <p class="notice__fine">이 앱은 외부 앱을 열지 않아요. 복사한 검색어를 유튜브 앱에 직접 붙여넣어 검색해 주세요. 최근 시청 신호를 덮어쓰는 데 보통 며칠이 걸릴 수 있어요.</p>
+      </aside>
+    </section>
+
+    <!-- ================= TAB 4: 세탁 기록 ================= -->
+    <section class="panel" id="tab-record" role="tabpanel" aria-labelledby="tabbtn-record" hidden>
+      <div class="section-head">
+        <h2>📒 세탁 기록</h2>
+        <p>언제 무엇을 세탁했는지 <b>날짜별로 쌓이고</b>, 진단할 때마다 <b>오염도 추이</b>가 그려져요.</p>
+      </div>
+
+      <div class="card timer-card" id="timerCard">
+        <div class="trend-card__head">
+          <h3>⏱️ 숏폼 참기 세탁 타이머</h3>
+          <span class="pill pill--soft" id="timerTotalPill">누적 0분</span>
+        </div>
+        <p class="timer-sub">숏폼 앱은 잠깐 내려놓고 세탁기가 도는 시간만큼 참아 봐요. 끝나면 세탁 기록장에 자동으로 남아요.</p>
+        <div class="timer-stage">
+          <div class="timer-drum" id="timerDrum"><span class="timer-drum__ico" aria-hidden="true">🫧</span></div>
+          <div class="timer-time" id="timerTime" aria-live="off">15:00</div>
+          <p class="timer-state" id="timerState">15분 참기 준비됨 · 시작을 누르면 세탁기가 돌아요</p>
+        </div>
+        <div class="timer-bar" aria-hidden="true"><i id="timerBar"></i></div>
+        <div class="timer-presets" id="timerPresets" role="group" aria-label="숏폼 참기 시간 선택"></div>
+        <div class="timer-actions">
+          <button class="btn btn--primary" id="timerStart" type="button">▶ 시작</button>
+          <button class="btn btn--ghost" id="timerPause" type="button" disabled>⏸ 일시정지</button>
+          <button class="btn btn--ghost" id="timerQuit" type="button" disabled>그만두기</button>
+        </div>
+        <div class="timer-banner" id="timerBanner" hidden role="status">
+          <span class="timer-banner__ico" aria-hidden="true">🧺</span>
+          <div>
+            <strong id="timerBannerTitle">세탁 완료!</strong>
+            <small id="timerBannerSub">디톡스 시간이 세탁 기록장에 남았어요.</small>
+          </div>
+        </div>
+        <div class="timer-stats">
+          <div class="timer-stat"><span>누적 디톡스</span><b id="timerTotal">0<small>분</small></b></div>
+          <div class="timer-stat"><span>완료한 타이머</span><b id="timerSessions">0<small>회</small></b></div>
+        </div>
+        <p class="routine-note" id="timerNote">시간이 끝나면 기록장에 자동으로 남고 연속 기록에도 반영돼요.</p>
+      </div>
+
+      <div class="card rec-hero">
+        <div class="streak-row">
+          <div class="streak"><span class="streak__fire" aria-hidden="true">🔥</span><b id="streakNum">0</b><span>일 연속 세탁 중</span></div>
+          <span class="status-pill" id="streakNote">오늘 기록 없음</span>
+        </div>
+        <div class="mission">
+          <div class="mission__top">
+            <span class="mission__tag">⚡ 오늘의 1분 세탁</span>
+            <span class="mission__state" id="missionState">미완료</span>
+          </div>
+          <p id="missionText">—</p>
+          <div class="mission__actions">
+            <button class="btn btn--primary" id="missionDone" type="button">1분 세탁 완료</button>
+            <button class="btn btn--ghost" id="missionShuffle" type="button">다른 미션</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card trend-card">
+        <div class="trend-card__head">
+          <h3>📉 오염도 추이</h3>
+          <span class="delta" id="deltaBadge" hidden></span>
+        </div>
+        <div id="chartWrap"></div>
+        <p class="trend-hint" id="trendHint"></p>
+      </div>
+
+      <div class="card routine-card">
+        <div class="trend-card__head">
+          <h3>📅 세탁 주기</h3>
+          <span class="pill pill--soft" id="cycleLabel">7일 주기</span>
+        </div>
+        <p class="routine-sub">마지막 세탁일에서 며칠 뒤에 다시 세탁할지 골라 두면 다음 예정일을 계산해요.</p>
+        <div class="cycle" id="cycleChips" role="group" aria-label="세탁 주기 선택"></div>
+        <div class="next-wash">
+          <span class="next-wash__label">다음 세탁 예정일</span>
+          <strong id="nextWash">—</strong>
+        </div>
+        <p class="routine-note" id="lastWash">최근 세탁 완료: 아직 없어요</p>
+        <span class="days-label">선호 요일 (선택) · 고른 요일에 맞춰 조정</span>
+        <div class="days" id="dayChips" role="group" aria-label="세탁 요일 선택"></div>
+        <p class="routine-note" id="washDayNote">요일을 고르지 않으면 주기만으로 계산해요.</p>
+      </div>
+
+      <div class="card plat-wash-card">
+        <div class="trend-card__head">
+          <h3>🧽 플랫폼별 마지막 세탁일</h3>
+          <span class="pill pill--soft" id="platWashCount">0 / 5</span>
+        </div>
+        <div class="plat-wash" id="platWashList"></div>
+        <p class="routine-note">체크리스트 3단계를 모두 완료한 날이 자동으로 기록돼요.</p>
+      </div>
+
+      <div class="card log-card">
+        <div class="trend-card__head">
+          <h3>🧺 세탁 기록장</h3>
+          <span class="pill pill--soft" id="logCount">0회</span>
+        </div>
+        <div id="logList"></div>
+      </div>
+
+      <aside class="notice" role="note">
+        <strong>꼭 알아두세요</strong>
+        <p>진단·체크·세탁 기록은 이 기기 브라우저에만 저장되고 서버로 보내지 않아요. 앱을 지우면 기록도 함께 사라져요.</p>
+        <p class="notice__fine">진단 결과와 오염도는 답변을 바탕으로 한 참고용 수치예요.</p>
+      </aside>
+    </section>
+  </main>
+
+  <nav class="tabbar" role="tablist" aria-label="알고리즘 세탁소 메뉴">
+    <button class="tabbtn is-active" id="tabbtn-checkup" role="tab" aria-selected="true" aria-controls="tab-checkup" data-tab="checkup" type="button">
+      <span class="tabbtn__ico" aria-hidden="true">🫧</span><span>세탁 코스</span>
+    </button>
+    <button class="tabbtn" id="tabbtn-guide" role="tab" aria-selected="false" aria-controls="tab-guide" data-tab="guide" type="button">
+      <span class="tabbtn__ico" aria-hidden="true">🧭</span><span>헌 물 빼기</span>
+    </button>
+    <button class="tabbtn" id="tabbtn-refresh" role="tab" aria-selected="false" aria-controls="tab-refresh" data-tab="refresh" type="button">
+      <span class="tabbtn__ico" aria-hidden="true">🌊</span><span>새 물 붓기</span>
+    </button>
+    <button class="tabbtn" id="tabbtn-record" role="tab" aria-selected="false" aria-controls="tab-record" data-tab="record" type="button">
+      <span class="tabbtn__ico" aria-hidden="true">📒</span><span>세탁 기록</span>
+    </button>
+  </nav>
+
+  <div class="copysheet" id="copySheet" role="dialog" aria-modal="true" aria-labelledby="copySheetTitle">
+    <div class="copysheet__panel">
+      <h2 id="copySheetTitle">복사가 막혔어요</h2>
+      <p class="copysheet__desc">아래 내용을 길게 눌러 전체 선택한 뒤 복사해 주세요.</p>
+      <textarea class="copysheet__text" id="copySheetText" readonly aria-label="복사할 내용"></textarea>
+      <button type="button" class="copysheet__close" id="copySheetClose">닫기</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- tiny helpers ---------- */
+  var $ = function(sel, root){ return (root || document).querySelector(sel); };
+  var $$ = function(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+  function pad2(n){ return String(n).padStart(2,'0'); }
+  function isoDate(d){ return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
+  function todayStr(){ return isoDate(new Date()); }
+  function dateLabel(){
+    var d = new Date();
+    return (d.getMonth()+1) + '월 ' + d.getDate() + '일 진단';
+  }
+  function fmtMD(iso){
+    var p = String(iso).split('-');
+    return Number(p[1]) + '/' + Number(p[2]);
+  }
+  function fmtFull(iso){
+    var p = String(iso).split('-');
+    return Number(p[1]) + '월 ' + Number(p[2]) + '일';
+  }
+  var DAY_NAMES = ['일','월','화','수','목','금','토'];
+  function dayName(d){ return DAY_NAMES[d.getDay()] + '요일'; }
+
+  /* ---------- storage ---------- */
+  var STORE_KEY = 'algoLaundry.v2';
+  var store = loadStore();
+
+  function defaults(){
+    return {
+      date: todayStr(),
+      steps: {},
+      watched: {},
+      theme: 'healing',
+      lastResult: null,
+      history: [],
+      logs: [],
+      washes: [],
+      washDays: [],
+      washCycle: 7,
+      platWash: {},
+      mission: { date: todayStr(), done: false, offset: 0 },
+      detox: { totalMin: 0, sessions: 0 }
+    };
+  }
+  function loadStore(){
+    var base = defaults();
+    try {
+      var raw = window.localStorage.getItem(STORE_KEY);
+      if(!raw) return base;
+      var parsed = JSON.parse(raw);
+      if(!parsed || typeof parsed !== 'object') return base;
+      var s = Object.assign(base, parsed);
+      if(!s.steps || typeof s.steps !== 'object') s.steps = {};
+      if(!s.watched || typeof s.watched !== 'object') s.watched = {};
+      if(!Array.isArray(s.history)) s.history = [];
+      s.history = s.history.filter(function(h){ return h && typeof h.p === 'number' && typeof h.d === 'string'; });
+      if(!Array.isArray(s.logs)) s.logs = [];
+      s.logs = s.logs.filter(function(l){ return l && typeof l.d === 'string' && typeof l.text === 'string'; });
+      if(!Array.isArray(s.washes)) s.washes = [];
+      if(!s.platWash || typeof s.platWash !== 'object') s.platWash = {};
+      if([7, 14, 30].indexOf(s.washCycle) === -1) s.washCycle = 7;
+      if(!Array.isArray(s.washDays)) s.washDays = [];
+      s.washDays = s.washDays.filter(function(n){ return typeof n === 'number' && n >= 0 && n <= 6; });
+      if(!s.mission || typeof s.mission !== 'object') s.mission = { date: s.date, done: false, offset: 0 };
+      if(s.mission.date !== todayStr()){ s.mission.date = todayStr(); s.mission.done = false; }
+      if(!s.detox || typeof s.detox !== 'object') s.detox = { totalMin: 0, sessions: 0 };
+      if(typeof s.detox.totalMin !== 'number' || isNaN(s.detox.totalMin)) s.detox.totalMin = 0;
+      if(typeof s.detox.sessions !== 'number' || isNaN(s.detox.sessions)) s.detox.sessions = 0;
+      s.date = todayStr();
+      return s;
+    } catch(e){ return base; }
+  }
+  function saveStore(){
+    try { window.localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch(e){}
+  }
+
+  /* ---------- toast ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('is-show');
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('is-show'); }, 2200);
+  }
+
+  /* ---------- copy fallback sheet ---------- */
+  function showCopySheet(text){
+    var sheet = $('#copySheet'), ta = $('#copySheetText');
+    if(!sheet || !ta) return;
+    ta.value = text;
+    sheet.classList.add('is-show');
+    try { ta.focus(); ta.select(); ta.setSelectionRange(0, text.length); } catch(e){}
+  }
+  function hideCopySheet(){
+    var sheet = $('#copySheet');
+    if(!sheet) return;
+    sheet.classList.remove('is-show');
+  }
+
+  /* ---------- clipboard ---------- */
+  function copyText(text, okMsg){
+    function fallback(){
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly','');
+        ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select(); ta.setSelectionRange(0, text.length);
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if(ok){ toast(okMsg); return; }
+      } catch(e){}
+      showCopySheet(text);
+    }
+    try {
+      if(navigator.clipboard && window.isSecureContext){
+        navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback);
+      } else { fallback(); }
+    } catch(e){ fallback(); }
+  }
+
+  /* ---------- logs ---------- */
+  function addLog(kind, text, extra){
+    var entry = { d: (extra && extra.dateIso) ? extra.dateIso : todayStr(), ts: Date.now(), kind: kind, text: text };
+    if(extra){
+      if(extra.pid) entry.pid = extra.pid;
+      if(typeof extra.pollution === 'number') entry.pollution = extra.pollution;
+      if(extra.sub) entry.sub = extra.sub;
+      if(typeof extra.min === 'number') entry.min = extra.min;
+    }
+    store.logs.push(entry);
+    if(store.logs.length > 240) store.logs = store.logs.slice(-240);
+    saveStore();
+  }
+  function removeTodayLog(kind, match){
+    for(var i = store.logs.length - 1; i >= 0; i--){
+      var l = store.logs[i];
+      if(l.d === todayStr() && l.kind === kind && (!match || l.text.indexOf(match) !== -1)){
+        store.logs.splice(i, 1);
+        saveStore();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /* ---------- tab switching ---------- */
+  var TABS = ['checkup','guide','refresh','record'];
+  var mainEl = $('#main');
+  function switchTab(name){
+    $$('.tabbtn').forEach(function(b){
+      var active = b.getAttribute('data-tab') === name;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    TABS.forEach(function(n){
+      var panel = document.getElementById('tab-' + n);
+      if(panel) panel.hidden = (n !== name);
+    });
+    mainEl.scrollTop = 0;
+  }
+  $$('.tabbtn').forEach(function(b){
+    b.addEventListener('click', function(){
+      var t = b.getAttribute('data-tab');
+      if(t === 'guide'){
+        var fp = focusPlatformId();
+        if(fp){ openPlatforms = {}; openPlatforms[fp] = true; }
+        renderPlatforms();
+        switchTab(t);
+        if(fp) scrollToPlatform(fp, 80);
+        return;
+      }
+      if(t === 'refresh') renderRefresh();
+      if(t === 'record') renderRecord();
+      switchTab(t);
+    });
+  });
+
+  /* ---------- TAB 1: questions ---------- */
+  var QUESTIONS = [
+    {
+      emoji: '📰',
+      q: '최근 일주일, 보다가 “이걸 왜 보고 있지?” 싶은 자극적인 영상·뉴스를 몇 번 봤나요?',
+      hint: '사건사고, 논쟁, 충격 썸네일까지 떠올려 보세요.',
+      options: ['전혀 없어요', '1~2번', '3~5번', '매일 여러 번']
+    },
+    {
+      emoji: '🔁',
+      q: '같은 주제의 비슷한 영상만 계속 추천되나요?',
+      hint: '한 번 본 주제가 며칠째 따라다니는 느낌이 드나요?',
+      options: ['추천이 다양한 편이에요', '가끔 비슷해요', '자주 그래요', '도배 수준이에요']
+    },
+    {
+      emoji: '🔎',
+      q: '호기심에 ‘한 번만 검색’했다가 피드가 그걸로 도배된 적 있나요?',
+      hint: '검색한 뒤 며칠 동안 그 주제 영상만 쏟아진 경험을 떠올려 보세요.',
+      options: ['거의 없어요', '1~2번 있어요', '자주 그래요', '검색하면 매번 그래요']
+    },
+    {
+      emoji: '🛍️',
+      q: '관심 없는 상품 광고가 “나를 따라다닌다”고 느낄 때가 있나요?',
+      hint: '검색한 적 없는 물건인데 계속 보이는 경우를 떠올려 보세요.',
+      options: ['거의 없어요', '가끔 그래요', '자주 느껴요', '매일 느껴요']
+    },
+    {
+      emoji: '🌀',
+      q: '쇼츠·릴스·틱톡을 30분 넘게 흘려본 날이 일주일에 며칠인가요?',
+      hint: '정신 차려보니 시간이 훌쩍 지나간 날을 세어 보세요.',
+      options: ['거의 없어요', '1~2일', '3~4일', '5일 이상']
+    },
+    {
+      emoji: '🌿',
+      q: '피드에서 새 관심사나 “이건 좋다” 싶은 콘텐츠를 발견하나요?',
+      hint: '요즘 내 피드가 얼마나 새로운지 생각해 보세요.',
+      options: ['자주 발견해요', '가끔 있어요', '거의 없어요', '늘 비슷한 것만 봐요']
+    },
+    {
+      emoji: '🌙',
+      q: '잠들기 전 숏폼을 보느라 30분 이상 시간을 뺏긴 적 있나요?',
+      hint: '자기 전 침대에서 쇼츠·릴스·틱톡을 얼마나 보는지 떠올려 보세요.',
+      options: ['거의 없어요', '가끔 그래요', '자주 그래요', '거의 매일 그래요']
+    },
+    {
+      emoji: '👎',
+      q: '피드에서 ‘관심 없음 / 추천 안 함’을 눌러본 적 있나요?',
+      hint: '안 보고 싶은 영상·릴스에 신호를 남기는 습관을 확인해요.',
+      options: ['눌러본 적 없어요', '눌러도 금방 또 나와요', '눌러면 잘 안 보여요', '자주 눌러서 피드를 관리해요']
+    },
+    {
+      emoji: '📱',
+      q: '마지막 질문! 지금 제일 망가진 앱은 어디인가요?',
+      hint: '고른 앱을 1순위 세탁 코스로 바로 배치해 드릴게요.',
+      options: ['유튜브', '인스타그램', '틱톡', '쇼핑·광고']
+    }
+  ];
+  // 9번 문항(제일 망가진 앱) 선택지 순서와 1:1 대응 — 처방전 1순위 코스·헌 물 빼기 아코디언 연동
+  var WORST_APPS = [
+    { key: 'youtube', name: '유튜브', platform: 'youtube', icon: '▶️', label: '유튜브 설정',
+      title: '유튜브 물부터 빼기',
+      desc: '유튜브 시청 기록에서 거슬리는 영상만 골라 지우고, 홈에서는 “관심 없음”으로 추천 신호를 줄여요.' },
+    { key: 'instagram', name: '인스타그램', platform: 'instagram', icon: '📷', label: '인스타 설정',
+      title: '인스타그램 물부터 빼기',
+      desc: '인스타 ‘추천 콘텐츠 초기화’로 탐색·릴스·피드 추천을 처음 상태로 되돌리고 검색 내역을 지워요.' },
+    { key: 'tiktok', name: '틱톡', platform: 'tiktok', icon: '🎵', label: '틱톡 설정',
+      title: '틱톡 물부터 빼기',
+      desc: '틱톡 ‘추천 피드 새로고침’으로 For You 피드를 새로 세팅하고 시청 기록·관심 없음을 정리해요.' },
+    { key: 'shop', name: '쇼핑·광고', platform: 'google', icon: '🛍️', label: '광고 설정',
+      title: '쇼핑·광고 추적부터 끊기',
+      desc: '구글 내 광고 센터에서 맞춤 광고를 끄고 내 활동을 지운 뒤, 네이버 맞춤형 광고 차단까지 켜요.' }
+  ];
+  // 8번 문항(관심 없음 습관) 선택지 순서와 1:1 대응 — 오염도 점수·처방 강조에 반영
+  var HABIT_SCORES = [2, 3, 1, 0];
+  var BD_LABELS = ['자극 콘텐츠', '반복 추천', '광고 추적', '숏폼 과시청', '새로움 부족'];
+  var BD_VALS = ['낮음', '보통', '높음', '매우 높음'];
+
+  var GRADES = [
+    { max: 25,  emoji: '💧', title: '맑은 물 단계', desc: '알고리즘이 아직 건강해요. 가끔 “관심 없음”만 눌러줘도 충분해요.' },
+    { max: 45,  emoji: '🧼', title: '가벼운 헹굼 단계', desc: '슬슬 엉뚱한 추천이 섞이기 시작했어요. 가벼운 물갈이를 해볼까요?' },
+    { max: 65,  emoji: '🫧', title: '세탁 필요 단계', desc: '취향과 다른 영상이 자리 잡았어요. 오늘 한 번 정리해 두면 산뜻해져요.' },
+    { max: 100, emoji: '🌊', title: '긴급 물갈이 단계', desc: '알고리즘 물이 꽤 흐려졌어요. 헌 물 빼기부터 차근차근 해봐요.' }
+  ];
+
+  /* ---------- types ---------- */
+  var TYPES = {
+    shorts: {
+      id: 'shorts', emoji: '🌀', name: '숏폼 중독형',
+      tag: '짧은 영상이 하루를 먹고 있어요',
+      desc: '쇼츠·릴스·틱톡을 켜면 30분이 사라지고, 알고리즘은 그 시간에 맞춰 더 짧고 강한 영상을 이어 붙여요. 시청 시간에 멈출 지점을 만들고, 안 보고 싶은 영상에 “관심 없음”을 눌러 신호를 줄여보세요.',
+      rx: [
+        { icon: '⏱', title: '숏폼 시청 시간 제한 걸기', desc: '틱톡·릴스에 1일 30분 제한을 켜두면 넘기다 멈출 지점이 생겨요.', tab: 'guide', platform: 'tiktok', label: '틱톡 설정' },
+        { icon: '👎', title: '“관심 없음” 3개 누르기', desc: '오늘 본 쇼츠·릴스 중 안 보고 싶은 영상 3개에 관심 없음을 눌러요.', tab: 'guide', platform: 'youtube', label: '유튜브 설정' },
+        { icon: '🌊', title: '보고 싶은 주제로 채우기', desc: '검색어 5개로 새 관심사를 채워 짧은 영상만 남는 걸 막아요.', tab: 'refresh', platform: null, label: '물갈이' }
+      ]
+    },
+    shop: {
+      id: 'shop', emoji: '🛍️', name: '쇼핑 유혹형',
+      tag: '광고가 내 지갑을 따라다녀요',
+      desc: '검색·장바구니·체류 시간이 광고 신호로 쌓여서, 안 사려던 물건이 계속 눈에 들어와요. 맞춤 광고를 잠시 끄고 장바구니·찜을 비우면 따라오는 광고가 눈에 띄게 줄어요.',
+      rx: [
+        { icon: '📢', title: '맞춤 광고 잠시 끄기', desc: '구글 내 광고 센터에서 개인 맞춤 광고를 끄고 관심 없는 브랜드를 지워요.', tab: 'guide', platform: 'google', label: '광고 설정' },
+        { icon: '🟢', title: '네이버 맞춤형 광고 차단', desc: 'gam.naver.com/optout에서 차단을 고르면 검색 이력과 덜 엮인 광고가 나와요.', tab: 'guide', platform: 'naver', label: '네이버 설정' },
+        { icon: '🗑', title: '장바구니·찜 비우기', desc: '쇼핑 앱의 장바구니와 찜 목록을 정리하면 재방문 광고 신호가 줄어요.', tab: 'record', platform: null, label: '기록장' }
+      ]
+    },
+    tangle: {
+      id: 'tangle', emoji: '🧶', name: '알고리즘 엉킴형',
+      tag: '한 번 본 주제가 며칠째 따라와요',
+      desc: '한 영상이 반복 추천으로 굳어져서 피드가 좁아졌어요. 추천을 처음 상태로 되돌리고 새 주제를 넣으면 엉킨 실이 풀려요.',
+      rx: [
+        { icon: '🔄', title: '추천 콘텐츠 초기화', desc: '인스타·틱톡의 추천 새로고침으로 엉킨 추천을 처음 상태로 되돌려요.', tab: 'guide', platform: 'instagram', label: '인스타 설정' },
+        { icon: '🎬', title: '반복된 시청 기록 지우기', desc: '유튜브 전체 기록 관리에서 같은 주제 영상만 골라 지워요.', tab: 'guide', platform: 'youtube', label: '유튜브 설정' },
+        { icon: '🌿', title: '새 관심사 5개 넣기', desc: '지금 끌리는 테마를 골라 검색·완주·좋아요로 새 신호를 넣어요.', tab: 'refresh', platform: null, label: '물갈이' }
+      ]
+    },
+    news: {
+      id: 'news', emoji: '📰', name: '뉴스·자극 피로형',
+      tag: '자극적인 것만 눈에 들어와요',
+      desc: '사건사고·논쟁·충격 썸네일이 반복되면 피드가 자극에 길들여져서, 평범한 콘텐츠는 잘 안 보이게 돼요. 자극 영상 기록을 지우고 차분한 주제로 신호를 덮어보세요.',
+      rx: [
+        { icon: '🎬', title: '자극 영상 기록 지우기', desc: '유튜브 기록 관리에서 사건사고·논쟁 영상만 골라 지워요.', tab: 'guide', platform: 'youtube', label: '유튜브 설정' },
+        { icon: '🔕', title: '속보 알림 줄이기', desc: '뉴스 앱의 속보 알림을 끄면 충격 콘텐츠를 다시 열 일이 줄어요.', tab: 'record', platform: null, label: '기록장' },
+        { icon: '🌊', title: '차분한 주제로 헹구기', desc: '힐링·요리처럼 자극이 낮은 테마로 검색 신호를 덮어요.', tab: 'refresh', platform: null, label: '물갈이' }
+      ]
+    },
+    clean: {
+      id: 'clean', emoji: '💧', name: '클린 피드형',
+      tag: '지금 피드는 꽤 산뜻해요',
+      desc: '추천이 다양한 편이고 자극도 낮아요. 지금 습관만 유지하면 충분해요. 좋아하는 주제에 좋아요·저장을 남기고, 주 1회만 가볍게 점검해 보세요.',
+      rx: [
+        { icon: '🌿', title: '좋은 신호 계속 남기기', desc: '보고 싶은 주제에 좋아요·저장을 남기면 피드가 그쪽으로 자라요.', tab: 'refresh', platform: null, label: '물갈이' },
+        { icon: '👎', title: '가끔 “관심 없음” 정리', desc: '한 주에 한 번, 안 보고 싶은 영상 3개만 정리해도 유지돼요.', tab: 'guide', platform: 'youtube', label: '유튜브 설정' },
+        { icon: '📒', title: '주 1회 진단 루틴 만들기', desc: '세탁 요일을 정해 두면 다음 세탁일을 알려드려요.', tab: 'record', platform: null, label: '기록장' }
+      ]
+    }
+  };
+
+  function gradeOf(p){
+    for(var i = 0; i < GRADES.length; i++){ if(p <= GRADES[i].max) return GRADES[i]; }
+    return GRADES[GRADES.length - 1];
+  }
+  function axesOf(a){
+    var worstIdx = typeof a[8] === 'number' ? a[8] : 0;
+    return [
+      a[0],                                            // 자극 콘텐츠
+      Math.max(a[1], a[2]),                            // 반복 추천 (+ 검색 후폭풍)
+      Math.min(3, a[3] + (worstIdx === 3 ? 1 : 0)),    // 광고 추적 (+ 쇼핑·광고 선택 가중)
+      Math.max(a[4], a[6]),                            // 숏폼 과시청 (+ 잠들기 전 숏폼)
+      a[5]                                             // 새로움 부족
+    ];
+  }
+  function scoreSum(a){
+    var habit = HABIT_SCORES[a[7]];
+    if(typeof habit !== 'number') habit = 0;
+    return a[0] + a[1] + a[2] + a[3] + a[4] + a[5] + a[6] + habit;
+  }
+  function judgeType(a){
+    var total = scoreSum(a);
+    if(total <= 6) return TYPES.clean;
+    var ax = axesOf(a);
+    var own = { news: ax[0], tangle: ax[1], shop: ax[2], shorts: ax[3] };
+    var sc = {
+      shorts: ax[3] * 4 + ax[1] * 0.5 + ax[0] * 0.25,
+      tangle: ax[1] * 4 + ax[3] * 0.5,
+      shop: ax[2] * 4 + ax[0] * 0.5,
+      news: ax[0] * 4 + ax[2] * 0.5
+    };
+    var order = ['shorts','tangle','shop','news'];
+    var best = order[0];
+    order.forEach(function(id){
+      if(sc[id] > sc[best]) best = id;
+      else if(sc[id] === sc[best] && own[id] > own[best]) best = id;
+    });
+    return TYPES[best];
+  }
+  function calcPollution(a){
+    // 숫자 문항 7개(0~3) + 습관 문항 1개(0~3) = 최대 24점 → 8~92%
+    var total = scoreSum(a);
+    return Math.max(8, Math.min(92, Math.round(8 + (total / 24) * 84)));
+  }
+
+  var quizIdx = 0;
+  function emptyAnswers(){ return QUESTIONS.map(function(){ return null; }); }
+  var answers = emptyAnswers();
+  var currentResult = null;
+  var cardDataUrl = '';
+
+  function showCheckupView(view){
+    $('#checkupIntro').hidden = (view !== 'intro');
+    $('#checkupQuiz').hidden = (view !== 'quiz');
+    $('#checkupResult').hidden = (view !== 'result');
+    mainEl.scrollTop = 0;
+  }
+
+  function renderIntroMeta(){
+    var last = $('#lastDone');
+    var reopen = $('#reopenResult');
+    if(store.washes.indexOf(todayStr()) !== -1){
+      last.hidden = false;
+      last.textContent = '✓ 오늘의 세탁 코스 완료! 기록에 남았어요';
+    } else {
+      last.hidden = true;
+    }
+    if(store.lastResult && Array.isArray(store.lastResult.answers) && store.lastResult.answers.length === QUESTIONS.length && store.lastResult.answers.every(function(a){ return typeof a === 'number'; })){
+      reopen.hidden = false;
+    } else {
+      reopen.hidden = true;
+    }
+  }
+
+  function startQuiz(){
+    quizIdx = 0;
+    answers = emptyAnswers();
+    renderQuiz();
+    showCheckupView('quiz');
+  }
+
+  function renderQuiz(){
+    var q = QUESTIONS[quizIdx];
+    $('#quizStep').textContent = '질문 ' + (quizIdx + 1) + '/' + QUESTIONS.length;
+    $('#quizBar').style.width = Math.round(((quizIdx + 1) / QUESTIONS.length) * 100) + '%';
+    $('#quizEmoji').textContent = q.emoji;
+    $('#quizQuestion').textContent = q.q;
+    $('#quizHint').textContent = q.hint;
+    $('#quizOptions').innerHTML = q.options.map(function(text, i){
+      var sel = answers[quizIdx] === i;
+      return '<button type="button" class="option' + (sel ? ' is-selected' : '') + '" role="radio" aria-checked="' + (sel ? 'true' : 'false') + '" data-i="' + i + '">' +
+        '<span class="option__dot" aria-hidden="true"></span><span>' + esc(text) + '</span></button>';
+    }).join('');
+    var next = $('#quizNext');
+    next.disabled = (answers[quizIdx] === null);
+    next.textContent = (quizIdx === QUESTIONS.length - 1) ? '세탁 결과 보기' : '다음 질문';
+  }
+
+  $('#quizOptions').addEventListener('click', function(e){
+    var btn = e.target.closest('.option');
+    if(!btn) return;
+    answers[quizIdx] = Number(btn.getAttribute('data-i'));
+    renderQuiz();
+  });
+  $('#quizNext').addEventListener('click', function(){
+    if(answers[quizIdx] === null) return;
+    if(quizIdx < QUESTIONS.length - 1){
+      quizIdx++;
+      renderQuiz();
+      mainEl.scrollTop = 0;
+    } else {
+      computeAndShowResult(answers, true);
+    }
+  });
+  $('#quizBack').addEventListener('click', function(){
+    if(quizIdx > 0){ quizIdx--; renderQuiz(); }
+    else { showCheckupView('intro'); }
+  });
+  $('#startBtn').addEventListener('click', startQuiz);
+  $('#retryBtn').addEventListener('click', startQuiz);
+  $('#reopenResult').addEventListener('click', function(){
+    if(store.lastResult && store.lastResult.answers){
+      computeAndShowResult(store.lastResult.answers.slice(), false);
+    }
+  });
+
+  function habitNote(habit){
+    if(habit === 0) return '👎 아직 ‘관심 없음 / 추천 안 함’을 눌러본 적이 없나요? 기본 팁: 안 보고 싶은 영상·릴스 3개를 길게 눌러 ‘관심 없음’만 눌러도 추천이 달라지기 시작해요.';
+    if(habit === 1) return '🔄 눌러도 금방 다시 나온다면 ‘관심 없음’만으로는 부족해요. 인스타 ‘추천 콘텐츠 초기화’·틱톡 ‘추천 피드 새로고침’으로 추천을 처음 상태로 되돌려 보세요.';
+    return '';
+  }
+
+  function buildPrescription(type, a){
+    var worst = WORST_APPS[a[8]] || WORST_APPS[0];
+    var habit = a[7];
+    var items = [];
+    function hasGuidePlatform(pid){
+      return items.some(function(x){ return x.tab === 'guide' && x.platform === pid; });
+    }
+    function add(it, force){
+      if(!it || items.length >= 4) return;
+      if(items.some(function(x){ return x.title === it.title; })) return;
+      // 같은 플랫폼 설정으로 가는 항목이 이미 있으면 중복해서 넣지 않음(강조 항목은 예외)
+      if(!force && it.tab === 'guide' && it.platform && hasGuidePlatform(it.platform)) return;
+      items.push(it);
+    }
+
+    // 1순위: 9번 문항에서 고른 ‘제일 망가진 앱’ 맞춤 코스
+    add({ icon: worst.icon, title: worst.title, desc: worst.desc, tab: 'guide', platform: worst.platform, label: worst.label, first: true });
+
+    // 8번 문항(관심 없음 습관): 눌러도 안 먹히면 설정 초기화 처방을 2순위로 강조
+    if(habit === 1){
+      var resetPid = (worst.platform === 'tiktok') ? 'tiktok' : 'instagram';
+      add({
+        icon: '🔄',
+        title: resetPid === 'tiktok' ? '틱톡 추천 피드 새로고침으로 되돌리기' : '인스타 추천 콘텐츠 초기화로 되돌리기',
+        desc: '눌러도 금방 다시 나오는 추천은 ‘관심 없음’만으로 부족해요. 추천을 처음 상태로 되돌린 뒤 좋아하는 주제에 좋아요를 남겨 보세요.',
+        tab: 'guide', platform: resetPid, label: resetPid === 'tiktok' ? '틱톡 설정' : '인스타 설정'
+      }, true);
+    }
+
+    // 8번 문항: 아직 ‘관심 없음’을 안 눌러본 경우 기본 팁 항목을 2순위로 강조
+    if(habit === 0){
+      add({
+        icon: '👎', title: '기본 팁 · ‘관심 없음’ 3개 눌러보기',
+        desc: '안 보고 싶은 영상·릴스를 길게 눌러 ‘관심 없음 / 추천 안 함’을 오늘 3개만 눌러보세요.',
+        tab: 'guide', platform: 'youtube', label: '유튜브 설정'
+      }, true);
+    }
+
+    // 유형별 기본 처방
+    type.rx.forEach(function(it){
+      add({ icon: it.icon, title: it.title, desc: it.desc, tab: it.tab, platform: it.platform, label: it.label });
+    });
+
+    // 답변별 추가 처방
+    if(a[3] >= 2){
+      add({ icon: '📢', title: '맞춤 광고 잠시 끄기', desc: '구글 내 광고 센터와 네이버 맞춤형 광고 설정에서 추적 신호를 줄여요.', tab: 'guide', platform: 'google', label: '광고 설정' });
+    }
+    if(a[2] >= 2){
+      add({ icon: '🔎', title: '검색 후폭풍 기록 지우기', desc: '한 번 검색한 주제가 도배됐다면 검색·시청 기록에서 그 주제를 지우고 추천을 새로고침해요.', tab: 'guide', platform: (worst.platform === 'instagram' ? 'instagram' : 'youtube'), label: (worst.platform === 'instagram' ? '인스타 설정' : '유튜브 설정') });
+    }
+    if(a[6] >= 2){
+      add({ icon: '🌙', title: '잠들기 전 숏폼 30분 제한', desc: '틱톡·릴스에 1일 30분 제한을 걸고, 침대에서는 숏폼 앱을 두 번째 화면으로 옮겨요.', tab: 'guide', platform: 'tiktok', label: '틱톡 설정' });
+    }
+    if(items.length < 4 && !items.some(function(it){ return it.tab === 'refresh'; })){
+      add({ icon: '🌊', title: '새 관심사로 신호 덮기', desc: '오늘 보고 싶은 주제의 검색어 5개로 최근 시청 신호를 새로 채워요.', tab: 'refresh', platform: null, label: '물갈이' });
+    }
+    if(items.length < 3){
+      add({ icon: '📒', title: '주 1회 세탁 루틴 만들기', desc: '세탁 요일을 정해 두면 다음 세탁일을 알려드려요.', tab: 'record', platform: null, label: '기록장' });
+    }
+    return { items: items.slice(0, 4), worst: worst, habit: habit, note: habitNote(habit) };
+  }
+
+  function computeAndShowResult(ans, record){
+    var pollution = calcPollution(ans);
+    var grade = gradeOf(pollution);
+    var type = judgeType(ans);
+    var plan = buildPrescription(type, ans);
+    currentResult = {
+      answers: ans.slice(), pollution: pollution, grade: grade, type: type,
+      rx: plan.items, rxNote: plan.note, worst: plan.worst, habit: plan.habit,
+      axes: axesOf(ans), date: todayStr()
+    };
+    store.lastResult = { answers: ans.slice(), pollution: pollution, typeId: type.id };
+    if(record){
+      store.history.push({ d: todayStr(), ts: Date.now(), p: pollution, typeId: type.id });
+      if(store.history.length > 60) store.history = store.history.slice(-60);
+      addLog('diagnosis', '진단 완료 · 오염도 ' + pollution + '% · ' + type.name, { pollution: pollution });
+      if(window.__aitTrackEvent) window.__aitTrackEvent('diagnosis_completed', { pollution: pollution, type: type.id });
+    }
+    saveStore();
+    renderResult(currentResult);
+    showCheckupView('result');
+    renderIntroMeta();
+  }
+
+  function renderResult(res){
+    var p = res.pollution;
+    var ans = res.answers;
+    $('#resultDate').textContent = dateLabel();
+    var gauge = $('#gauge');
+    gauge.style.setProperty('--p', String(p));
+    gauge.setAttribute('aria-label', '알고리즘 오염도 ' + p + '%');
+    countUp($('#gaugeNum'), p, 620);
+    $('#typeName').textContent = res.type.emoji + ' ' + res.type.name;
+    $('#typeTag').textContent = res.type.tag;
+    $('#typeGrade').textContent = res.grade.emoji + ' ' + res.grade.title;
+    $('#typeDesc').textContent = res.type.desc;
+
+    $('#breakdown').innerHTML = (res.axes || ans).map(function(v, i){
+      var pct = Math.max(6, Math.round((v / 3) * 100));
+      return '<div class="bd-row">' +
+        '<span class="bd-row__label">' + esc(BD_LABELS[i]) + '</span>' +
+        '<span class="bd-row__track"><i class="bd-row__fill" style="width:' + pct + '%"></i></span>' +
+        '<span class="bd-row__val">' + esc(BD_VALS[v]) + '</span>' +
+      '</div>';
+    }).join('');
+
+    $('#rxList').innerHTML = res.rx.map(function(it, i){
+      var first = i === 0;
+      return '<li class="rx__item' + (first ? ' rx__item--first' : '') + '">' +
+        '<span class="rx__n" aria-hidden="true">' + (i + 1) + '</span>' +
+        '<div class="rx__body">' + (first && it.first ? '<span class="rx__badge">1순위 맞춤 코스 · ' + esc(res.worst ? res.worst.name : '') + '</span>' : '') +
+          '<strong>' + esc(it.icon + ' ' + it.title) + '</strong><p>' + esc(it.desc) + '</p></div>' +
+        '<button type="button" class="rx__go" data-tab="' + it.tab + '" data-platform="' + (it.platform || '') + '">' + esc(it.label) + ' →</button>' +
+      '</li>';
+    }).join('');
+
+    var note = $('#rxNote');
+    if(res.rxNote){ note.hidden = false; note.textContent = res.rxNote; }
+    else { note.hidden = true; note.textContent = ''; }
+    $('#goGuide').textContent = res.worst ? ('🧭 ' + res.worst.name + ' 헌 물 빼러 가기') : '🧭 헌 물 빼러 가기';
+
+    renderDoneState();
+    renderTypeCard(res);
+  }
+
+  function countUp(el, target, dur){
+    var start = null;
+    function step(ts){
+      if(start === null) start = ts;
+      var k = Math.min(1, (ts - start) / dur);
+      var eased = 1 - Math.pow(1 - k, 3);
+      el.textContent = String(Math.round(target * eased));
+      if(k < 1) requestAnimationFrame(step);
+      else el.textContent = String(target);
+    }
+    el.textContent = '0';
+    requestAnimationFrame(step);
+  }
+
+  function renderDoneState(){
+    var btn = $('#doneToggle');
+    var done = store.washes.indexOf(todayStr()) !== -1;
+    btn.classList.toggle('is-done', done);
+    btn.setAttribute('aria-pressed', done ? 'true' : 'false');
+    $('#doneTitle').textContent = done ? '세탁 완료! 오늘의 코스를 마쳤어요 🫧' : '세탁 완료 체크';
+    $('#doneSub').textContent = done ? '세탁 기록장에 오늘 완료로 남았어요.' : '직접 설정을 정리했다면 눌러서 오늘의 세탁을 완료해요. 세탁 기록장에 남아요.';
+  }
+
+  $('#rxList').addEventListener('click', function(e){
+    var btn = e.target.closest('.rx__go');
+    if(!btn) return;
+    var tab = btn.getAttribute('data-tab');
+    var platform = btn.getAttribute('data-platform');
+    if(tab === 'guide'){
+      switchTab('guide');
+      renderPlatforms();
+      if(platform) openPlatform(platform);
+    } else if(tab === 'refresh'){
+      switchTab('refresh');
+      renderRefresh();
+    } else {
+      switchTab('record');
+      renderRecord();
+    }
+  });
+
+  $('#goGuide').addEventListener('click', function(){
+    var fp = focusPlatformId();
+    switchTab('guide');
+    if(fp) openPlatform(fp);
+    else renderPlatforms();
+  });
+  $('#goRefresh').addEventListener('click', function(){
+    renderRefresh();
+    switchTab('refresh');
+  });
+
+  function resultText(res){
+    var lines = [
+      '🫧 알고리즘 세탁소 진단 결과',
+      '내 유형: ' + res.type.emoji + ' ' + res.type.name,
+      '알고리즘 오염도: ' + res.pollution + '% · ' + res.grade.title,
+      '',
+      '오늘의 세탁 처방전'
+    ];
+    res.rx.forEach(function(it, i){ lines.push((i + 1) + '. ' + it.icon + ' ' + it.title); });
+    lines.push('', '나도 ‘알고리즘 세탁소’에서 진단해 보세요!');
+    return lines.join('\n');
+  }
+  function versusText(res){
+    return [
+      '🫧 알고리즘 세탁소',
+      '내 피드 오염도 ' + res.pollution + '% · ' + res.type.name,
+      '“' + res.type.tag + '”',
+      '',
+      '너는 몇 %? 나보다 높으면 오늘 네가 세탁 🧼',
+      '진단 1분 · 로그인 없음'
+    ].join('\n');
+  }
+
+  $('#copyResult').addEventListener('click', function(){
+    if(!currentResult) return;
+    copyText(resultText(currentResult), '진단 결과를 복사했어요!');
+  });
+
+  $('#doneToggle').addEventListener('click', function(){
+    var today = todayStr();
+    var idx = store.washes.indexOf(today);
+    if(idx === -1){
+      store.washes.push(today);
+      if(store.washes.length > 120) store.washes = store.washes.slice(-120);
+      addLog('wash', '세탁 완료 체크 · ' + (store.lastResult ? (TYPES[store.lastResult.typeId] ? TYPES[store.lastResult.typeId].name : '') : '세탁 코스'));
+      if(window.__aitTrackEvent) window.__aitTrackEvent('routine_checked', {kind:'wash_done'});
+      toast('세탁 완료! 기록장에 남겼어요 🫧');
+    } else {
+      store.washes.splice(idx, 1);
+      removeTodayLog('wash', '세탁 완료 체크');
+      toast('완료 체크를 해제했어요');
+    }
+    saveStore();
+    renderDoneState();
+    renderIntroMeta();
+  });
+
+  /* ---------- type card (canvas) ---------- */
+  var CARD_W = 720, CARD_H = 1320;
+  var CARD_FONT = '"Noto Sans CJK KR","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+
+  function cardContext(){
+    var cv = document.createElement('canvas');
+    cv.width = CARD_W; cv.height = CARD_H;
+    var c = cv.getContext('2d');
+    if(!c) return null;
+    return { canvas: cv, c: c };
+  }
+  function rrect(c, x, y, w, h, r){
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+  function wrapLines(c, text, maxW){
+    var out = [], line = '';
+    var chars = String(text).split('');
+    for(var i = 0; i < chars.length; i++){
+      var ch = chars[i];
+      if(ch === '\n'){ out.push(line); line = ''; continue; }
+      var next = line + ch;
+      if(c.measureText(next).width > maxW && line){ out.push(line); line = ch; }
+      else line = next;
+    }
+    if(line) out.push(line);
+    return out;
+  }
+
+  function drawTypeCard(res){
+    var made = cardContext();
+    if(!made) return '';
+    var cv = made.canvas, c = made.c;
+    var L = 72, R = CARD_W - 72, INNER = R - L;
+    function font(w, s){ c.font = w + ' ' + s + 'px ' + CARD_FONT; }
+    function dashAt(y){
+      c.save(); c.setLineDash([9, 9]); c.lineWidth = 2.5; c.strokeStyle = '#D8E5EE';
+      c.beginPath(); c.moveTo(L, y); c.lineTo(R, y); c.stroke(); c.restore();
+    }
+
+    // background
+    var bg = c.createLinearGradient(0, 0, CARD_W, CARD_H);
+    bg.addColorStop(0, '#EAF6FC'); bg.addColorStop(.55, '#F2FBF8'); bg.addColorStop(1, '#E2F5F0');
+    c.fillStyle = bg; c.fillRect(0, 0, CARD_W, CARD_H);
+    [[636, 92, 62, .55], [584, 168, 26, .45], [672, 208, 16, .4], [76, 1000, 46, .34], [128, 1052, 20, .3]].forEach(function(b){
+      var g = c.createRadialGradient(b[0] - b[2] * .35, b[1] - b[2] * .35, 2, b[0], b[1], b[2]);
+      g.addColorStop(0, 'rgba(255,255,255,' + b[3] + ')');
+      g.addColorStop(1, 'rgba(186,230,253,' + (b[3] * .3) + ')');
+      c.fillStyle = g; c.beginPath(); c.arc(b[0], b[1], b[2], 0, Math.PI * 2); c.fill();
+    });
+
+    // sheet
+    c.save();
+    c.shadowColor = 'rgba(2,132,199,.18)'; c.shadowBlur = 36; c.shadowOffsetY = 16;
+    c.fillStyle = '#FFFFFF'; rrect(c, 28, 28, CARD_W - 56, CARD_H - 56, 40); c.fill();
+    c.restore();
+
+    // header
+    var lg = c.createLinearGradient(L, 88, L + 66, 154);
+    lg.addColorStop(0, '#0EA5E9'); lg.addColorStop(1, '#14B8A6');
+    c.fillStyle = lg; rrect(c, L, 90, 66, 66, 21); c.fill();
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '36px "Noto Color Emoji",' + CARD_FONT;
+    c.fillText('🫧', L + 33, 125);
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    c.fillStyle = '#0F172A'; font('800', 38); c.fillText('알고리즘 세탁소', L + 86, 124);
+    font('700', 19); c.fillStyle = '#64748B';
+    c.fillText('알고리즘 세탁 처방전 · LAUNDRY RECEIPT', L + 86, 156);
+
+    dashAt(196);
+    var no = 'LA-' + res.date.replace(/-/g, '') + '-' + res.pollution;
+    font('700', 18); c.fillStyle = '#94A3B8';
+    c.fillText('No. ' + no, L, 232);
+    c.textAlign = 'right';
+    c.fillText(res.date.replace(/-/g, '.') + ' · ' + res.grade.title, R, 232);
+    c.textAlign = 'left';
+
+    // type
+    c.font = '46px "Noto Color Emoji",' + CARD_FONT;
+    c.fillStyle = '#0F172A';
+    c.fillText(res.type.emoji, L, 304);
+    font('800', 50); c.fillStyle = '#0F172A';
+    c.fillText(res.type.name, L + 66, 304);
+
+    font('600', 23); c.fillStyle = '#475569';
+    var tagLines = wrapLines(c, res.type.tag, INNER);
+    tagLines.slice(0, 2).forEach(function(line, i){ c.fillText(line, L, 352 + i * 32); });
+
+    dashAt(414);
+
+    // pollution
+    font('700', 20); c.fillStyle = '#64748B';
+    c.fillText('내 알고리즘 오염도', L, 458);
+    font('800', 100); c.fillStyle = '#0369A1';
+    c.fillText(String(res.pollution), L, 556);
+    var numW = c.measureText(String(res.pollution)).width;
+    font('800', 40); c.fillStyle = '#0EA5E9';
+    c.fillText('%', L + numW + 6, 556);
+
+    // grade pill
+    var pillTxt = res.grade.emoji + ' ' + res.grade.title;
+    font('800', 22);
+    var pw = c.measureText(pillTxt).width + 44;
+    c.fillStyle = '#CCFBF1';
+    rrect(c, R - pw, 502, pw, 52, 26); c.fill();
+    c.fillStyle = '#0F766E'; c.textAlign = 'center';
+    c.fillText(pillTxt, R - pw / 2, 536);
+    c.textAlign = 'left';
+
+    // bar
+    c.fillStyle = '#E8EEF4'; rrect(c, L, 590, INNER, 26, 13); c.fill();
+    var barW = Math.max(26, INNER * res.pollution / 100);
+    var fg = c.createLinearGradient(L, 0, L + barW, 0);
+    fg.addColorStop(0, '#14B8A6'); fg.addColorStop(1, '#0EA5E9');
+    c.fillStyle = fg; rrect(c, L, 590, barW, 26, 13); c.fill();
+    font('700', 16); c.fillStyle = '#94A3B8';
+    c.fillText('0', L, 640); c.textAlign = 'right'; c.fillText('100', R, 640); c.textAlign = 'left';
+
+    // breakdown
+    var bx = L, bw = 300, by = 690;
+    (res.axes || res.answers).forEach(function(v, i){
+      var y = by + i * 30;
+      font('700', 18); c.fillStyle = '#334155';
+      c.fillText(['자극 콘텐츠','반복 추천','광고 추적','숏폼 과시청','새로움 부족'][i], bx, y + 13);
+      c.fillStyle = '#EDF2F6'; rrect(c, bx + 150, y + 3, bw, 12, 6); c.fill();
+      c.fillStyle = '#7DD3FC'; rrect(c, bx + 150, y + 3, Math.max(12, bw * v / 3), 12, 6); c.fill();
+      font('700', 17); c.fillStyle = '#0369A1'; c.textAlign = 'right';
+      c.fillText(['낮음','보통','높음','매우 높음'][v], R, y + 14);
+      c.textAlign = 'left';
+    });
+
+    dashAt(856);
+
+    font('800', 26); c.fillStyle = '#0F172A';
+    c.fillText('오늘의 세탁 처방', L, 900);
+    font('700', 17); c.fillStyle = '#94A3B8'; c.textAlign = 'right';
+    c.fillText(res.rx.length + ' STEP', R, 899); c.textAlign = 'left';
+
+    res.rx.forEach(function(it, i){
+      var y = 946 + i * 48;
+      var g2 = c.createLinearGradient(L, y - 22, L + 44, y + 22);
+      g2.addColorStop(0, '#0EA5E9'); g2.addColorStop(1, '#14B8A6');
+      c.fillStyle = g2; c.beginPath(); c.arc(L + 22, y - 6, 22, 0, Math.PI * 2); c.fill();
+      font('800', 20); c.fillStyle = '#fff'; c.textAlign = 'center';
+      c.fillText(String(i + 1), L + 22, y + 1);
+      c.textAlign = 'left';
+      font('700', 23); c.fillStyle = '#1E293B';
+      var tl = wrapLines(c, it.title, INNER - 80);
+      c.fillText(tl[0], L + 62, y + 1);
+    });
+
+    dashAt(1130);
+
+    font('800', 28); c.fillStyle = '#0F172A';
+    c.fillText('내 오염도 ' + res.pollution + '% vs 친구는?', L, 1178);
+    font('600', 18); c.fillStyle = '#64748B';
+    c.fillText('친구가 더 높으면 오늘 내 승리', L, 1210);
+
+    // footer
+    font('700', 14); c.fillStyle = '#94A3B8'; c.textAlign = 'center';
+    c.fillText('#알고리즘세탁소 · 계정을 자동으로 지우지 않는 가이드 도구예요', CARD_W / 2, 1262);
+    c.textAlign = 'left';
+
+    try { return cv.toDataURL('image/png'); } catch(e){ return ''; }
+  }
+
+  function renderTypeCard(res){
+    cardDataUrl = drawTypeCard(res);
+    var img = $('#cardPreviewImg');
+    if(cardDataUrl){
+      img.src = cardDataUrl;
+      $('#savePng').disabled = false;
+      $('#cardgenNote').textContent = '카드에는 개인정보가 담기지 않아요. 오염도·유형·처방만 들어갑니다.';
+    } else {
+      img.removeAttribute('src');
+      $('#savePng').disabled = true;
+      $('#cardgenNote').textContent = '이 브라우저에서는 카드 이미지를 만들 수 없어요. 아래 결과 복사를 이용해 주세요.';
+    }
+  }
+
+  $('#cardPreview').addEventListener('click', function(){
+    var btn = $('#cardPreview');
+    btn.classList.toggle('is-full');
+    btn.setAttribute('aria-label', btn.classList.contains('is-full') ? '유형 판정 카드 작게 보기' : '유형 판정 카드 크게 보기');
+  });
+
+  $('#savePng').addEventListener('click', function(){
+    if(!cardDataUrl || !currentResult) return;
+    var name = '알고리즘세탁소_' + currentResult.type.name.replace(/\s+/g, '') + '_' + currentResult.pollution + 'pct.png';
+    try {
+      var a = document.createElement('a');
+      a.href = cardDataUrl;
+      a.download = name;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      toast('유형 카드 PNG를 저장했어요');
+    } catch(e){
+      toast('저장이 안 됐어요. 카드를 길게 눌러 저장해 주세요.');
+    }
+  });
+
+  $('#copyVersus').addEventListener('click', function(){
+    if(!currentResult) return;
+    copyText(versusText(currentResult), '대결 문구를 복사했어요!');
+  });
+
+  /* ---------- TAB 2: platforms ---------- */
+  var PLATFORMS = [
+    {
+      id: 'youtube', name: '유튜브', emoji: '▶️', tint: '#FEF2F2',
+      tagline: '시청 기록 · 추천 일시중지',
+      intro: '유튜브 추천은 시청·검색 기록을 바탕으로 만들어져요. 거슬리는 기록을 지우고, 홈에서는 “관심 없음”으로 신호를 줄여보세요.',
+      steps: [
+        { t: '프로필 → 설정 → 전체 기록 관리', d: 'YouTube 앱 오른쪽 위 프로필 사진을 누르고 설정(⚙) → 전체 기록 관리를 열어요.' },
+        { t: '거슬리는 영상만 골라 지우기', d: '영상 옆 X를 누르거나 삭제를 눌러 기간을 선택해요. 지운 영상은 추천에 다시 쓰이지 않아요.' },
+        { t: '원하면 “시청 기록 일시중지”까지', d: '전체 기록 관리 → 제어 탭에서 “시청한 YouTube 동영상 포함”을 해제하면 새 기록이 쌓이지 않아요.' }
+      ],
+      tip: '시청 기록을 전부 지우면 홈 추천이 한동안 비어 보일 수 있어요. 거슬리는 영상 몇 개만 지워도 효과가 있어요.'
+    },
+    {
+      id: 'instagram', name: '인스타그램', emoji: '📷', tint: '#FDF2F8',
+      tagline: '추천 콘텐츠 초기화 · 검색 내역',
+      intro: '인스타그램에는 탐색·릴스·피드 추천을 다시 세팅하는 공식 기능이 있어요. 이 기능은 모바일 앱에서만 동작해요.',
+      steps: [
+        { t: '프로필 → ☰ → 콘텐츠 기본 설정', d: '프로필 오른쪽 위 줄 세 개(☰)를 누르고 “콘텐츠 기본 설정”(또는 보이는 콘텐츠 → 콘텐츠 환경설정)을 열어요.' },
+        { t: '“추천 콘텐츠 초기화” 누르기', d: '안내를 확인하고 추천 콘텐츠 초기화를 누르면 탐색·릴스·피드 추천이 처음 상태로 돌아가요.' },
+        { t: '검색 내역은 계정 센터에서 지우기', d: '☰ → 계정 센터 → 내 정보 및 권한 → 검색 내역 → 모두 지우기. 되돌릴 수 없어요.' }
+      ],
+      tip: '추천 콘텐츠 초기화는 되돌릴 수 없고, 팔로우 목록과 광고 주제는 그대로 남아요. 초기화 뒤 보고 싶은 콘텐츠에 좋아요·저장을 해주면 새 취향이 빨리 자리 잡아요.'
+    },
+    {
+      id: 'tiktok', name: '틱톡', emoji: '🎵', tint: '#F1F5F9',
+      tagline: '추천 피드 새로고침 · 시청 기록',
+      intro: '틱톡은 “추천 피드 새로고침”으로 For You 피드를 처음처럼 다시 구성할 수 있어요.',
+      steps: [
+        { t: '프로필 → ☰ → 설정 및 개인정보 보호', d: '오른쪽 아래 프로필을 누르고 오른쪽 위 메뉴(☰)에서 설정 및 개인정보 보호를 열어요.' },
+        { t: '콘텐츠 환경설정 → 추천 피드 새로고침', d: '콘텐츠 환경설정(콘텐츠 기본 설정)에서 추천 피드 새로고침을 누르고 안내에 따라 확인해요.' },
+        { t: '시청 기록·관심 없음도 함께 정리', d: '설정 및 개인정보 보호 → 활동 센터 → 시청 기록에서 삭제, 피드 영상은 길게 눌러 “관심 없음”을 선택해요.' }
+      ],
+      tip: '새로고침하면 팔로잉 피드·좋아요·저장 목록은 그대로 남고 추천 피드만 달라져요. 되돌릴 수 없어요.'
+    },
+    {
+      id: 'google', name: '구글 맞춤광고', emoji: '🔍', tint: '#EFF6FF',
+      tagline: '내 활동 · 내 광고 센터',
+      intro: '구글 검색·유튜브·지도 활동은 “내 활동”에서, 맞춤 광고는 “내 광고 센터”에서 관리해요.',
+      steps: [
+        { t: '내 활동 → 활동 삭제', d: 'myactivity.google.com에 접속해 상단 “활동 삭제” → 전체 기간 → 삭제를 눌러요.' },
+        { t: '내 광고 센터 → 맞춤 광고 끄기', d: 'myadcenter.google.com에서 개인 맞춤 광고 사용을 끄고, 관심 없는 광고 주제·브랜드도 지워요.' },
+        { t: '검색 맞춤설정도 함께 확인', d: 'Google 계정 → 데이터 및 개인 정보 보호 → 맞춤설정에서 “Google 검색 서비스 맞춤설정”을 끌 수 있어요.' }
+      ],
+      tip: '맞춤 광고를 꺼도 광고는 계속 보이지만, 내 관심사와 무관한 광고가 나와요. 내 활동 삭제는 되돌릴 수 없어요.'
+    },
+    {
+      id: 'naver', name: '네이버', emoji: '🟢', tint: '#F0FDF4',
+      tagline: '맞춤형 광고 차단 · 검색 기록',
+      intro: '네이버는 공식 “맞춤형 광고 설정” 페이지에서 광고를 바로 차단할 수 있고, 검색·방문 기록은 네이버 앱에서 정리해요.',
+      steps: [
+        { t: '맞춤형 광고 차단 켜기', d: '네이버 맞춤형 광고 설정 페이지(gam.naver.com/optout)에서 “차단”을 선택해요. 로그인 상태면 계정에 적용돼요.' },
+        { t: '검색창 → 최근 검색어 정리', d: '네이버 앱 검색창을 눌러 최근 검색어 오른쪽 “전체 삭제”를 누르고, 아래 “자동저장 끄기”도 설정해요.' },
+        { t: '방문 기록·쿠키 지우기', d: '네이버 앱 → 메뉴(≡) → 설정(⚙) → 인터넷 사용 기록에서 방문 URL 기록·쿠키를 삭제해요.' }
+      ],
+      tip: '맞춤형 광고를 차단해도 광고는 계속 보이지만, 내 검색·방문 이력과 덜 관련된 광고가 나와요.'
+    }
+  ];
+  var openPlatforms = { youtube: true };
+
+  function stepArr(pid){
+    var a = store.steps[pid];
+    if(!Array.isArray(a) || a.length !== 3){ a = [false, false, false]; store.steps[pid] = a; }
+    else { a = [!!a[0], !!a[1], !!a[2]]; store.steps[pid] = a; }
+    return a;
+  }
+  function platformDone(pid){
+    return stepArr(pid).filter(Boolean).length;
+  }
+  function totalDone(){
+    return PLATFORMS.reduce(function(s, p){ return s + platformDone(p.id); }, 0);
+  }
+
+  function routeText(p){
+    var lines = ['[' + p.name + ' 숨은 설정 3단계]'];
+    p.steps.forEach(function(s, i){
+      lines.push((i + 1) + '. ' + s.t);
+      lines.push('   ' + s.d);
+    });
+    lines.push('', '설정 화면에서 이 경로를 따라가면 돼요. (앱 이름·버전에 따라 메뉴 이름이 조금 다를 수 있어요)');
+    return lines.join('\n');
+  }
+
+  function focusPlatformId(){
+    if(currentResult && currentResult.worst && currentResult.worst.platform) return currentResult.worst.platform;
+    return null;
+  }
+  function orderedPlatforms(){
+    var fp = focusPlatformId();
+    if(!fp) return PLATFORMS.slice();
+    var first = PLATFORMS.filter(function(p){ return p.id === fp; })[0];
+    if(!first) return PLATFORMS.slice();
+    return [first].concat(PLATFORMS.filter(function(p){ return p.id !== fp; }));
+  }
+  function scrollToPlatform(id, delay){
+    setTimeout(function(){
+      var card = document.querySelector('.platform[data-id="' + id + '"]');
+      if(card && card.scrollIntoView) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }, delay || 60);
+  }
+
+  function renderPlatforms(){
+    var list = $('#platformList');
+    list.innerHTML = orderedPlatforms().map(function(p){
+      var isOpen = !!openPlatforms[p.id];
+      var arr = stepArr(p.id);
+      var done = arr.filter(Boolean).length;
+      return '<article class="platform' + (isOpen ? ' is-open' : '') + '" data-id="' + p.id + '">' +
+        '<button type="button" class="platform__head" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="plat-body-' + p.id + '">' +
+          '<span class="platform__ico" style="background:' + p.tint + '" aria-hidden="true">' + p.emoji + '</span>' +
+          '<span class="platform__title"><strong>' + esc(p.name) + '</strong><small>' + esc(p.tagline) + '</small></span>' +
+          (done === 3 ? '<span class="platform__badge">완료</span>' : '<span class="platform__count">' + done + '/3</span>') +
+          '<span class="chev" aria-hidden="true">▾</span>' +
+        '</button>' +
+        '<div class="platform__body" id="plat-body-' + p.id + '"' + (isOpen ? '' : ' hidden') + '>' +
+          '<p class="platform__intro">' + esc(p.intro) + '</p>' +
+          '<ol class="steps">' + p.steps.map(function(s, i){
+            return '<li class="step' + (arr[i] ? ' is-done' : '') + '">' +
+              '<button type="button" class="stepchk' + (arr[i] ? ' is-done' : '') + '" data-pid="' + p.id + '" data-si="' + i + '" aria-pressed="' + (arr[i] ? 'true' : 'false') + '" aria-label="' + esc((i + 1) + '단계 ' + s.t + ' 체크') + '">' + (arr[i] ? '✓' : (i + 1)) + '</button>' +
+              '<div class="step__txt"><strong>' + esc(s.t) + '</strong><p>' + esc(s.d) + '</p></div>' +
+            '</li>';
+          }).join('') + '</ol>' +
+          '<p class="tip">💡 ' + esc(p.tip) + '</p>' +
+          '<div class="platform__actions">' +
+            '<button type="button" class="copy-route" data-id="' + p.id + '">📋 3단계 경로 복사</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+    renderGuideProgress();
+  }
+
+  function renderGuideProgress(){
+    var done = totalDone();
+    var total = PLATFORMS.length * 3;
+    var pct = Math.round((done / total) * 100);
+    $('#overallPct').textContent = pct + '%';
+    $('#overallCount').textContent = done + ' / ' + total + '단계';
+    $('#overallBar').style.width = pct + '%';
+    $('#platGauges').innerHTML = PLATFORMS.map(function(p){
+      var arr = stepArr(p.id);
+      var d = arr.filter(Boolean).length;
+      return '<div class="prog-row">' +
+        '<span class="prog-row__name"><span aria-hidden="true">' + p.emoji + '</span>' + esc(p.name) + '</span>' +
+        '<span class="seg" aria-hidden="true">' + arr.map(function(on){ return '<i class="' + (on ? 'on' : '') + '"></i>'; }).join('') + '</span>' +
+        '<span class="prog-row__val">' + Math.round(d / 3 * 100) + '%</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  function openPlatform(id){
+    openPlatforms = {};
+    openPlatforms[id] = true;
+    renderPlatforms();
+    scrollToPlatform(id, 60);
+  }
+
+  $('#platformList').addEventListener('click', function(e){
+    var head = e.target.closest('.platform__head');
+    if(head){
+      var card = head.closest('.platform');
+      var id = card.getAttribute('data-id');
+      if(openPlatforms[id]) delete openPlatforms[id]; else openPlatforms[id] = true;
+      renderPlatforms();
+      var again = document.querySelector('.platform[data-id="' + id + '"] .platform__head');
+      if(again) again.focus({ preventScroll: true });
+      return;
+    }
+    var copyBtn = e.target.closest('.copy-route');
+    if(copyBtn){
+      var pid = copyBtn.getAttribute('data-id');
+      var plat = PLATFORMS.filter(function(p){ return p.id === pid; })[0];
+      if(plat) copyText(routeText(plat), plat.name + ' 설정 경로를 복사했어요!');
+      return;
+    }
+    var chk = e.target.closest('.stepchk');
+    if(chk){
+      var spid = chk.getAttribute('data-pid');
+      var si = Number(chk.getAttribute('data-si'));
+      var arr = stepArr(spid);
+      var wasAll = arr.filter(Boolean).length === 3;
+      arr[si] = !arr[si];
+      if(arr[si] && window.__aitTrackEvent) window.__aitTrackEvent('routine_checked', {kind:'checklist_step', platform:spid, step:si+1});
+      var nowAllPre = arr.filter(Boolean).length === 3;
+      if(nowAllPre) store.platWash[spid] = todayStr();
+      else if(store.platWash[spid] === todayStr()) delete store.platWash[spid];
+      saveStore();
+      var nowAll = arr.filter(Boolean).length === 3;
+      var platObj = PLATFORMS.filter(function(p){ return p.id === spid; })[0];
+      if(nowAll && !wasAll && platObj){
+        addLog('step', platObj.name + ' 설정 3단계 완료', { pid: spid });
+        toast(platObj.name + ' 3단계 완료! 기록장에 남겼어요 🧭');
+      } else if(!nowAll && wasAll && platObj){
+        removeTodayLog('step', platObj.name);
+        toast('3단계 완료 기록을 해제했어요');
+      }
+      renderPlatforms();
+      var againChk = document.querySelector('.stepchk[data-pid="' + spid + '"][data-si="' + si + '"]');
+      if(againChk) againChk.focus({ preventScroll: true });
+    }
+  });
+
+  var resetArmed = false;
+  var resetTimer = null;
+  $('#resetSteps').addEventListener('click', function(){
+    var btn = $('#resetSteps');
+    if(!resetArmed){
+      resetArmed = true;
+      btn.classList.add('is-armed');
+      btn.textContent = '한 번 더 누르면 초기화';
+      if(resetTimer) clearTimeout(resetTimer);
+      resetTimer = setTimeout(function(){
+        resetArmed = false; btn.classList.remove('is-armed'); btn.textContent = '체크 초기화';
+      }, 4000);
+      return;
+    }
+    resetArmed = false;
+    if(resetTimer) clearTimeout(resetTimer);
+    btn.classList.remove('is-armed');
+    btn.textContent = '체크 초기화';
+    store.steps = {};
+    saveStore();
+    renderPlatforms();
+    toast('체크를 초기화했어요. 오염도 기록은 그대로예요');
+  });
+
+  /* ---------- TAB 3: refresh themes ---------- */
+  var THEMES = [
+    { id: 'healing', emoji: '🌿', name: '힐링·자연', line: '마음을 차분하게 데우는 자연 콘텐츠', keywords: ['숲 산책 브이로그', '캠핑 힐링 영상', '노을 명상 음악', '제주 바다 풍경 4K', '아침 스트레칭'] },
+    { id: 'money', emoji: '💰', name: '재테크·경제', line: '돈 관리 감각을 키우는 실전 정보', keywords: ['월급 관리 예적금 꿀팁', 'ETF 초보 투자 공부', '가계부 절약 습관', '청약 부동산 정책', '환율 경제 뉴스'] },
+    { id: 'cook', emoji: '🍲', name: '요리·집밥', line: '매일 해먹고 싶어지는 집밥 레시피', keywords: ['10분 집밥 레시피', '에어프라이어 요리', '도시락 반찬 만들기', '홈카페 디저트', '김치찌개 황금레시피'] },
+    { id: 'animal', emoji: '🐶', name: '동물', line: '보기만 해도 힐링되는 동물 영상', keywords: ['아기 강아지 성장기', '고양이 일상 브이로그', '동물 구조 다큐', '반려견 훈련 꿀팁', '아쿠아리움 물고기'] },
+    { id: 'sports', emoji: '⛳', name: '운동·취미', line: '몸도 취미도 가볍게 깨우기', keywords: ['파크골프 입문 강좌', '홈트 10분 루틴', '러닝 초보 기록', '캠핑 장비 추천', '자전거 라이딩 코스'] },
+    { id: 'it', emoji: '💻', name: '생산성·IT', line: '일 잘하는 사람의 도구와 습관', keywords: ['노션 활용법', '엑셀 함수 기초', 'AI 앱 생산성 툴', '갓생 아침 루틴', '파이썬 자동화 입문'] }
+  ];
+
+  function findTheme(id){
+    return THEMES.filter(function(t){ return t.id === id; })[0] || null;
+  }
+  function watchedList(themeId){
+    var arr = store.watched[themeId];
+    return Array.isArray(arr) ? arr : [];
+  }
+
+  function renderRefresh(){
+    if(!findTheme(store.theme)) store.theme = THEMES[0].id;
+    renderThemeGrid();
+    renderKeywordBox();
+  }
+
+  function renderThemeGrid(){
+    $('#themeGrid').innerHTML = THEMES.map(function(t){
+      var sel = store.theme === t.id;
+      return '<button type="button" class="theme-card' + (sel ? ' is-selected' : '') + '" data-id="' + t.id + '" aria-pressed="' + (sel ? 'true' : 'false') + '">' +
+        '<span class="theme-card__emoji" aria-hidden="true">' + t.emoji + '</span>' +
+        '<strong>' + esc(t.name) + '</strong>' +
+        '<small>' + esc(t.line) + '</small>' +
+      '</button>';
+    }).join('');
+  }
+
+  function renderKeywordBox(){
+    var box = $('#keywordBox');
+    var theme = findTheme(store.theme);
+    if(!theme){
+      box.innerHTML = '<div class="kw-empty">위에서 관심사 테마를 하나 선택해 보세요.</div>';
+      return;
+    }
+    var watched = watchedList(theme.id);
+    var n = watched.length;
+    var pct = Math.round((n / theme.keywords.length) * 100);
+    var rows = theme.keywords.map(function(kw, i){
+      var isW = watched.indexOf(i) !== -1;
+      return '<li class="kw' + (isW ? ' is-watched' : '') + '">' +
+        '<span class="kw__n" aria-hidden="true">' + (i + 1) + '</span>' +
+        '<span class="kw__text">' + esc(kw) + '</span>' +
+        '<button type="button" class="kw__copy" data-theme="' + theme.id + '" data-i="' + i + '" aria-label="' + esc(kw + ' 검색어 복사') + '">📋</button>' +
+        '<button type="button" class="kw__check" data-theme="' + theme.id + '" data-i="' + i + '" aria-pressed="' + (isW ? 'true' : 'false') + '" aria-label="' + esc(kw + ' 시청 완료 표시') + '">✓</button>' +
+      '</li>';
+    }).join('');
+    var doneBanner = n === theme.keywords.length
+      ? '<div class="kw__done-banner">🎉 오늘의 물갈이 세트 완료! 내일도 1~2개씩 꾸준히 보면 새 취향이 자리 잡아요 🫧</div>'
+      : '';
+    box.innerHTML = '<div class="kw-card">' +
+      '<div class="kw-card__head"><h3>' + theme.emoji + ' ' + esc(theme.name) + ' 물갈이 세트</h3><span class="pill pill--soft">검색어 5개</span></div>' +
+      '<p class="kw-card__sub">검색어 옆 📋를 눌러 복사한 뒤 유튜브 앱 검색창에 붙여넣으세요. 영상을 끝까지 보고 좋아요를 누른 뒤 ✓로 진행을 남겨요.</p>' +
+      '<div class="kw-progress"><div class="bar"><i style="width:' + pct + '%"></i></div><span>' + n + ' / ' + theme.keywords.length + ' 시청 완료</span></div>' +
+      '<ul class="kw-list">' + rows + '</ul>' +
+      doneBanner +
+      '<div class="kw__actions">' +
+        '<button type="button" class="btn btn--primary btn--sm" id="copyKeywords">📋 5개 검색어 한 번에 복사</button>' +
+        '<p class="kw__howto">복사한 검색어를 유튜브 앱 검색창에 붙여넣고, 끝까지 본 영상에 좋아요를 눌러 주세요.</p>' +
+      '</div>' +
+    '</div>';
+  }
+
+  $('#themeGrid').addEventListener('click', function(e){
+    var btn = e.target.closest('.theme-card');
+    if(!btn) return;
+    store.theme = btn.getAttribute('data-id');
+    saveStore();
+    renderRefresh();
+  });
+
+  $('#keywordBox').addEventListener('click', function(e){
+    var cp = e.target.closest('.kw__copy');
+    if(cp){
+      var cTheme = findTheme(cp.getAttribute('data-theme'));
+      var ci = Number(cp.getAttribute('data-i'));
+      if(cTheme && cTheme.keywords[ci]) copyText(cTheme.keywords[ci], '‘' + cTheme.keywords[ci] + '’ 복사했어요!');
+      return;
+    }
+    var chk = e.target.closest('.kw__check');
+    if(chk){
+      var themeId = chk.getAttribute('data-theme');
+      var i = Number(chk.getAttribute('data-i'));
+      var list = watchedList(themeId).slice();
+      var pos = list.indexOf(i);
+      if(pos === -1) list.push(i); else list.splice(pos, 1);
+      store.watched[themeId] = list;
+      saveStore();
+      renderKeywordBox();
+      var again = document.querySelector('.kw__check[data-theme="' + themeId + '"][data-i="' + i + '"]');
+      if(again) again.focus({ preventScroll: true });
+      if(list.length === 5) toast('물갈이 세트 5개 완료! 🎉');
+      return;
+    }
+    var copyBtn = e.target.closest('#copyKeywords');
+    if(copyBtn){
+      var theme = findTheme(store.theme);
+      if(!theme) return;
+      var text = theme.keywords.join('\n');
+      copyText(text, '검색어 5개를 한 번에 복사했어요!');
+    }
+  });
+
+  /* ---------- TAB 4: record ---------- */
+  var MISSIONS = [
+    { ico: '📷', text: '인스타 릴스에서 <em>관심 없음 3개</em> 누르기' },
+    { ico: '🎬', text: '유튜브 홈에서 <em>“이건 아니다”</em> 싶은 영상 1개 지우기' },
+    { ico: '📢', text: '맞춤 광고 1개 <em>숨기기</em> (광고 → 관심 없음)' },
+    { ico: '🔍', text: '최근 검색어 <em>3개 지우기</em>' },
+    { ico: '🎵', text: '틱톡 추천 영상 하나는 <em>끝까지 보지 않고 닫기</em>' },
+    { ico: '🌿', text: '새 관심사 검색어 <em>1개 검색해서 영상 2개 완주</em>하기' },
+    { ico: '🔕', text: '뉴스 앱 <em>속보 알림 1개</em> 끄기' },
+    { ico: '📱', text: '폰 홈에서 <em>숏폼 앱을 2번째 화면</em>으로 옮기기' }
+  ];
+  function missionIndex(){
+    var dayNo = Math.floor(Date.now() / 86400000);
+    return ((dayNo + (store.mission.offset || 0)) % MISSIONS.length + MISSIONS.length) % MISSIONS.length;
+  }
+
+  function activitySet(){
+    var set = {};
+    store.logs.forEach(function(l){ set[l.d] = true; });
+    store.washes.forEach(function(d){ set[d] = true; });
+    return set;
+  }
+  function computeStreak(){
+    var set = activitySet();
+    var d = new Date();
+    var cursor = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    if(!set[isoDate(cursor)]) cursor.setDate(cursor.getDate() - 1);
+    var n = 0;
+    while(set[isoDate(cursor)]){
+      n++;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    return n;
+  }
+
+  function renderMission(){
+    var m = MISSIONS[missionIndex()];
+    $('#missionText').innerHTML = m.text;
+    var done = !!store.mission.done;
+    $('#missionState').textContent = done ? '✓ 완료' : '미완료';
+    $('#missionState').classList.toggle('is-done', done);
+    var btn = $('#missionDone');
+    btn.textContent = done ? '✓ 오늘 미션 완료' : '1분 세탁 완료';
+    btn.classList.toggle('btn--primary', !done);
+    btn.classList.toggle('btn--soft', done);
+    $('#missionShuffle').disabled = done;
+    return m;
+  }
+
+  function renderStreak(){
+    var n = computeStreak();
+    $('#streakNum').textContent = String(n);
+    var todayDone = !!activitySet()[todayStr()];
+    $('#streakNote').textContent = todayDone ? '오늘도 기록했어요' : (n > 0 ? '오늘 하면 이어져요' : '오늘부터 시작');
+  }
+
+  function renderTrend(){
+    var host = $('#chartWrap');
+    var badge = $('#deltaBadge');
+    var hist = store.history.slice(-8);
+    if(!hist.length){
+      host.innerHTML = '<div class="chart-empty"><span>📈</span><p>아직 진단 기록이 없어요.<br>세탁 코스에서 진단하면 여기에 오염도가 쌓여요.</p></div>';
+      badge.hidden = true;
+      $('#trendHint').textContent = '진단할 때마다 오염도가 한 점씩 쌓여요. 두 번 진단하면 전후 비교 선이 그려져요.';
+      return;
+    }
+    var W = 324, H = 176, pl = 28, pr = 10, pt = 26, pb = 26;
+    var iw = W - pl - pr, ih = H - pt - pb;
+    function X(i){ return hist.length === 1 ? pl + iw / 2 : pl + iw * (i / (hist.length - 1)); }
+    function Y(v){ return pt + ih * (1 - Math.max(0, Math.min(100, v)) / 100); }
+    var s = '<svg id="trendChart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="오염도 추이 그래프">';
+    s += '<defs><linearGradient id="tf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0EA5E9" stop-opacity=".26"/><stop offset="1" stop-color="#14B8A6" stop-opacity="0"/></linearGradient></defs>';
+    [0, 50, 100].forEach(function(v){
+      s += '<line x1="' + pl + '" y1="' + Y(v) + '" x2="' + (W - pr) + '" y2="' + Y(v) + '" stroke="#E7EDF3" stroke-width="1"' + (v === 0 ? '' : ' stroke-dasharray="3 4"') + '/>';
+      s += '<text x="' + (pl - 7) + '" y="' + (Y(v) + 3.5) + '" text-anchor="end" font-size="9" font-weight="700" fill="#94A3B8">' + v + '</text>';
+    });
+    if(hist.length > 1){
+      var pts = hist.map(function(h, i){ return [X(i), Y(h.p)]; });
+      var dline = pts.map(function(p, i){ return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+      s += '<path d="' + dline + ' L ' + pts[pts.length - 1][0].toFixed(1) + ' ' + Y(0) + ' L ' + pts[0][0].toFixed(1) + ' ' + Y(0) + ' Z" fill="url(#tf)"/>';
+      s += '<path d="' + dline + '" fill="none" stroke="#0EA5E9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+    }
+    hist.forEach(function(h, i){
+      var x = X(i), y = Y(h.p);
+      var last = i === hist.length - 1;
+      s += '<circle cx="' + x + '" cy="' + y + '" r="' + (last ? 4.8 : 3.4) + '" fill="#fff" stroke="#0EA5E9" stroke-width="2.4"/>';
+      s += '<text x="' + x + '" y="' + (y - 10) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#0369A1">' + h.p + '%</text>';
+      s += '<text x="' + x + '" y="' + (H - 8) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#94A3B8">' + fmtMD(h.d) + '</text>';
+    });
+    s += '</svg>';
+    host.innerHTML = s;
+
+    if(hist.length >= 2){
+      var prev = hist[hist.length - 2].p, cur = hist[hist.length - 1].p;
+      var diff = cur - prev;
+      badge.hidden = false;
+      badge.classList.remove('up', 'same');
+      if(diff < 0){
+        badge.textContent = '지난번 대비 −' + Math.abs(diff) + '% 깨끗해짐';
+      } else if(diff > 0){
+        badge.classList.add('up');
+        badge.textContent = '지난번 대비 +' + diff + '% 더러워짐';
+      } else {
+        badge.classList.add('same');
+        badge.textContent = '지난번과 같아요';
+      }
+      $('#trendHint').textContent = '진단 ' + hist.length + '회 기록 · 가장 최근 ' + fmtFull(hist[hist.length - 1].d) + ' ' + cur + '%. 주 1회 진단하면 흐름이 보여요.';
+    } else {
+      badge.hidden = false;
+      badge.classList.remove('up', 'same');
+      badge.textContent = '첫 진단 기록';
+      $('#trendHint').textContent = '한 번 더 진단하면 전후 비교 선이 그려져요. 진단은 세탁 코스 탭에서 1분이면 끝나요.';
+    }
+  }
+
+  function parseISO(d){
+    var p = String(d).split('-');
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+  function lastWashIso(){
+    var w = store.washes.slice().sort();
+    return w.length ? w[w.length - 1] : null;
+  }
+  function nextWashDate(){
+    var last = lastWashIso();
+    var base;
+    if(last){ base = parseISO(last); }
+    else { var n = new Date(); base = new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+    var d = new Date(base.getTime() + store.washCycle * 86400000);
+    if(store.washDays.length){
+      for(var i = 0; i < 8; i++){
+        if(store.washDays.indexOf(d.getDay()) !== -1) break;
+        d = new Date(d.getTime() + 86400000);
+      }
+    }
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return { date: d, diff: Math.round((d.getTime() - today.getTime()) / 86400000), fromLast: !!last };
+  }
+
+  function renderRoutine(){
+    var days = store.washDays.slice().sort();
+    $('#cycleChips').innerHTML = [7, 14, 30].map(function(c){
+      var sub = c === 7 ? '주 1회' : (c === 14 ? '2주 1회' : '월 1회');
+      var on = store.washCycle === c;
+      return '<button type="button" class="cycle-btn' + (on ? ' is-on' : '') + '" data-cycle="' + c + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + c + '일<small>' + sub + '</small></button>';
+    }).join('');
+    $('#cycleLabel').textContent = store.washCycle + '일 주기';
+    $('#dayChips').innerHTML = DAY_NAMES.map(function(n, i){
+      var on = store.washDays.indexOf(i) !== -1;
+      return '<button type="button" class="day' + (on ? ' is-on' : '') + '" data-day="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + n + '요일 세탁">' + n + '</button>';
+    }).join('');
+    $('#washDayNote').textContent = days.length
+      ? '선호 요일: ' + days.map(function(d){ return DAY_NAMES[d]; }).join('·') + ' — 예정일을 이 요일에 맞춰요'
+      : '요일을 고르지 않으면 주기만으로 계산해요';
+    var nx = nextWashDate();
+    var label = fmtFull(isoDate(nx.date)) + ' (' + DAY_NAMES[nx.date.getDay()] + ')';
+    if(nx.diff === 0) $('#nextWash').textContent = '오늘 · ' + label;
+    else if(nx.diff > 0) $('#nextWash').textContent = label + ' · ' + nx.diff + '일 뒤';
+    else $('#nextWash').textContent = label + ' · ' + Math.abs(nx.diff) + '일 지남';
+    var last = lastWashIso();
+    $('#lastWash').textContent = last
+      ? '최근 세탁 완료: ' + fmtFull(last) + ' · 총 ' + store.washes.length + '회'
+      : '아직 세탁 완료 기록이 없어요 · 오늘 세탁하면 이 날짜로 잡혀요';
+  }
+
+  function renderPlatWash(){
+    var cnt = 0;
+    $('#platWashList').innerHTML = PLATFORMS.map(function(p){
+      var d = store.platWash[p.id] || null;
+      var dateTxt = '아직', rel = '';
+      if(d){
+        cnt++;
+        var diff = Math.round((parseISO(todayStr()).getTime() - parseISO(d).getTime()) / 86400000);
+        dateTxt = fmtFull(d);
+        rel = diff === 0 ? '오늘' : (diff === 1 ? '어제' : diff + '일 전');
+      }
+      return '<div class="pw-row">' +
+        '<span class="pw-row__name"><span aria-hidden="true">' + p.emoji + '</span>' + esc(p.name) + '</span>' +
+        '<span class="pw-row__date' + (d ? '' : ' is-none') + '">' + esc(dateTxt) + '</span>' +
+        '<span class="pw-row__rel">' + esc(rel) + '</span>' +
+      '</div>';
+    }).join('');
+    $('#platWashCount').textContent = cnt + ' / ' + PLATFORMS.length;
+  }
+
+  function logIcon(kind){
+    if(kind === 'diagnosis') return '🩺';
+    if(kind === 'step') return '🧭';
+    if(kind === 'mission') return '⚡';
+    if(kind === 'wash') return '🫧';
+    if(kind === 'timer') return '⏱️';
+    return '📌';
+  }
+  function logDateLabel(d){
+    if(d === todayStr()) return '오늘';
+    var y = new Date(); y.setDate(y.getDate() - 1);
+    if(d === isoDate(y)) return '어제';
+    var p = String(d).split('-');
+    var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return fmtFull(d) + ' (' + DAY_NAMES[dt.getDay()] + ')';
+  }
+
+  function renderLog(){
+    var list = $('#logList');
+    var logs = store.logs.slice().sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); });
+    $('#logCount').textContent = logs.length ? logs.length + '회' : '0회';
+    if(!logs.length){
+      list.innerHTML = '<div class="log-empty"><span>🧺</span>아직 세탁 기록이 없어요.<br>진단하거나 체크리스트를 하나 완료하면 여기에 쌓여요.</div>';
+      return;
+    }
+    var groups = [];
+    var index = {};
+    logs.forEach(function(l){
+      if(index[l.d] === undefined){ index[l.d] = groups.length; groups.push({ d: l.d, items: [] }); }
+      groups[index[l.d]].items.push(l);
+    });
+    groups = groups.slice(0, 14);
+    list.innerHTML = groups.map(function(g){
+      return '<div class="log-group">' +
+        '<p class="log-date">' + esc(logDateLabel(g.d)) + '</p>' +
+        g.items.map(function(l){
+          var t = '';
+          if(l.ts){
+            var dt = new Date(l.ts);
+            t = pad2(dt.getHours()) + ':' + pad2(dt.getMinutes());
+          }
+          return '<div class="log-item">' +
+            '<span class="log-ico" aria-hidden="true">' + logIcon(l.kind) + '</span>' +
+            '<div class="log-item__body"><strong>' + esc(l.text) + '</strong>' + (t ? '<small>' + t + '</small>' : '') + '</div>' +
+          '</div>';
+        }).join('') +
+      '</div>';
+    }).join('');
+  }
+
+  function renderRecord(){
+    renderTimer();
+    renderMission();
+    renderStreak();
+    renderTrend();
+    renderRoutine();
+    renderPlatWash();
+    renderLog();
+  }
+
+  $('#missionDone').addEventListener('click', function(){
+    if(store.mission.done){
+      store.mission.done = false;
+      removeTodayLog('mission', '1분 세탁');
+      toast('미션 완료를 해제했어요');
+    } else {
+      store.mission.done = true;
+      store.mission.date = todayStr();
+      addLog('mission', '1분 세탁 · ' + MISSIONS[missionIndex()].text.replace(/<[^>]+>/g, ''));
+      toast('1분 세탁 완료! 연속 기록이 이어져요 ⚡');
+    }
+    saveStore();
+    renderMission();
+    renderStreak();
+    renderLog();
+  });
+  $('#missionShuffle').addEventListener('click', function(){
+    store.mission.offset = (store.mission.offset || 0) + 1;
+    saveStore();
+    renderMission();
+  });
+  $('#cycleChips').addEventListener('click', function(e){
+    var b = e.target.closest('.cycle-btn');
+    if(!b) return;
+    store.washCycle = Number(b.getAttribute('data-cycle'));
+    saveStore();
+    renderRoutine();
+    toast(store.washCycle + '일 주기로 설정했어요');
+  });
+  $('#dayChips').addEventListener('click', function(e){
+    var btn = e.target.closest('.day');
+    if(!btn) return;
+    var d = Number(btn.getAttribute('data-day'));
+    var i = store.washDays.indexOf(d);
+    if(i === -1) store.washDays.push(d); else store.washDays.splice(i, 1);
+    store.washDays.sort();
+    saveStore();
+    renderRoutine();
+  });
+
+  /* ---------- ⏱️ 숏폼 참기 세탁 타이머 ---------- */
+  var TIMER_KEY = 'algoLaundry.timer.v1';
+  var TIMER_PRESETS = [
+    { min: 1, label: '1분', sub: '맛보기' },
+    { min: 15, label: '15분', sub: '가볍게' },
+    { min: 30, label: '30분', sub: '제대로' },
+    { min: 60, label: '1시간', sub: '한 바퀴' }
+  ];
+  var TIMER_MINS = TIMER_PRESETS.map(function(p){ return p.min; });
+  var timer = loadTimerState();
+  var timerTick = null;
+
+  function timerBase(){
+    return { min: 15, state: 'idle', endAt: 0, remainMs: 15 * 60000, startedAt: 0, lastDoneMin: 0 };
+  }
+  function loadTimerState(){
+    var base = timerBase();
+    try {
+      var raw = window.localStorage.getItem(TIMER_KEY);
+      if(!raw) return base;
+      var p = JSON.parse(raw);
+      if(!p || typeof p !== 'object') return base;
+      var s = Object.assign(base, p);
+      s.min = Number(s.min);
+      if(TIMER_MINS.indexOf(s.min) === -1) s.min = 15;
+      if(['idle', 'running', 'paused'].indexOf(s.state) === -1) s.state = 'idle';
+      if(typeof s.endAt !== 'number' || isNaN(s.endAt)) s.endAt = 0;
+      if(typeof s.remainMs !== 'number' || isNaN(s.remainMs) || s.remainMs < 0) s.remainMs = s.min * 60000;
+      if(typeof s.lastDoneMin !== 'number' || isNaN(s.lastDoneMin)) s.lastDoneMin = 0;
+      if(typeof s.startedAt !== 'number' || isNaN(s.startedAt)) s.startedAt = 0;
+      return s;
+    } catch(e){ return base; }
+  }
+  function saveTimer(){
+    try { window.localStorage.setItem(TIMER_KEY, JSON.stringify(timer)); } catch(e){}
+  }
+  function timerDuration(){ return timer.min * 60000; }
+  function timerRemain(){
+    if(timer.state === 'running') return Math.max(0, timer.endAt - Date.now());
+    if(timer.state === 'paused') return Math.max(0, timer.remainMs);
+    return timer.min * 60000;
+  }
+  function fmtMMSS(ms){
+    var total = Math.ceil(Math.max(0, ms) / 1000);
+    return pad2(Math.floor(total / 60)) + ':' + pad2(total % 60);
+  }
+
+  function renderTimerPresets(){
+    var host = $('#timerPresets');
+    if(!host) return;
+    host.innerHTML = TIMER_PRESETS.map(function(p){
+      return '<button type="button" class="timer-preset" data-min="' + p.min + '" aria-pressed="false" aria-label="' + p.label + ' 참기">' +
+        p.label + '<small>' + p.sub + '</small></button>';
+    }).join('');
+  }
+
+  function showTimerBanner(min){
+    var el = $('#timerBanner');
+    if(!el) return;
+    var t = $('#timerBannerTitle'), s = $('#timerBannerSub');
+    if(t) t.textContent = '세탁 완료! 디톡스 ' + min + '분 참았어요';
+    if(s) s.textContent = '세탁 기록장에 「디톡스 세탁 타이머(' + min + '분)」으로 자동 기록했어요.';
+    el.hidden = false;
+  }
+  function hideTimerBanner(){
+    var el = $('#timerBanner');
+    if(el) el.hidden = true;
+  }
+
+  function renderTimer(){
+    var card = $('#timerCard');
+    if(!card) return;
+    var running = timer.state === 'running';
+    var paused = timer.state === 'paused';
+    var remain = timerRemain();
+    card.classList.toggle('is-running', running);
+    card.classList.toggle('is-paused', paused);
+    $('#timerTime').textContent = fmtMMSS(remain);
+    var dur = timerDuration();
+    var pct = dur ? Math.max(0, Math.min(100, (1 - remain / dur) * 100)) : 0;
+    $('#timerBar').style.width = pct.toFixed(1) + '%';
+    $('#timerState').textContent = running
+      ? '🧺 세탁기 도는 중 · ' + fmtMMSS(remain) + ' 남았어요'
+      : (paused ? '⏸ 잠시 멈췄어요 · ' + fmtMMSS(remain) + ' 남음' : timer.min + '분 참기 준비됨 · 시작을 누르면 세탁기가 돌아요');
+
+    $$('#timerPresets .timer-preset').forEach(function(b){
+      var on = Number(b.getAttribute('data-min')) === timer.min;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.classList.toggle('is-locked', running || paused);
+    });
+
+    var startBtn = $('#timerStart'), pauseBtn = $('#timerPause'), quitBtn = $('#timerQuit');
+    startBtn.textContent = paused ? '▶ 계속' : (running ? '🧺 참는 중' : '▶ 시작');
+    startBtn.disabled = running;
+    pauseBtn.textContent = paused ? '⏸ 멈춤' : '⏸ 일시정지';
+    pauseBtn.disabled = !running;
+    quitBtn.disabled = !(running || paused);
+
+    var detox = store.detox || { totalMin: 0, sessions: 0 };
+    $('#timerTotal').innerHTML = String(detox.totalMin) + '<small>분</small>';
+    $('#timerSessions').innerHTML = String(detox.sessions) + '<small>회</small>';
+    $('#timerTotalPill').textContent = '누적 ' + detox.totalMin + '분';
+    $('#timerNote').textContent = detox.sessions
+      ? '지금까지 타이머 ' + detox.sessions + '회 · 총 ' + detox.totalMin + '분 참았어요. 기록장에도 차곡차곡 쌓여요.'
+      : '시간이 끝나면 기록장에 자동으로 남고 연속 기록에도 반영돼요.';
+  }
+
+  function startTicker(){
+    stopTicker();
+    timerTick = setInterval(function(){
+      if(timer.state !== 'running') return;
+      if(timerRemain() <= 0){ completeTimer(timer.endAt || Date.now()); return; }
+      renderTimer();
+    }, 250);
+  }
+  function stopTicker(){
+    if(timerTick){ clearInterval(timerTick); timerTick = null; }
+  }
+
+  function timerStart(){
+    if(timer.state === 'running') return;
+    var freshStart = timer.state !== 'paused';
+    if(timer.state === 'paused'){
+      timer.state = 'running';
+      timer.endAt = Date.now() + Math.max(0, timer.remainMs);
+    } else {
+      timer.state = 'running';
+      timer.startedAt = Date.now();
+      timer.remainMs = timerDuration();
+      timer.endAt = Date.now() + timer.remainMs;
+    }
+    hideTimerBanner();
+    saveTimer();
+    startTicker();
+    renderTimer();
+    if(freshStart && window.__aitTrackEvent) window.__aitTrackEvent('routine_checked', {kind:'timer_start', minutes:timer.min});
+    toast(timer.min + '분 참기 시작! 세탁기가 도는 동안 숏폼은 잠깐 쉬어요 🧺');
+  }
+  function timerPause(){
+    if(timer.state !== 'running') return;
+    timer.remainMs = Math.max(0, timer.endAt - Date.now());
+    timer.endAt = 0;
+    timer.state = 'paused';
+    saveTimer();
+    stopTicker();
+    renderTimer();
+    toast('일시정지했어요 · 남은 시간 ' + fmtMMSS(timer.remainMs));
+  }
+  function timerQuit(){
+    if(timer.state !== 'running' && timer.state !== 'paused') return;
+    timer.state = 'idle';
+    timer.endAt = 0;
+    timer.remainMs = timerDuration();
+    saveTimer();
+    stopTicker();
+    hideTimerBanner();
+    renderTimer();
+    toast('타이머를 그만뒀어요 · 기록에는 남지 않아요');
+  }
+  function completeTimer(endedAtMs){
+    var min = timer.min;
+    var endedAt = (typeof endedAtMs === 'number' && endedAtMs > 0) ? endedAtMs : Date.now();
+    stopTicker();
+    timer.state = 'idle';
+    timer.endAt = 0;
+    timer.remainMs = timerDuration();
+    timer.lastDoneMin = min;
+    saveTimer();
+    addLog('timer', '⏱️ 디톡스 세탁 타이머(' + min + '분)', { dateIso: isoDate(new Date(endedAt)), min: min });
+    if(window.__aitTrackEvent) window.__aitTrackEvent('routine_checked', {kind:'timer_complete', minutes:min});
+    store.detox = store.detox || { totalMin: 0, sessions: 0 };
+    store.detox.totalMin = Number(store.detox.totalMin || 0) + min;
+    store.detox.sessions = Number(store.detox.sessions || 0) + 1;
+    saveStore();
+    showTimerBanner(min);
+    renderTimer();
+    renderStreak();
+    renderLog();
+    toast('🧺 세탁 완료! 디톡스 ' + min + '분을 기록에 남겼어요');
+  }
+  function syncTimer(){
+    if(timer.state === 'running'){
+      if(timerRemain() <= 0){ completeTimer(timer.endAt || Date.now()); return; }
+      startTicker();
+    }
+    renderTimer();
+  }
+
+  $('#timerPresets').addEventListener('click', function(e){
+    var b = e.target.closest('.timer-preset');
+    if(!b) return;
+    if(timer.state === 'running' || timer.state === 'paused'){
+      toast('진행 중이에요 · 그만두기를 누른 뒤 시간을 바꿀 수 있어요');
+      return;
+    }
+    var m = Number(b.getAttribute('data-min'));
+    if(TIMER_MINS.indexOf(m) === -1) return;
+    timer.min = m;
+    timer.remainMs = m * 60000;
+    saveTimer();
+    hideTimerBanner();
+    renderTimer();
+    toast(m === 60 ? '1시간 참기로 골랐어요' : m + '분 참기로 골랐어요');
+  });
+  $('#timerStart').addEventListener('click', timerStart);
+  $('#timerPause').addEventListener('click', timerPause);
+  $('#timerQuit').addEventListener('click', timerQuit);
+  if($('#goTimer')) $('#goTimer').addEventListener('click', function(){
+    renderRecord();
+    switchTab('record');
+    var card = $('#timerCard');
+    if(!card) return;
+    try {
+      mainEl.style.scrollBehavior = 'auto';
+      mainEl.scrollTop = 0;
+      mainEl.style.scrollBehavior = '';
+    } catch(e){}
+    card.classList.remove('is-flash');
+    void card.offsetWidth;
+    card.classList.add('is-flash');
+  });
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) syncTimer(); });
+  window.addEventListener('focus', syncTimer);
+  window.addEventListener('storage', function(ev){ if(ev && ev.key === TIMER_KEY){ timer = loadTimerState(); syncTimer(); } });
+
+  /* ---------- init ---------- */
+  if($('#copySheetClose')) $('#copySheetClose').addEventListener('click', hideCopySheet);
+  if($('#copySheet')) $('#copySheet').addEventListener('click', function(e){ if(e.target === this) hideCopySheet(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') hideCopySheet(); });
+
+  renderTimerPresets();
+  renderIntroMeta();
+  renderPlatforms();
+  renderRefresh();
+  renderRecord();
+  syncTimer();
+  showCheckupView('intro');
+})();
+</script>
+<script type="module">
+/* 앱인토스 고유 핵심 지표 이벤트 — 공식 Analytics.log(log_type:'event') 사용.
+   토스 웹뷰 밖(일반 브라우저)에서는 SDK가 던지는 오류를 잡아 조용히 무시한다. */
+/* 안전 웹 데모 스텁: 토스 SDK 호출 없이 로컬 기록만 남김 */
+var Analytics = { log: function(){ return Promise.resolve(); } };
+(function(){
+  var events = (window.__aitAnalyticsEvents = window.__aitAnalyticsEvents || []);
+  function cleanParams(params){
+    var out = {};
+    if(params){
+      Object.keys(params).forEach(function(k){
+        var v = params[k];
+        if(v !== undefined && v !== null) out[k] = String(v);
+      });
+    }
+    return out;
+  }
+  function track(name, params){
+    var clean = cleanParams(params);
+    try{ events.push({ name: name, params: clean, ts: Date.now() }); }catch(e){}
+    try{
+      var p = Analytics.log({ log_type: 'event', log_name: name, params: clean });
+      if(p && typeof p.catch === 'function') p.catch(function(){});
+    }catch(e){ /* 토스 웹뷰 밖 */ }
+    try{ if(window.__AIT_ANALYTICS_DEBUG) console.debug('[ait-analytics]', name, clean); }catch(e){}
+  }
+  window.__aitTrack = track;
+  var q = window.__aitAnalyticsQueue || [];
+  window.__aitAnalyticsQueue = [];
+  for(var i = 0; i < q.length; i++) track(q[i][0], q[i][1]);
+})();
+</script>
+</body>
+</html>

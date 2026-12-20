@@ -1,9 +1,9 @@
-오늘 잡아도 돼? (geumeogi-check) v1.7 (20261219-7) — 토스 앱인토스 미니앱 빌드 소스 원문
-기준: 2026-12-19 11:31 KST 정식 출시 v1.7 / 2026-12-20 08:20 KST 공개
+오늘 잡아도 돼? (geumeogi-check) v1.8 (20261220-8) — 토스 앱인토스 미니앱 빌드 소스 원문
+기준: 2026-12-20 08:35 KST 검토 요청(심사 중) · 2026-12-20 08:56 KST 공개
 아래 9개 파일을 순서대로 이어 붙인 것입니다. 비밀값(API 키·토큰)은 0건입니다.
 
 ================================================================================
-FILE: index.html  (26,220 bytes)
+FILE: index.html  (26,402 bytes)
 화면 골격 (5탭)
 ================================================================================
 
@@ -34,7 +34,7 @@ FILE: index.html  (26,220 bytes)
       <h1>오늘 잡아도 <em>돼?</em></h1>
       <p>금어기·금지체장 · 물때·조석표</p>
     </div>
-    <span class="ver">v1.7</span>
+    <span class="ver">v1.8</span>
   </header>
 
   <div class="lawbar" id="lawBar">
@@ -380,6 +380,7 @@ FILE: index.html  (26,220 bytes)
           <b>낚시·해루질 중 만지거나 먹으면 위험한 생물입니다.</b>
           보이면 맨손으로 만지지 말고 피하세요. <b>독성 생물은 식용 금지, 모든 위험 생물은 맨손 접촉 금지</b>입니다.
         </div>
+        <div class="dangerident"><b>사진·설명으로 종을 확정하지 마세요.</b> 비슷하게 생긴 생물이 많으니 발견하면 만지지 말고 피하세요.</div>
         <div class="lico" id="dangerList"></div>
         <div class="dangeremg">
           <b>쏘이거나 이상 증상이 있으면 즉시 119 또는 가까운 의료기관을 방문하세요.</b>
@@ -443,7 +444,7 @@ FILE: index.html  (26,220 bytes)
 </html>
 
 ================================================================================
-FILE: styles.css  (72,599 bytes)
+FILE: styles.css  (75,133 bytes)
 스타일 (딥네이비·에메랄드)
 ================================================================================
 
@@ -1560,8 +1561,35 @@ input[type=range]{margin:8px 0 0}
   .rgsp-b{font-size:10.5px;padding:2px 5px}
 }
 
+/* ---------- v1.8 실물자 화면 배율 보정 · 안전 문구 ---------- */
+.caltargets{display:flex;gap:5px;flex-wrap:wrap;margin:1px 0 11px}
+.calchip{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(9,25,40,.6);color:var(--ink2);font-size:12.5px;font-weight:700;line-height:1.2}
+.calchip b{font-weight:800;font-size:12.5px;color:var(--ink)}
+.calchip span{font-size:11.5px;font-weight:700;color:var(--ink3)}
+.calchip.on{border-color:rgba(47,227,176,.55);background:var(--em-soft);color:var(--em)}
+.calchip.on b,.calchip.on span{color:var(--em)}
+.calstage{overflow-x:auto;overflow-y:hidden;padding:2px 0;margin:0 0 2px;scrollbar-width:none}
+.calstage::-webkit-scrollbar{display:none}
+.calstage .calbar{max-width:none}
+.calfine{display:flex;align-items:center;gap:8px;margin-top:9px}
+.calstep{flex:none;min-width:74px;padding:8px 10px;border-radius:11px;border:1px solid rgba(99,210,242,.4);background:var(--cyan-soft);color:var(--cyan);font-size:13px;font-weight:800;letter-spacing:-.01em}
+.calstep:active{transform:scale(.97)}
+.calread{flex:1;min-width:0;text-align:center;line-height:1.25}
+.calread b{display:block;font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.calread span{display:block;font-size:12px;font-weight:700;color:var(--ink3);margin-top:1px}
+#calSlider{width:100%;margin-top:10px}
+.calcalfoot{display:flex;align-items:center;gap:8px;margin-top:2px}
+.calstepnote{flex:1;min-width:0;font-size:12px;font-weight:700;color:var(--ink3);line-height:1.4}
+.calhint{margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,196,81,.38);background:var(--amber-soft);font-size:12.5px;font-weight:700;color:var(--amber);line-height:1.5}
+.calsave{margin-top:8px;font-size:12px;font-weight:700;color:var(--ink3);line-height:1.45}
+.rgpriority{display:flex;align-items:flex-start;gap:6px;padding:8px 10px;border-radius:11px;border:1px solid rgba(99,210,242,.3);background:var(--cyan-soft);font-size:12.5px;font-weight:700;color:var(--ink2);line-height:1.5}
+.rgpriority svg{flex:none;width:15px;height:15px;fill:none;stroke:var(--cyan);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
+.rgpriority b{color:var(--cyan);font-weight:800}
+.dangerident{margin:0 0 10px;padding:9px 11px;border-radius:12px;border:1px dashed rgba(255,111,101,.46);background:rgba(255,111,101,.08);font-size:13px;font-weight:700;color:var(--ink2);line-height:1.55}
+.dangerident b{color:var(--red);font-weight:800}
+
 ================================================================================
-FILE: data.js  (49,431 bytes)
+FILE: data.js  (49,543 bytes)
 법령 데이터 64종·벌칙·어구·닮은꼴·체크리스트·독성생물
 ================================================================================
 
@@ -2246,8 +2274,9 @@ export const GEAR = {
   ]
 };
 
-/* 실물자 기준 — 신용카드 규격(ISO/IEC 7810 ID-1) */
+/* 실물자 기준 — 신용카드 규격(ISO/IEC 7810 ID-1) · 500원 동전(한국은행 고시) */
 export const CARD = { w: 85.6, h: 53.98, label: '85.6 × 53.98mm' };
+export const COIN = { d: 26.5, label: '500원 동전 · 지름 26.5mm' };
 
 /* 자주 걸리는 금지체장 — 실물자에서 바로 비교할 수 있게 */
 export const SIZE_MARKS = [6.4, 7, 9, 11, 15, 18, 20, 21, 23, 24, 25, 30, 33, 35, 40];
@@ -2647,11 +2676,11 @@ export function trackEvent(name, params) {
 }
 
 ================================================================================
-FILE: app.js  (87,107 bytes)
-판정 로직·검색·판정기·실물자·물때·달력·시설 안내
+FILE: app.js  (91,814 bytes)
+판정 로직·검색·판정기·실물자 DPI 보정·물때·달력·시설 안내
 ================================================================================
 
-import { SPECIES, REGIONS, MEASURE, PENALTY, GEAR, LOOKALIKE, DISCLAIMER, META, CARD, SIZE_MARKS, CHECKLIST, REGION_GUIDE, DANGER_SPECIES } from './data.js';
+import { SPECIES, REGIONS, MEASURE, PENALTY, GEAR, LOOKALIKE, DISCLAIMER, META, CARD, COIN, SIZE_MARKS, CHECKLIST, REGION_GUIDE, DANGER_SPECIES } from './data.js';
 import { TIDE, MOOL, LUNAR } from './tide-data.js';
 import { sunTimes, moonTimes, moonPhaseInfo, moonPhaseSvg } from './astro.js';
 import { trackEvent } from './analytics.js';
@@ -2691,7 +2720,9 @@ const state = {
   // v1.7 — 내 고정 어종 · 출조 준비물 체크 · 권역별 팁
   favs: [],
   check: {},
-  regionGuide: 'south'
+  regionGuide: 'south',
+  // v1.8 — 실물자 화면 배율 보정 (기기별 DPI 오차)
+  calTarget: 'coin'
 };
 
 /* ---------------- 날짜 유틸 ---------------- */
@@ -3122,9 +3153,62 @@ function renderRegion() {
     <div class="rgsub">대표 시즌 어종 · ${esc(fmtDate(state.date, false))} 기준</div>
     <div class="rgsps">${spHtml}</div>
     <p class="rgseason">${esc(g.season)}</p>
-    <div class="rgtips">${g.tips.map(t => `<div class="rgtip"><b>${esc(t.k)}</b><span>${esc(t.v)}</span></div>`).join('')}</div>
+    <div class="rgtips">${g.tips.map(t => `<div class="rgtip"><b>${esc(t.k)}</b><span>${esc(t.v)}</span></div>`).join('')}
+      <div class="rgpriority">${iconSvg('info', 15)}<span><b>안내</b> 지역·해역별 조례와 현장 통제가 우선입니다.</span></div>
+    </div>
     <div class="rgnote"><b>${iconSvg('warn', 15)} 출입·판매 금지 안내</b>
       <p>어촌계·마을어장·양식장과 지자체 출입통제구역은 들어가서 캐면 안 됩니다(절도죄 등). 비어업인이 잡거나 채취한 수산물은 판매할 수 없습니다. 출조 판단은 기상청 특보와 현장 확인이 우선입니다.</p></div>`;
+}
+
+/* =========================================================
+   v1.8 — 실물자 화면 배율 보정 (기기별 DPI 오차)
+   - 신용카드 가로 85.6mm · 500원 동전 지름 26.5mm · 카드 짧은 변 53.98mm
+   - 슬라이더와 ±0.5% 버튼으로 미세 조정 (기준 5.5 px/mm 대비 60~140%)
+   - 보정값은 이 기기 localStorage에만 자동 저장 · 서버 전송 없음
+   ========================================================= */
+const LS_CAL = 'geumeogi.cal.v1';
+const CAL_BASE = 5.5;               // 보정 전 기준 배율(px/mm) — v1.7 기본값
+const CAL_MIN = 60, CAL_MAX = 140;  // 기준 대비 배율(%) — 0.5% 단위
+const CAL_STEP = 0.5;
+const CAL_TARGETS = [
+  { id: 'coin', name: '500원 동전', dim: '지름 26.5mm', mm: COIN.d, short: '500원 동전' },
+  { id: 'card', name: '신용카드 가로', dim: '85.6mm', mm: CARD.w, short: '신용카드 가로' },
+  { id: 'cardShort', name: '카드 짧은 변', dim: '53.98mm', mm: CARD.h, short: '카드 짧은 변' }
+];
+function calTarget() {
+  return CAL_TARGETS.find(t => t.id === state.calTarget) || CAL_TARGETS[0];
+}
+function calPct() { return (state.pxPerMm / CAL_BASE) * 100; }
+function loadCal() {
+  const v = lsRead(LS_CAL, null);
+  if (!v || typeof v !== 'object' || typeof v.pxPerMm !== 'number' || !isFinite(v.pxPerMm)) return;
+  state.pxPerMm = Math.min(CAL_BASE * CAL_MAX / 100, Math.max(CAL_BASE * CAL_MIN / 100, v.pxPerMm));
+  if (CAL_TARGETS.some(t => t.id === v.target)) state.calTarget = v.target;
+}
+function saveCal() {
+  lsWrite(LS_CAL, { pxPerMm: Math.round(state.pxPerMm * 10000) / 10000, target: state.calTarget });
+}
+function setCalPct(pct) {
+  const v = Math.min(CAL_MAX, Math.max(CAL_MIN, Math.round(Number(pct) * 2) / 2));
+  state.pxPerMm = Math.round((CAL_BASE * v / 100) * 10000) / 10000;
+}
+function nudgeCal(n) {
+  setCalPct(calPct() + n * CAL_STEP);
+  saveCal();
+  renderSheet();
+}
+function pickCalTarget(id) {
+  if (!CAL_TARGETS.some(t => t.id === id)) return;
+  state.calTarget = id;
+  saveCal();
+  renderSheet();
+}
+function resetCal() {
+  state.pxPerMm = CAL_BASE;
+  state.calTarget = 'coin';
+  try { localStorage.removeItem(LS_CAL); } catch (e) { /* 저장소 없는 웹뷰는 무시 */ }
+  renderSheet();
+  toast('실물자 보정을 기본값으로 되돌렸습니다');
 }
 
 /* ---------------- 어종 탭 ---------------- */
@@ -3353,8 +3437,8 @@ function openSheet(kind, id) {
     const sp = SPECIES.find(x => x.id === id);
     trackEvent('species_viewed', { species_id: id, species: sp ? sp.name : '' });
   }
-  renderSheet();
   $('#sheetWrap').classList.add('on');
+  renderSheet();
   $('#sheet').scrollTop = 0;
 }
 function closeSheet() {
@@ -3457,17 +3541,33 @@ function sheetRuler() {
   const s = sp.size;
   const lim = s && s.unit === 'cm' ? s.min : null;
   const edge = lim ? Math.round(lim * 1.1 * 10) / 10 : null;
+  const tg = calTarget();
+  const pct = calPct();
+  const pctP = Math.max(0, Math.min(100, ((pct - CAL_MIN) / (CAL_MAX - CAL_MIN)) * 100));
   return `
     <h2 id="sheetTitle">카드 실물자</h2>
-    <div class="sci">신용카드·신분증 규격 ${CARD.label} 로 화면 눈금 보정</div>
+    <div class="sci">신용카드 ${CARD.label} · 500원 동전 지름 ${COIN.d}mm 로 화면 배율 보정</div>
     <div class="warnbar"><span class="wb-ic" aria-hidden="true">${iconSvg('warn', 18)}</span><span>기기별 화면 오차가 있으므로 경계 길이는 실제 계측도구를 사용하세요.</span></div>
 
-    <div class="stephead"><b>1</b><span>카드 짧은 변에 맞춰 화면 눈금 보정</span></div>
+    <div class="stephead"><b>1</b><span>실물자로 화면 배율 맞추기 — 기기별 오차 보정</span></div>
     <div class="calbox">
-      <div class="calbar" id="calBar" style="width:${(CARD.h * state.pxPerMm).toFixed(0)}px"></div>
-      <div class="callab">↑ 위 점선의 길이가 카드 <b>짧은 변 53.98mm</b>와 같아지게 슬라이더를 움직이세요</div>
-      <input type="range" id="calSlider" min="3" max="${calMax()}" step="0.02" value="${Math.min(state.pxPerMm, calMax())}" aria-label="카드 실물자 보정">
-      <div class="calval"><span>보정값</span><b id="calVal">${state.pxPerMm.toFixed(2)} px/mm</b></div>
+      <div class="caltargets" role="group" aria-label="보정 기준 실물자 선택">
+        ${CAL_TARGETS.map(t => `<button class="calchip${t.id === state.calTarget ? ' on' : ''}" data-act="calTarget" data-t="${t.id}" aria-pressed="${t.id === state.calTarget ? 'true' : 'false'}"><b>${esc(t.name)}</b><span>${esc(t.dim)}</span></button>`).join('')}
+      </div>
+      <div class="calstage" id="calStage"><div class="calbar" id="calBar" style="width:${(tg.mm * state.pxPerMm).toFixed(1)}px"></div></div>
+      <div class="callab">점선 길이가 <b>${esc(tg.name)} ${esc(tg.dim)}</b>와 같아지게 슬라이더와 −/+ 0.5% 버튼으로 맞추세요</div>
+      <div class="calfine">
+        <button class="calstep" data-act="calNudge" data-n="-1" aria-label="배율 0.5퍼센트 줄이기">− 0.5%</button>
+        <div class="calread"><b id="calVal">${state.pxPerMm.toFixed(2)} px/mm</b><span id="calPct">${pct.toFixed(1)}%</span></div>
+        <button class="calstep" data-act="calNudge" data-n="1" aria-label="배율 0.5퍼센트 늘리기">+ 0.5%</button>
+      </div>
+      <input type="range" id="calSlider" min="${CAL_MIN}" max="${CAL_MAX}" step="${CAL_STEP}" value="${pct.toFixed(1)}" style="--p:${pctP.toFixed(1)}%" aria-label="화면 배율 보정 (기준 대비 퍼센트)">
+      <div class="calcalfoot">
+        <span class="calstepnote" id="calStepNote">± 0.5% = ${esc(tg.short)} 약 ${(tg.mm * CAL_STEP / 100).toFixed(2)}mm</span>
+        <button class="minibtn" id="calReset" data-act="calReset">초기화</button>
+      </div>
+      <div class="calhint" id="calOverflow" hidden></div>
+      <div class="calsave">보정값은 이 기기에만 자동 저장됩니다 · 기준 ${CAL_BASE.toFixed(1)} px/mm · 서버 전송 없음</div>
     </div>
 
     <div class="stephead"><b>2</b><span>실물 눈금자 — 가로로 밀어서 재기</span></div>
@@ -3483,11 +3583,6 @@ function sheetRuler() {
     <div class="btnrow"><button class="btn" data-act="closeSheet">확인</button></div>`;
 }
 
-function calMax() {
-  const w = Math.min(window.innerWidth, 560) - 64;
-  return Math.max(3.4, Math.min(8.5, w / CARD.h));
-}
-
 function bindRuler() {
   const slider = $('#calSlider');
   if (!slider) return;
@@ -3496,8 +3591,21 @@ function bindRuler() {
   const edge = lim ? lim * 1.1 : null;
   const draw = (focus) => {
     const scale = state.pxPerMm;
-    $('#calBar').style.width = (CARD.h * scale).toFixed(0) + 'px';
+    const tg = calTarget();
+    const barW = tg.mm * scale;
+    const pct = calPct();
+    $('#calBar').style.width = barW.toFixed(1) + 'px';
     $('#calVal').textContent = scale.toFixed(2) + ' px/mm';
+    $('#calPct').textContent = pct.toFixed(1) + '%';
+    slider.style.setProperty('--p', Math.max(0, Math.min(100, ((pct - CAL_MIN) / (CAL_MAX - CAL_MIN)) * 100)).toFixed(1) + '%');
+    const stage = $('#calStage'), hint = $('#calOverflow');
+    if (stage && hint) {
+      const over = barW > stage.clientWidth - 2;
+      hint.hidden = !over;
+      hint.textContent = over
+        ? `${tg.name}(${tg.dim})가 화면 폭보다 길어 일부가 잘립니다. 500원 동전(26.5mm)이나 카드 짧은 변(53.98mm)으로 맞추면 전체가 보입니다.`
+        : '';
+    }
     $('#rulerInner').innerHTML = rulerSVG(scale, lim, edge);
     $('#cardCount').innerHTML = [1, 2, 3, 4].map(n =>
       `<div class="cc"><b>${n}장</b><span>${(n * CARD.w / 10).toFixed(1)}cm</span></div>`).join('')
@@ -3511,7 +3619,8 @@ function bindRuler() {
     }
   };
   slider.addEventListener('input', e => {
-    state.pxPerMm = Number(e.target.value);
+    setCalPct(Number(e.target.value));
+    saveCal();
     draw(false);
   });
   draw(true);
@@ -4129,6 +4238,7 @@ function init() {
   state.calMonth = state.date.slice(0, 7);
   state.favs = loadFavs();
   state.check = loadCheck();
+  loadCal();
   $('#regionSel').innerHTML = REGIONS.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
   $('#dateInput').value = state.date;
   $('#dateInput').min = '2020-01-01';
@@ -4225,6 +4335,9 @@ function init() {
       renderField();
       if (state.fieldSeg === 'danger') trackEvent('safety_guide_viewed', { section: 'field_danger' });
     }
+    else if (act === 'calTarget') { pickCalTarget(t.dataset.t); }
+    else if (act === 'calNudge') { nudgeCal(Number(t.dataset.n)); }
+    else if (act === 'calReset') { resetCal(); }
     else if (act === 'toggleFav') { toggleFav(t.dataset.id); }
     else if (act === 'toggleCheck') { toggleCheck(t.dataset.id); }
     else if (act === 'resetCheck') { resetCheck(); }
@@ -4333,7 +4446,7 @@ function init() {
 init();
 
 ================================================================================
-FILE: apps-in-toss.config.ts  (1,061 bytes)
+FILE: apps-in-toss.config.ts  (1,113 bytes)
 앱인토스 설정 (appName, permissions: [], webView)
 ================================================================================
 
@@ -4349,7 +4462,7 @@ export default defineConfig({
   },
 
   // 위치(geolocation)·알림·카메라·주소록·사진·마이크 권한을 하나도 요청하지 않습니다.
-  // 실물자(카드 보정)는 화면 눈금만 씁니다.
+  // 실물자(카드·500원 동전 화면 배율 보정)는 화면 눈금과 기기 localStorage만 씁니다.
   // v1.6 완전 오프라인: 외부 API·네트워크 요청 0건. 법령 64종 + 국립해양조사원 스마트 조석예보
   // 83지점 × 46일 + 자체 천문 계산을 앱 번들에 내장합니다.
   permissions: [],
@@ -4374,18 +4487,18 @@ export default defineConfig({
 
 ================================================================================
 FILE: package.json  (489 bytes)
-빌드 의존성
+빌드 의존성 (version 1.8.0)
 ================================================================================
 
 {
   "name": "geumeogi-check",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "private": true,
   "type": "module",
   "description": "오늘 잡아도 돼? — 금어기·금지체장 3초 확인 (토스 앱인토스 미니앱)",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && ait build && cp geumeogi-check.ait /workspace/downloads/geumeogi-toss/geumeogi-toss-v1.7.ait",
+    "build": "vite build && ait build && cp geumeogi-check.ait /workspace/downloads/geumeogi-toss/geumeogi-toss-v1.8.ait",
     "deploy": "ait deploy"
   },
   "devDependencies": {

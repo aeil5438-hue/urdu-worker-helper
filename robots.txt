@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /urdu-worker-helper/app-specs/
+Disallow: /app-specs/
