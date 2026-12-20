@@ -5,8 +5,8 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<title>토스 미니앱 4종 · 공개 스펙·코드</title>
-<meta name="description" content="파크골프 올인원·오늘 잡아도 돼?·현장엑셀·알고리즘 세탁소 4종 토스 미니앱의 공개 스펙(spec.md)과 실제 구현 코드(source.txt). 외부 AI가 정확히 읽고 교차검증할 수 있도록 공개한 페이지입니다.">
+<title>토스 미니앱 5종 · 공개 스펙·코드</title>
+<meta name="description" content="파크골프 올인원·오늘 잡아도 돼?·현장엑셀·알고리즘 세탁소·열·약 수첩 5종 토스 미니앱의 공개 스펙(spec.md)과 실제 구현 코드(source.txt). 외부 AI가 정확히 읽고 교차검증할 수 있도록 공개한 페이지입니다.">
 <link rel="icon" href="data:,">
 <style>
 :root{
@@ -105,10 +105,10 @@ footer code{font-family:var(--mono)}
 
 <header class="hero">
   <span class="eyebrow">PUBLIC SPEC · SOURCE</span>
-  <h1>토스 미니앱 4종 · 공개 스펙·코드</h1>
-  <p>뮤즈·버드·클루드 등 외부 AI가 앱을 정확히 읽고 교차검증할 수 있도록, 토스 앱인토스 미니앱 4종의 1페이지 명세서(<code>spec.md</code>)와 실제 구현 코드 원문(<code>source.txt</code>), 그리고 서버 전송 없이 직접 눌러 보는 <strong>안전 웹 데모</strong>(<code>demo.html</code>)를 제공합니다. 이 페이지는 검색엔진 수집을 막아(<code>noindex</code> + <code>robots.txt</code>) 코드 복제·검색 노출을 차단합니다.</p>
+  <h1>토스 미니앱 5종 · 공개 스펙·코드</h1>
+  <p>뮤즈·버드·클루드 등 외부 AI가 앱을 정확히 읽고 교차검증할 수 있도록, 토스 앱인토스 미니앱 5종의 1페이지 명세서(<code>spec.md</code>)와 실제 구현 코드 원문(<code>source.txt</code>), 그리고 서버 전송 없이 직접 눌러 보는 <strong>안전 웹 데모</strong>(<code>demo.html</code>)를 제공합니다. 이 페이지는 검색엔진 수집을 막아(<code>noindex</code> + <code>robots.txt</code>) 코드 복제·검색 노출을 차단합니다.</p>
   <div class="meta">
-    <span>공개 기준 <b>2026-12-20 08:56 KST</b></span>
+    <span>공개 기준 <b>2026-12-21 06:45 KST</b></span>
     <span>기준 저장소 <b>aeil5438-hue/urdu-worker-helper</b></span>
     <span>경로 <b>/app-specs/</b></span>
   </div>
@@ -117,7 +117,7 @@ footer code{font-family:var(--mono)}
 <main>
 
 <section class="card" aria-labelledby="summaryTitle">
-  <h2 id="summaryTitle">한눈에 보기 <small>라이브·심사 상태는 2026-12-20 08:56 KST 기준</small></h2>
+  <h2 id="summaryTitle">한눈에 보기 <small>라이브·심사 상태는 2026-12-21 06:45 KST 기준</small></h2>
   <div class="table-scroll">
   <table>
     <thead>
@@ -163,10 +163,18 @@ footer code{font-family:var(--mono)}
         <td>localStorage 2키<br>(서버 없음)</td>
         <td>외부 요청 0 · 외부 링크 0<br><code>permissions: []</code> · GPS 없음</td>
       </tr>
+      <tr>
+        <td><strong>열·약 수첩</strong></td>
+        <td><code>yeolyak-sucheop</code></td>
+        <td><span class="status live">● 20261217-2</span><br><span class="note">2026-12-21 05:56 출시(첫 출시)</span></td>
+        <td><span class="status none">없음</span></td>
+        <td>localStorage <code>ylnote:*</code><br>항목마다 한 키 (서버 없음)</td>
+        <td>외부 요청 0 · 완전 오프라인<br><code>permissions: clipboard(write)</code> · GPS 없음</td>
+      </tr>
     </tbody>
   </table>
   </div>
-  <p class="note" style="margin:10px 0 0">※ <code>source.txt</code>는 각 앱의 최신 소스입니다. 파크골프는 심사 중인 <code>20261220-9</code>(파일명 <code>20261219-9</code>), 오늘 잡아도 돼?는 심사 중인 <strong>v1.8</strong>(<code>20261220-8</code>, 08:35 검토 요청) 소스이고, 현장엑셀·알고리즘 세탁소는 현재 라이브 버전의 소스입니다. 자세한 버전 차이는 각 <code>spec.md</code>의 "버전 상태"를 보세요. 각 카드의 <strong>▶ 웹 데모 열기</strong> 버튼으로 브라우저에서 바로 눌러 볼 수 있습니다(서버 전송 없음).</p>
+  <p class="note" style="margin:10px 0 0">※ <code>source.txt</code>는 각 앱의 최신 소스입니다. 파크골프는 심사 중인 <code>20261220-9</code>(파일명 <code>20261219-9</code>), 오늘 잡아도 돼?는 심사 중인 <strong>v1.8</strong>(<code>20261220-8</code>, 08:35 검토 요청) 소스이고, 현장엑셀·알고리즘 세탁소는 현재 라이브 버전의 소스이고, 열·약 수첩은 현재 라이브 <code>20261217-2</code>(2026-12-21 05:56 첫 정식 출시)의 소스입니다. 자세한 버전 차이는 각 <code>spec.md</code>의 "버전 상태"를 보세요. 각 카드의 <strong>▶ 웹 데모 열기</strong> 버튼으로 브라우저에서 바로 눌러 볼 수 있습니다(서버 전송 없음).</p>
 </section>
 
 <section class="card" aria-labelledby="howTitle">
@@ -176,7 +184,7 @@ footer code{font-family:var(--mono)}
     <ol>
       <li><strong>먼저 <code>spec.md</code></strong> — 현재 라이브·심사 중 버전, 구현 기능, 데이터 저장 방식(localStorage vs 백엔드/DB), 외부 API·권한, 알려진 제약, 최근 반영 사항을 1페이지로 정리했습니다.</li>
       <li><strong>다음 <code>source.txt</code></strong> — 실제 구현 코드 원문을 텍스트(<code>text/plain</code>)로 둔 파일입니다. 웹 페이지가 아니라 텍스트 파일이므로 <code>web_fetch</code>가 HTML 태그를 걷어내지 않고 코드를 그대로 읽습니다.</li>
-      <li><strong>안전 웹 데모</strong> — 각 앱 카드의 <strong>▶ 웹 데모 열기</strong>(<code>app-specs/{슬러그}/demo.html</code>)는 일반 브라우저에서 앱을 직접 눌러 볼 수 있게 만든 데모입니다. 상단에 <code>[안전 데모 · 서버 전송 없음]</code> 배너가 있으며, Supabase RPC·Open-Meteo·랭킹 API·토스 SDK·AI 호출은 모두 로컬 스텁(브라우저 메모리)으로 대체해 서버 전송이 0건입니다.</li>
+      <li><strong>안전 웹 데모</strong> — 각 앱 카드의 <strong>▶ 웹 데모 열기</strong>(<code>app-specs/{슬러그}/demo.html</code>)는 일반 브라우저에서 앱을 직접 눌러 볼 수 있게 만든 데모입니다. 상단에 <code>[안전 데모 · 서버 전송 없음]</code> 배너가 있으며, Supabase RPC·Open-Meteo·랭킹 API·토스 SDK·AI 호출은 모두 로컬 스텁(브라우저 메모리)으로 대체해 서버 전송이 0건입니다. 열·약 수첩은 원래 외부 통신이 없는 소스라 별도 스텁 없이 상단 안전 배너·<code>noindex</code>·문의 이메일 <code>[REDACTED]</code>만 적용했습니다.</li>
       <li><strong>보안</strong> — API 키·토큰·개인정보·회사 실명은 넣지 않았습니다. Supabase의 클라이언트 키(publishable key)와 프로젝트 ref만 <code>[REDACTED]</code> / <code>[REDACTED_PROJECT_REF]</code>로 가렸습니다(각 <code>spec.md</code> 8번 항목에 위치 표기). 데모 파일에는 키·프로젝트 ref·외부 키 0건입니다.</li>
     </ol>
   </details>
@@ -316,25 +324,59 @@ footer code{font-family:var(--mono)}
   </div>
 </article>
 
+<!-- 5. 열·약 수첩 -->
+<article class="app" style="--app-color:#b4711a" aria-labelledby="ylTitle">
+  <div class="bar"></div>
+  <div class="body">
+    <h2 id="ylTitle">열·약 수첩 <span class="en">yeolyak-sucheop</span></h2>
+    <div class="keyline">
+      <span class="k">슬러그 <b>yeolyak-sucheop</b></span>
+      <span class="k">4탭 <b>지금 · 기록 · 약·병원 · 준비·행정</b></span>
+      <span class="k">내장 <b>912곳</b></span>
+    </div>
+    <div class="verbox">
+      <div class="row"><span class="lbl">현재 라이브</span><span class="status live">● 20261217-2</span><span class="d">2026-12-21 05:56 KST 출시(첫 정식 출시)</span></div>
+      <div class="row"><span class="lbl">심사 중</span><span class="status none">없음</span></div>
+    </div>
+    <ul class="feats">
+      <li>첫 설정(이름(애칭)·생년월일/월령·몸무게) → 지금 탭: 현재 체온 · 마지막 해열제 · 마지막 복용 후 경과 · 물·기저귀 원터치 · 의사에게 보여주기 48시간 요약</li>
+      <li>기록(24/48h 체온 그래프·한 달 달력·성장) · 약·병원(성분별 복용 기록·처방약 체크·약 사진+내장 약 사전 12종·응급 신호 11가지·상비약 8종·진료 기록) · 준비·행정(검진 12·예방접종 31 D-Day·투약의뢰서·실손 청구 메모·JSON 백업)</li>
+      <li>야간·심야 병원·약국 912곳 내장(달빛어린이병원 157·취약지 18·심야약국 737, E-Gen·대한약사회 2026-12-16 기준) — 시·도/시·군·구 선택·이름 검색, GPS 없음</li>
+      <li>의료 면책 고지 고정 · 용량 자동 채움 없음 · 같은 시각 중복 복용 경고 · 나이트 케어 + ☀️ 진료실 라이트 모드</li>
+    </ul>
+    <dl class="facts">
+      <div><dt>데이터 저장</dt><dd>localStorage <code>ylnote:*</code> 항목마다 한 키(<code>child</code>·<code>temp</code>·<code>dose</code>·<code>care</code>·<code>med</code>·<code>photo</code>·<code>places</code> 등) + sessionStorage(테마) / 서버·DB·계정 없음</dd></div>
+      <div><dt>외부 API·권한</dt><dd>외부 요청 0건(완전 오프라인) · <code>permissions: [clipboard(write)]</code> 하나뿐 · GPS 0건 · 광고·제휴 0건</dd></div>
+      <div><dt>Analytics</dt><dd>없음 (토스 SDK 호출 없음 · 계정·로그인 없음)</dd></div>
+    </dl>
+    <div class="links">
+      <a class="spec" href="./yeolyak-sucheop/spec.md">📄 spec.md</a>
+      <a href="./yeolyak-sucheop/source.txt">🧾 source.txt</a>
+      <a class="demo" href="./yeolyak-sucheop/demo.html">▶ 웹 데모 열기</a>
+    </div>
+    <div class="url">https://aeil5438-hue.github.io/urdu-worker-helper/app-specs/yeolyak-sucheop/spec.md<br>https://aeil5438-hue.github.io/urdu-worker-helper/app-specs/yeolyak-sucheop/source.txt<br>https://aeil5438-hue.github.io/urdu-worker-helper/app-specs/yeolyak-sucheop/demo.html</div>
+  </div>
+</article>
+
 </div>
 
 <section class="card" aria-labelledby="secTitle">
   <h2 id="secTitle">보안·개인정보 점검 요약</h2>
-  <p class="lead">공개 전 4종 소스 전체를 스캔했습니다.</p>
+  <p class="lead">공개 전 5종 소스 전체를 스캔했습니다.</p>
   <ul class="feats">
     <li><strong>Gemini API 키 · 서비스 롤 키 · 개인 토큰 · 비밀번호: 0건</strong></li>
     <li><strong>개인정보(이름·연락처·이메일) · 회사 실명: 0건</strong> — 현장엑셀 예시 회사명은 <code>OO기업</code>으로만 표기</li>
-    <li><strong>[REDACTED] 처리</strong>: 파크골프 <code>index.html</code> 2곳(Supabase publishable key·프로젝트 ref), 현장엑셀 <code>src/lib/ai.js</code> 2곳(같은 값) — 원문 대비 유일한 변경</li>
-    <li>파크골프 구장 전화번호는 공개 기관·시설 대표번호(공개 데이터)입니다.</li>
+    <li><strong>[REDACTED] 처리</strong>: 파크골프 <code>index.html</code> 2곳(Supabase publishable key·프로젝트 ref), 현장엑셀 <code>src/lib/ai.js</code> 2곳(같은 값), 열·약 수첩 <code>index.html</code> 2곳(앱 내 문의 이메일) — 원문 대비 유일한 변경</li>
+    <li>파크골프 구장 전화번호·열·약 수첩의 병원·약국 전화번호와 주소는 공개 기관·시설 공개 데이터입니다.</li>
     <li><strong>검색 차단</strong> — <code>/app-specs/</code> 전체(<code>index.html</code>·<code>demo.html</code>)에 <code>&lt;meta name="robots" content="noindex, nofollow, noarchive"&gt;</code>, 루트 <code>robots.txt</code>에 <code>Disallow: /urdu-worker-helper/app-specs/</code> · <code>Disallow: /app-specs/</code>. 검색엔진 수집과 코드 복제 노출을 막습니다(기존 <code>/team-room/</code>·루트 앱은 정상 유지).</li>
-    <li><strong>안전 웹 데모 4종</strong>(<code>demo.html</code>) — 서버 전송 0건 · 외부 네트워크 요청 0건. Supabase RPC(커뮤니티·현장 제보), Open-Meteo 날씨, 랭킹 API, 토스 Analytics SDK, AI(현장엑셀) 호출을 로컬 스텁으로 대체했습니다. 비밀키·프로젝트 ref·개인정보 0건, <code>OO기업</code> 유지.</li>
+    <li><strong>안전 웹 데모 5종</strong>(<code>demo.html</code>) — 서버 전송 0건 · 외부 네트워크 요청 0건. Supabase RPC(커뮤니티·현장 제보), Open-Meteo 날씨, 랭킹 API, 토스 Analytics SDK, AI(현장엑셀) 호출을 로컬 스텁으로 대체했고, 열·약 수첩은 원래 외부 통신이 없어 안전 배너·<code>noindex</code>·문의 이메일 <code>[REDACTED]</code>만 적용했습니다. 비밀키·프로젝트 ref·개인정보 0건, <code>OO기업</code> 유지.</li>
   </ul>
 </section>
 
 </main>
 
 <footer>
-  <p>토스 앱인토스 미니앱 공개 스펙·코드 페이지 · <code>/app-specs/</code> · 2026-12-20 08:56 KST 기준</p>
+  <p>토스 앱인토스 미니앱 공개 스펙·코드 페이지 · <code>/app-specs/</code> · 2026-12-21 06:45 KST 기준</p>
 </footer>
 
 </div>
