@@ -3,7 +3,7 @@
     "name": "우드 메모",
     "slug": "wood-memo",
     "owner": "min9424s-team",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "woodmemo",
@@ -24,7 +24,7 @@
     },
     "android": {
       "package": "com.kongbomin.woodmemo",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#1b4332"

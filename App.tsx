@@ -113,9 +113,17 @@ function Root() {
   }, []);
 
   // 설정 화면(다른 앱 위에 표시)에서 돌아오면 권한 상태를 다시 확인한다.
+  // 앱으로 돌아오면 웹 화면에 아침 6시 자동 비우기 주기 확인도 요청한다 (v1.3.0).
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') refreshAutoOpen();
+      if (state === 'active') {
+        refreshAutoOpen();
+        try {
+          webRef.current?.injectJavaScript(
+            'try { window.__memoResume && window.__memoResume(); } catch (e) {} true;',
+          );
+        } catch (_) {}
+      }
     });
     return () => sub.remove();
   }, [refreshAutoOpen]);
