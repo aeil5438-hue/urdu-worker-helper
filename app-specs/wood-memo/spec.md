@@ -29,7 +29,7 @@
 
 - 이 페이지의 `source.txt`는 **v1.3.1(`versionCode 5`) 소스**입니다. `src/app.html`은 `src/app.built.html`과 바이트 동일(md5 `70d8d48c75ae6139ddf477fcfa6bda8d`)이며, `src/appHtml.ts`(70,004 bytes)로 빌드되어 WebView에 들어갑니다.
 - **EAS 빌드 아님(중요)**: 2026-12-21 EAS 무료 플랜의 이번 달 Android 빌드 할당량이 소진(2027-01-01 초기화)되어, v1.3.1은 워크스페이스의 JDK 17 + Android SDK 35 + Gradle 8.13으로 **로컬 `assembleRelease`** 빌드했습니다. v1.3.0 EAS 빌드는 4개 ABI(x86·x86_64 포함) 61MB였지만 v1.3.1 로컬 빌드는 **arm64-v8a + armeabi-v7a 2개 ABI(31.6MB)**입니다. EAS 빌드 페이지·직링크는 없습니다.
-- APK 내부 실측: `assets/index.android.bundle` 1,206,056 bytes(Hermes HBC)에 `src/app.built.html`이 UTF-16LE로 바이트 일치 포함, `assets/app.config`에 `version 1.3.1`·`versionCode 5`, dex(`classes.dex`·`classes2.dex`)에 `com.kongbomin.woodmemo.autoopen`·`com.facebook.react.modules.share.ShareModule`·Expo 5개 모듈 존재, `bomin-muse`·`team_send`·`kikteidabgqpozhoueex`·`단톡방` **0건**.
+- APK 내부 실측: `assets/index.android.bundle` 1,206,056 bytes(Hermes HBC)에 `src/app.built.html`이 UTF-16LE로 바이트 일치 포함, `assets/app.config`에 `version 1.3.1`·`versionCode 5`, dex(`classes.dex`·`classes2.dex`)에 `com.kongbomin.woodmemo.autoopen`·`com.facebook.react.modules.share.ShareModule`·Expo 5개 모듈 존재, 내부 협업방 전송 코드·키 **0건**.
 
 ## 3. 구현된 기능
 
@@ -124,7 +124,7 @@
 ## 7. 최근 반영 사항
 
 - **2026-12-21 v1.3.1 (`versionCode 5`) 로컬 빌드 · OneStore 재등록 전**
-  1. **5인 단톡방 연결·키 완전 제거** — `TEAM_URL`·`TEAM_KEY`(`sb_publishable_…`)·`ROOM_KEY`(`bomin-muse-pickle-4q7x`)·`memoToMessage`·`confirmSendMemo`·`sendToTeam` fetch·`단톡방 보내기` 버튼·시트·`i-send` 아이콘 삭제. `App.tsx` 주석 정리, `보낼 메모` 태그를 `공유할 메모`로 변경. 소스·APK 번들·dex에서 `bomin-muse`·`team_send`·`kikteidabgqpozhoueex`·`단톡방` **0건**.
+  1. **5인 단톡방 연결·키 완전 제거** — 기존 단톡방 전송 URL·발행 키·입장 키·전송 함수·`단톡방 보내기` 버튼·시트·아이콘을 모두 삭제했습니다. `App.tsx` 주석 정리, `보낼 메모` 태그를 `공유할 메모`로 변경. 소스·APK 번들·dex에서 협업방 전송 코드·키 **0건**.
   2. **일반 사용자용 공유하기** — 하단 독 `공유하기`(오늘 체크리스트 / 메모) · 메모 수정의 `공유하기` · `Share.share` WebView 브리지 + 브라우저 `navigator.share`/클립보드/`execCommand` 폴백 · 빈 상태 안내 토스트.
   3. 버전 `1.3.1`·`versionCode 5`, `node scripts/build-app.mjs`(`app.built.html` 67,578 B · `appHtml.ts` 70,004 B), `node scripts/check-expo-modules.mjs` OK, `npx tsc --noEmit` 오류 0, Playwright 390×844 **218개 검사 통과**(`test_v131.py` 74 · `test_app_regression.py` 85 · `test_v130_regression.py` 59).
   4. 로컬 Gradle `assembleRelease` 빌드 성공 → `downloads/wood-memo-v1.3.1.apk`(31,629,091 B) · 서명 v2 · ABI 2종.
@@ -136,8 +136,8 @@
 
 ## 8. 공개 사본 보안 점검
 
-- **`[REDACTED]` 처리 1곳** — `src/app.html`의 첫 실행 샘플 할 일 `연우 감기약 챙기기`에 자녀 이름이 있어 공개 사본 `source.txt`·`demo.html` 모두 `[REDACTED] 감기약 챙기기`로 가렸습니다(원문 대비 유일한 변경 · 67,578 → 67,582 bytes).
-- **5인 단톡방 키·키 이름 0건**: `bomin-muse` · `team_send` · `kikteidabgqpozhoueex` · `supabase` · `sb_publishable` · `단톡방` **0건**(`source.txt` 머리말의 “0건” 설명 문구 제외). v1.3.1에서 단톡방 연동 자체가 삭제되었습니다.
+- **`[REDACTED]` 처리 1곳** — `src/app.html`의 첫 실행 샘플 할 일에 가족 이름이 포함되어 있어 공개 사본 `source.txt`·`demo.html` 모두 `[REDACTED] 감기약 챙기기`로 가렸습니다(원문 대비 유일한 변경 · 67,578 → 67,582 bytes).
+- **내부 협업방 키·연동 0건**: v1.3.1에서 단톡방 연동 자체가 삭제되었으며, 공개 사본에도 관련 키·주소·전송 코드가 **0건**입니다.
 - **API 키 · 토큰 · 비밀번호 · 개인정보 · 회사 실명 0건** — 이메일·전화번호·주소·실명 없음. `source.txt`에는 앱 소스(`app.html`·`App.tsx`)와 `app.json`·자동 열기 플러그인·Kotlin 6파일만 담았습니다.
 - **외부 요청 코드 0건** — `demo.html`(=`app.html` 원문 + 1곳 `[REDACTED]`)에 `https://`·`http://`·`fetch(`·`XMLHttpRequest`·`sendBeacon`·`window.open`·`geolocation`·`pickle://`·`@apps-in-toss` 0건.
 - **안전 웹 데모(`demo.html`)**: `app.html`과 같은 화면에 ① `<meta name="robots" content="noindex, nofollow, noarchive">` ② `<link rel="icon" href="data:,">` ③ 상단 `[안전 데모 · 서버 전송 없음]` 배너와 배너 높이만큼 `.app`을 줄이는 스타일만 추가했습니다. 원래 외부 통신이 없어 서버 스텁은 필요 없고, 공유하기는 브라우저 폴백(클립보드 복사 → 토스트 `메모를 복사했어요`)으로 동작합니다. 자동 열기 토글은 `Android 앱에서만 쓸 수 있어요` 토스트로 안내합니다.
