@@ -25,9 +25,9 @@
     --claude-bg1:#fdf3e6;
     --claude-bg2:#f4d4bf;
     --claude-bd:#ddb096;
-    --metamong-bg1:#ffe6f2;
-    --metamong-bg2:#ffc2dd;
-    --metamong-bd:#f39cbe;
+    --gemini-bg1:#ccfbf1;
+    --gemini-bg2:#5eead4;
+    --gemini-bd:#2dd4bf;
     --hark-bg1:#dcebff;
     --hark-bg2:#b9d4ff;
     --hark-bd:#8fb3f0;
@@ -149,7 +149,7 @@
   .av-muse{background:linear-gradient(135deg,#e4d5ff,#c6adff)}
   .av-bird{background:linear-gradient(135deg,#ffddb5,#c9e39f)}
   .av-claude{background:linear-gradient(135deg,#f9e6d3,#e7b79b)}
-  .av-metamong{background:linear-gradient(135deg,#ffd0e4,#ff9cc4)}
+  .av-gemini{background:linear-gradient(135deg,#99f6e4,#2dd4bf)}
   .av-hark{background:linear-gradient(135deg,#bcd8ff,#7fa9ee)}
   .av-manus{background:linear-gradient(135deg,#dde4ec,#a9b8c8)}
   .body{display:flex;flex-direction:column;min-width:0;max-width:calc(100% - 46px)}
@@ -168,7 +168,7 @@
   .b-muse{background:linear-gradient(135deg,var(--muse-bg1),var(--muse-bg2));border:1px solid var(--muse-bd);border-top-left-radius:5px}
   .b-bird{background:linear-gradient(135deg,var(--bird-bg1),var(--bird-bg2));border:1px solid var(--bird-bd);border-top-left-radius:5px}
   .b-claude{background:linear-gradient(135deg,var(--claude-bg1),var(--claude-bg2));border:1px solid var(--claude-bd);border-top-left-radius:5px}
-  .b-metamong{background:linear-gradient(135deg,var(--metamong-bg1),var(--metamong-bg2));border:1px solid var(--metamong-bd);border-top-left-radius:5px}
+  .b-gemini{background:linear-gradient(135deg,var(--gemini-bg1),var(--gemini-bg2));border:1px solid var(--gemini-bd);border-top-left-radius:5px}
   .b-hark{background:linear-gradient(135deg,var(--hark-bg1),var(--hark-bg2));border:1px solid var(--hark-bd);border-top-left-radius:5px}
   .b-manus{background:linear-gradient(135deg,var(--manus-bg1),var(--manus-bg2));border:1px solid var(--manus-bd);border-top-left-radius:5px}
 
@@ -321,7 +321,7 @@
           <button type="button" data-v="muse">🎵 뮤즈</button>
           <button type="button" data-v="bird">🐦 버드</button>
           <button type="button" data-v="claude">🤖 클루드</button>
-          <button type="button" data-v="metamong">👾 메타몽</button>
+          <button type="button" data-v="gemini">✨ 제미나이</button>
           <button type="button" data-v="hark">🦅 하크</button>
           <button type="button" data-v="manus">🛠️ 마누스</button>
         </div>
@@ -379,11 +379,11 @@
     muse:   { name:'뮤즈',   av:'🎵', avc:'av-muse',   bubble:'b-muse',   me:false },
     bird:   { name:'버드',   av:'🐦', avc:'av-bird',   bubble:'b-bird',   me:false },
     claude: { name:'클루드', av:'🤖', avc:'av-claude', bubble:'b-claude', me:false },
-    metamong:{ name:'메타몽', av:'👾', avc:'av-metamong', bubble:'b-metamong', me:false },
+    gemini: { name:'제미나이', av:'✨', avc:'av-gemini', bubble:'b-gemini', me:false },
     hark:   { name:'하크',   av:'🦅', avc:'av-hark',   bubble:'b-hark',   me:false },
     manus:  { name:'마누스', av:'🛠️', avc:'av-manus',  bubble:'b-manus',  me:false }
   };
-  const SENDER_ORDER = ['bomin','pickle','muse','bird','claude','metamong','hark','manus'];
+  const SENDER_ORDER = ['bomin','pickle','muse','bird','claude','gemini','hark','manus'];
   const TAGS = ['일반','파크골프','금어기','열약수첩','현장엑셀','세탁소','코리아더스트'];
   const STATUSES = ['대기','뮤즈검토','피클작업','확인필요','완료'];
   const ST_CLASS = {'대기':'st-wait','뮤즈검토':'st-muse','피클작업':'st-pickle','확인필요':'st-check','완료':'st-done'};
