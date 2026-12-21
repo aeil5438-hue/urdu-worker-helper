@@ -276,6 +276,10 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
 .dlg h4{font-size:calc(16px*var(--fs));font-weight:700;color:var(--green-1);letter-spacing:-.01em}
 .dlg p{margin-top:7px;font-size:calc(12.5px*var(--fs));line-height:1.6;color:#5e6f62;word-break:keep-all;overflow-wrap:anywhere}
 .dlg .btn-row{margin-top:16px}
+.dlg-preview{margin-top:12px;padding:12px 13px;border-radius:14px;background:#f6ead0;border:1px solid #e6d4b0;text-align:left}
+.dlg-preview .pv-kind{display:inline-block;padding:3px 8px;border-radius:999px;background:var(--green-1);color:var(--cream);font-size:calc(10px*var(--fs));font-weight:700;letter-spacing:.02em}
+.dlg-preview b{display:block;margin-top:7px;font-size:calc(13.5px*var(--fs));font-weight:700;color:var(--green-1);line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+.dlg-preview p{margin-top:4px;font-size:calc(12px*var(--fs));line-height:1.5;color:#6b7a6c;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 /* toast */
 .toast{
@@ -410,7 +414,7 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
         <span class="set-label">아침 6시 완료 항목 자동 비우기</span>
         <span class="set-sub">매일 아침 6시가 지나면 체크 완료한 할 일만 지워요. 안 한 할 일과 메모는 그대로 남아요.</span>
       </div>
-      <button class="switch" id="swAutoClear" type="button" role="switch" aria-checked="true" aria-label="아침 6시 완료 항목 자동 비우기"><span class="knob"></span></button>
+      <button class="switch" id="swAutoClear" type="button" role="switch" aria-checked="false" aria-label="아침 6시 완료 항목 자동 비우기"><span class="knob"></span></button>
     </div>
     <p class="set-note">메모와 할 일은 이 기기에만 저장돼요. 앱을 닫았다 열어도 그대로 남아 있고, 광고나 계정 로그인은 없어요.</p>
     <button class="ghost-danger" id="btnReset" type="button">모든 메모·할 일 비우기</button>
@@ -484,6 +488,11 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
     <div class="dlg-ic" id="dlgIc"><svg class="ic"><use href="#i-check"/></svg></div>
     <h4 id="dlgTitle">확인</h4>
     <p id="dlgMsg"></p>
+    <div class="dlg-preview" id="dlgPreview" hidden>
+      <span class="pv-kind" id="dlgPreviewKind"></span>
+      <b id="dlgPreviewTitle"></b>
+      <p id="dlgPreviewDetail"></p>
+    </div>
     <div class="btn-row"><button class="btn btn-ghost" id="dlgCancel" type="button">취소</button><button class="btn btn-primary" id="dlgOk" type="button">확인</button></div>
   </div>
 </div>
@@ -512,7 +521,7 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
       version: 1,
       todos: [
         { id:'s1', text:'저녁 장보기 (우유·계란)', sub:'마트 들르기 · 오후 6시 전에', time:'', done:true, createdAt:t },
-        { id:'s2', text:'연우 감기약 챙기기', sub:'저녁 식사 후 한 번', time:'19:00', done:false, createdAt:t },
+        { id:'s2', text:'아이 감기약 챙기기', sub:'저녁 식사 후 한 번', time:'19:00', done:false, createdAt:t },
         { id:'s3', text:'현관 앞 택배 정리', sub:'문 앞 택배 2개 · 오늘 안에', time:'', done:false, createdAt:t }
       ],
       memos: [
@@ -520,12 +529,12 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
       ],
       selectedMemoId: 'm1',
       scrollTop: 0,
-      settings: { fontSize:'normal', showDone:true, theme:'default', autoClearDone:true, lastAutoClearPeriod:'' }
+      settings: { fontSize:'normal', showDone:true, theme:'default', autoClearDone:false, lastAutoClearPeriod:'' }
     };
   }
 
   function normalize(d){
-    var s = { version:1, todos:[], memos:[], selectedMemoId:null, scrollTop:0, settings:{ fontSize:'normal', showDone:true, theme:'default', autoClearDone:true, lastAutoClearPeriod:'' } };
+    var s = { version:1, todos:[], memos:[], selectedMemoId:null, scrollTop:0, settings:{ fontSize:'normal', showDone:true, theme:'default', autoClearDone:false, lastAutoClearPeriod:'' } };
     if (Array.isArray(d.todos)) {
       s.todos = d.todos.filter(function(t){ return t && typeof t.text === 'string'; }).map(function(t){
         return { id:String(t.id || uid()), text:String(t.text), sub:String(t.sub || ''), time:String(t.time || ''), done:!!t.done, createdAt:Number(t.createdAt) || nowMs() };
@@ -542,7 +551,8 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
     if (['small','normal','large'].indexOf(st.fontSize) >= 0) s.settings.fontSize = st.fontSize;
     s.settings.showDone = st.showDone !== false;
     s.settings.theme = st.theme === 'bright' ? 'bright' : 'default';
-    s.settings.autoClearDone = st.autoClearDone !== false;
+    // v1.3.2: 신규 설치(저장된 값 없음)는 꺼짐이 기본. 기존 사용자가 저장해 둔 true/false 는 그대로 존중한다.
+    s.settings.autoClearDone = st.autoClearDone === true;
     s.settings.lastAutoClearPeriod = typeof st.lastAutoClearPeriod === 'string' ? st.lastAutoClearPeriod : '';
     var sv = Number(d.scrollTop);
     s.scrollTop = isFinite(sv) && sv > 0 ? Math.round(sv) : 0;
@@ -620,6 +630,18 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
     $('dlgCancel').textContent = opts.cancel || '취소';
     $('dlgOk').className = 'btn ' + (opts.danger ? 'btn-danger' : 'btn-primary');
     $('dlgIc').innerHTML = '<svg class="ic"><use href="#' + (opts.icon || 'i-check') + '"/></svg>';
+    var pv = opts.preview || null;
+    if (pv) {
+      $('dlgPreviewKind').textContent = pv.kind || '';
+      $('dlgPreviewTitle').textContent = pv.title || '';
+      $('dlgPreviewDetail').textContent = pv.detail || '';
+      $('dlgPreview').hidden = false;
+    } else {
+      $('dlgPreview').hidden = true;
+      $('dlgPreviewKind').textContent = '';
+      $('dlgPreviewTitle').textContent = '';
+      $('dlgPreviewDetail').textContent = '';
+    }
     dlgOkCb = opts.onOk || null;
     $('dlgWrap').hidden = false;
     notifySheet();
@@ -669,7 +691,7 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
     var tbtns = $('segTheme').querySelectorAll('button');
     for (var k = 0; k < tbtns.length; k++) tbtns[k].classList.toggle('on', tbtns[k].getAttribute('data-theme') === state.settings.theme);
     var swac = $('swAutoClear');
-    var acOn = state.settings.autoClearDone !== false;
+    var acOn = state.settings.autoClearDone === true;
     swac.classList.toggle('on', acOn);
     swac.setAttribute('aria-checked', acOn ? 'true' : 'false');
   }
@@ -764,7 +786,7 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
     }
     if (last === key) return 0;
     var removed = 0;
-    if (state.settings.autoClearDone !== false) {
+    if (state.settings.autoClearDone === true) {
       var before = state.todos.length;
       state.todos = state.todos.filter(function(t){ return !t.done; });
       removed = before - state.todos.length;
@@ -873,11 +895,18 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
   $('edMemoSend').addEventListener('click', function(){
     var m = state.memos.filter(function(x){ return x.id === editingMemoId; })[0];
     if (!m) return;
-    var data = buildMemoShare({ title: $('edMemoTitle').value.trim(), body: $('edMemoBody').value.replace(/\s+$/,'') });
+    var draft = { title: $('edMemoTitle').value.trim(), body: $('edMemoBody').value.replace(/\s+$/,'') };
+    var data = buildMemoShare(draft);
     if (!data) { toast('공유할 메모 내용이 없어요'); return; }
-    if (state.selectedMemoId !== m.id) { state.selectedMemoId = m.id; saveState(); renderAll(); }
-    closeSheet();
-    shareViaSystem(data.title, data.text);
+    showConfirm({
+      title: '메모 공유', msg: '아래 메모를 다른 앱으로 보낼까요?', ok: '공유하기', icon: 'i-share',
+      preview: { kind: '메모', title: data.title, detail: memoPreviewDetail(draft, data.title) },
+      onOk: function(){
+        if (state.selectedMemoId !== m.id) { state.selectedMemoId = m.id; saveState(); renderAll(); }
+        closeSheet();
+        shareViaSystem(data.title, data.text);
+      }
+    });
   });
 
   /* ── add sheet ── */
@@ -1014,7 +1043,7 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
 
   /* ── 아침 6시 자동 비우기 설정 토글 ── */
   $('swAutoClear').addEventListener('click', function(){
-    state.settings.autoClearDone = state.settings.autoClearDone === false;
+    state.settings.autoClearDone = state.settings.autoClearDone !== true;
     saveState(); applySettings();
     toast(state.settings.autoClearDone ? '아침 6시 자동 비우기를 켰어요' : '아침 6시 자동 비우기를 껐어요');
   });
@@ -1112,6 +1141,22 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
     if (body.trim() && body.trim() !== title.trim()) text += '\n\n' + body;
     return { title: title, text: text };
   }
+  function truncatePreview(s, max){
+    s = String(s || '').replace(/\s+/g, ' ').trim();
+    if (s.length <= max) return s;
+    return s.slice(0, max - 1) + '…';
+  }
+  function memoPreviewDetail(m, title){
+    var body = String(m && m.body || '').trim();
+    if (!body) return '내용 없이 제목만 있는 메모';
+    var lines = body.split('\n');
+    var idx = 0;
+    // 제목 없이 본문만 있는 메모는 첫 줄이 제목 역할을 하므로 둘째 줄부터 내용으로 보여 준다.
+    if (lines.length > 1 && lines[0].trim() === String(title || '').trim()) idx = 1;
+    var first = (lines[idx] || '').trim();
+    var more = lines.length > idx + 1;
+    return truncatePreview(first, 48) + (more ? ' …' : '');
+  }
   function renderShareSheet(){
     var total = state.todos.length;
     var done = state.todos.filter(function(t){ return t.done; }).length;
@@ -1177,14 +1222,29 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
   $('shareChecklist').addEventListener('click', function(){
     var data = buildChecklistShare();
     if (!data) { toast('공유할 체크리스트가 없어요'); return; }
-    closeSheet();
-    shareViaSystem(data.title, data.text);
+    var total = state.todos.length;
+    var done = state.todos.filter(function(t){ return t.done; }).length;
+    showConfirm({
+      title: '체크리스트 공유', msg: '아래 체크리스트를 다른 앱으로 보낼까요?', ok: '공유하기', icon: 'i-share',
+      preview: { kind: '체크리스트', title: data.title, detail: '할 일 ' + total + '개 · ' + done + '개 완료' + (total ? ' · ' + truncatePreview((done ? '☑ ' : '☐ ') + state.todos[0].text, 34) : '') },
+      onOk: function(){
+        closeSheet();
+        shareViaSystem(data.title, data.text);
+      }
+    });
   });
   $('shareMemo').addEventListener('click', function(){
-    var data = buildMemoShare(getShareMemo());
+    var memo = getShareMemo();
+    var data = buildMemoShare(memo);
     if (!data) { toast('공유할 메모가 없어요'); return; }
-    closeSheet();
-    shareViaSystem(data.title, data.text);
+    showConfirm({
+      title: '메모 공유', msg: '아래 메모를 다른 앱으로 보낼까요?', ok: '공유하기', icon: 'i-share',
+      preview: { kind: '메모', title: data.title, detail: memoPreviewDetail(memo, data.title) },
+      onOk: function(){
+        closeSheet();
+        shareViaSystem(data.title, data.text);
+      }
+    });
   });
 
   /* hardware back from RN */

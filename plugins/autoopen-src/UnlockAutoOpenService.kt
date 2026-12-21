@@ -113,7 +113,7 @@ class UnlockAutoOpenService : Service() {
       .setShowWhen(false)
       .setPriority(NotificationCompat.PRIORITY_LOW)
       .setCategory(NotificationCompat.CATEGORY_SERVICE)
-      .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+      .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
       .setContentIntent(openPi)
       .addAction(0, "끄기", stopPi)
       .build()

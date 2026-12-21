@@ -25,6 +25,13 @@ function withAutoOpenManifest(config) {
     const app = manifest.manifest.application && manifest.manifest.application[0];
     if (!app) throw new Error('withAutoOpenOnUnlock: <application> not found in AndroidManifest.xml');
 
+    // v1.3.2: 안드로이드 자동 백업 끄기 — 메모(localStorage)가 클라우드 백업·기기 이전으로 새지 않게 한다.
+    // prebuild 기본값(true)이 남지 않도록 여기서 최종 강제하고, 충돌하는 백업 규칙 속성도 제거한다.
+    app.$ = app.$ || {};
+    app.$['android:allowBackup'] = 'false';
+    delete app.$['android:dataExtractionRules'];
+    delete app.$['android:fullBackupContent'];
+
     app.service = app.service || [];
     if (!app.service.some((s) => s.$ && s.$['android:name'] === SERVICE_NAME)) {
       app.service.push({
