@@ -1,0 +1,2216 @@
+우드 메모 (wood-memo) v1.3.1 (versionCode 5) / Android 앱 — 공개 소스 원문
+기준: 2026-12-21 v1.3.1 (versionCode 5) · 패키지 com.kongbomin.woodmemo · 2026-12-21 13:30 KST 공개
+아래 10개 파일을 순서대로 이어 붙인 것입니다.
+비밀값(API 키·Supabase 키/프로젝트 ref·토큰·비밀번호) 0건 · 5인 단톡방 연결·키 0건.
+초기 샘플 문구의 자녀 이름 1곳만 [REDACTED] 처리했습니다(원문 대비 유일한 변경).
+
+================================================================================
+FILE: src/app.html  (67,582 bytes · 1,246 lines)
+WebView에 들어가는 화면·기능 전체 (HTML+CSS+JS 인라인 · app.built.html과 바이트 동일)
+================================================================================
+
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>우드 메모</title>
+<style>
+:root{
+  --green-1:#1b4332; --green-2:#24523d; --green-3:#2d6a4f;
+  --cream:#fefae0; --cream-2:#fffdf0;
+  --wood:#d4a373; --wood-2:#e6c9a8; --wood-deep:#a9784b;
+  --sage:#95d5b2;
+  --ink:#25372d; --ink-2:#526456; --ink-3:#8a9483;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-synthesis:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden}
+body{
+  font-family:system-ui,-apple-system,'Apple SD Gothic Neo','SamsungOne','Noto Sans KR',Roboto,sans-serif;background:#153426;color:var(--ink);
+  -webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;
+  overscroll-behavior:none;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+ul{list-style:none}
+svg.ic{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+[hidden]{display:none !important}
+
+.app{
+  position:relative;width:100%;height:100%;overflow:hidden;display:flex;flex-direction:column;
+  color:var(--cream);--fs:1;
+  background:
+    radial-gradient(95% 40% at 100% 0%, rgba(212,163,115,.28) 0%, rgba(212,163,115,0) 62%),
+    radial-gradient(85% 42% at 0% 100%, rgba(149,213,178,.14) 0%, rgba(149,213,178,0) 65%),
+    linear-gradient(170deg,#1b4332 0%,#24523d 46%,#143325 100%);
+}
+.app.fs-small{--fs:.9}
+.app.fs-large{--fs:1.14}
+.app.bright{
+  background:
+    radial-gradient(95% 40% at 100% 0%, rgba(212,163,115,.34) 0%, rgba(212,163,115,0) 62%),
+    radial-gradient(85% 42% at 0% 100%, rgba(149,213,178,.2) 0%, rgba(149,213,178,0) 65%),
+    linear-gradient(170deg,#245a43 0%,#2f6b50 46%,#1a4433 100%);
+}
+.deco{position:absolute;pointer-events:none;color:#fefae0}
+.deco-a{top:-34px;right:-40px;width:210px;height:210px;opacity:.075}
+.deco-b{bottom:30px;left:-52px;width:170px;height:170px;opacity:.065;color:#d4a373}
+
+/* ── header ── */
+.topbar{position:relative;z-index:2;flex:none;height:72px;padding:10px 18px 0;display:flex;align-items:center;justify-content:space-between}
+.icon-btn{
+  width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:rgba(254,250,224,.08);border:1px solid rgba(254,250,224,.22);
+  color:var(--cream);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  transition:transform .12s ease, background .15s ease;
+}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn .ic{width:20px;height:20px;stroke-width:1.9}
+.icon-btn.add{
+  background:linear-gradient(140deg,#e7bd92 0%,#d4a373 55%,#c08c5c 100%);
+  border-color:rgba(255,255,255,.4);color:#1b4332;
+  box-shadow:0 10px 20px rgba(4,14,9,.35), inset 0 1px 0 rgba(255,255,255,.5);
+}
+.icon-btn.add .ic{stroke-width:2.6}
+.top-title{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:0 8px}
+.eyebrow{font-size:calc(10.5px*var(--fs));font-weight:700;letter-spacing:.15em;color:rgba(149,213,178,.92)}
+.top-title h1{font-size:calc(18px*var(--fs));font-weight:700;letter-spacing:-.01em;color:var(--cream);white-space:nowrap}
+
+/* ── today summary chips ── */
+.chips{position:relative;z-index:2;flex:none;padding:4px 18px 15px;display:flex;gap:8px}
+.chip{
+  flex:1;min-width:0;min-height:36px;padding:6px 8px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px;
+  font-size:calc(12px*var(--fs));font-weight:600;letter-spacing:-.01em;color:#e9f2ea;
+  background:rgba(254,250,224,.08);border:1px solid rgba(254,250,224,.18);white-space:nowrap;
+}
+.chip .dot{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;flex:none;background:rgba(212,163,115,.24);color:var(--wood-2)}
+.chip .dot .ic{width:10px;height:10px;stroke-width:2.7}
+.chip.hot{background:var(--cream);border-color:var(--cream);color:var(--green-1);box-shadow:0 8px 18px rgba(4,14,9,.25)}
+.chip.hot .dot{background:rgba(27,67,50,.12);color:var(--green-1)}
+
+/* ── main ── */
+main{
+  position:relative;z-index:2;flex:1;min-height:0;padding:0 18px;display:flex;flex-direction:column;gap:14px;
+  overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+main::-webkit-scrollbar{display:none}
+
+/* cream checklist card */
+.todo{
+  border-radius:28px;padding:17px 17px 8px;flex:none;
+  background:linear-gradient(180deg,#fffdf0 0%,#fefae0 100%);
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 20px 38px rgba(5,16,11,.38), inset 0 1px 0 #fff;
+}
+.app.bright .todo{background:linear-gradient(180deg,#fffff6 0%,#fffdf0 100%)}
+.todo-head{display:flex;align-items:center;gap:11px}
+.head-ic{
+  width:38px;height:38px;border-radius:13px;flex:none;display:grid;place-items:center;
+  background:var(--green-1);color:var(--cream);box-shadow:0 6px 14px rgba(27,67,50,.28);
+}
+.head-ic .ic{width:18px;height:18px}
+.todo-head .tt{flex:1;min-width:0}
+.todo-head h2{font-size:calc(17px*var(--fs));font-weight:700;letter-spacing:-.01em;color:var(--green-1)}
+.todo-head p{margin-top:2px;font-size:calc(11.5px*var(--fs));font-weight:500;color:var(--ink-3)}
+.count-pill{
+  flex:none;height:27px;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;
+  background:#f3e6cc;border:1px solid #e5d3af;color:#8a5b30;font-size:calc(11.5px*var(--fs));font-weight:700;letter-spacing:.01em;
+}
+.progress{margin:14px 1px 4px;height:6px;border-radius:99px;background:#ecdfc3;overflow:hidden}
+.progress span{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#c08c5c,#e0b485);transition:width .28s ease}
+.todo ul{margin-top:2px}
+.todo li{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 1px;border-top:1px solid #e9dfc2;cursor:pointer;user-select:none;-webkit-user-select:none}
+.todo li:first-child{border-top:0}
+.cb{
+  flex:none;width:24px;height:24px;border-radius:8px;border:2px solid #c5b58a;
+  background:#fffdf0;display:grid;place-items:center;color:transparent;
+  transition:background .15s ease, border-color .15s ease;
+}
+.cb .ic{width:14px;height:14px;stroke-width:3}
+li.done .cb{background:var(--green-1);border-color:var(--green-1);color:var(--cream);box-shadow:0 4px 10px rgba(27,67,50,.25)}
+.item-txt{flex:1;min-width:0}
+.item-txt .t{display:block;font-size:calc(15px*var(--fs));font-weight:500;letter-spacing:-.005em;color:var(--ink);line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.item-txt small{display:block;margin-top:2px;font-size:calc(11.5px*var(--fs));font-weight:400;color:var(--ink-3);letter-spacing:-.005em;word-break:keep-all;overflow-wrap:anywhere}
+li.done .item-txt .t{color:#8d988a;text-decoration:line-through;text-decoration-color:#b9bfb0;text-decoration-thickness:1.5px}
+.pill{
+  flex:none;display:inline-flex;align-items:center;gap:4px;height:27px;padding:0 9px;border-radius:999px;
+  background:#f5e8cf;border:1px solid #e6d4b0;color:#8a5b30;font-size:calc(11px*var(--fs));font-weight:700;letter-spacing:.01em;white-space:nowrap;
+}
+.pill .ic{width:11px;height:11px;stroke-width:2.3}
+.row-edit{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#a2835c;opacity:.62}
+.row-edit .ic{width:14px;height:14px}
+.row-edit:active{background:#f1e3c8;opacity:1}
+.empty-row{display:flex;align-items:center;justify-content:center;min-height:72px;padding:12px 4px;border-top:0 !important;font-size:calc(12.5px*var(--fs));color:var(--ink-3);text-align:center;cursor:default !important;line-height:1.5}
+
+/* wood-tinted note cards */
+.memos{display:flex;flex-direction:column;gap:14px;flex:none}
+.note{
+  border-radius:28px;padding:16px 17px 15px;color:var(--green-1);cursor:pointer;position:relative;
+  background:
+    repeating-linear-gradient(90deg, rgba(169,120,75,.045) 0 1px, transparent 1px 14px),
+    linear-gradient(155deg,#f9eed9 0%,#f4e4c8 58%,#f0dcbc 100%);
+  border:1px solid rgba(169,120,75,.28);
+  box-shadow:0 18px 34px rgba(5,16,11,.34), inset 0 1px 0 rgba(255,255,255,.55);
+  transition:box-shadow .18s ease, border-color .18s ease;
+}
+.note.sel{border-color:rgba(169,120,75,.85);box-shadow:0 0 0 2px rgba(212,163,115,.55), 0 18px 34px rgba(5,16,11,.34), inset 0 1px 0 rgba(255,255,255,.55)}
+.note:active{transform:scale(.995)}
+.note-top{display:flex;align-items:center;gap:8px}
+.pin-chip{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:var(--green-1);color:var(--cream);flex:none}
+.pin-chip .ic{width:13px;height:13px;stroke-width:2.1}
+.note-label{font-size:calc(10.5px*var(--fs));font-weight:700;letter-spacing:.13em;color:#96673a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sel-tag{flex:none;font-size:calc(9.5px*var(--fs));font-weight:700;letter-spacing:.02em;color:var(--cream);background:var(--green-2);border-radius:999px;padding:3px 8px;line-height:1.25}
+.note .more{margin-left:auto;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;color:#a2835c;flex:none}
+.note .more .ic{width:18px;height:18px}
+.note h2{margin-top:10px;font-size:calc(16.5px*var(--fs));font-weight:700;letter-spacing:-.01em;color:var(--green-1);line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.note .body{margin-top:6px;font-size:calc(13.5px*var(--fs));line-height:1.64;color:#4f6053;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.note-foot{margin-top:12px;display:flex;align-items:center;gap:6px;font-size:calc(11px*var(--fs));font-weight:500;color:#9a7a53}
+.note-foot .ic{width:11px;height:11px;stroke-width:2}
+.empty-note{
+  border-radius:28px;padding:24px 17px;text-align:center;font-size:calc(12.5px*var(--fs));line-height:1.6;
+  color:rgba(254,250,224,.72);border:1.5px dashed rgba(254,250,224,.26);background:rgba(254,250,224,.05);
+}
+
+/* quick write */
+.quick-wrap{flex:none;margin:auto -18px 0;position:sticky;bottom:0;z-index:3;padding:6px 18px 10px;background:transparent}
+main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%, rgba(22,54,39,.92) 34%, #163627 100%)}
+.app.bright main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(31,79,58,0) 0%, rgba(31,79,58,.92) 34%, #1f4d3a 100%)}
+.quick{
+  width:100%;display:flex;align-items:center;gap:9px;min-height:48px;padding:8px 15px;border-radius:16px;text-align:left;
+  border:1.5px dashed rgba(254,250,224,.28);background:rgba(254,250,224,.07);
+  color:rgba(254,250,224,.62);font-size:calc(13.5px*var(--fs));font-weight:500;
+}
+.quick .ic{width:15px;height:15px;color:var(--wood-2);flex:none}
+.quick .caret{width:1.5px;height:17px;border-radius:2px;background:var(--wood-2);margin-left:-5px;opacity:.9;animation:blink 1.2s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.quick-input{display:flex;align-items:center;gap:8px;min-height:48px;padding:5px 6px 5px 14px;border-radius:16px;border:1.5px solid rgba(212,163,115,.85);background:rgba(254,250,224,.12)}
+.quick-input .ic{width:15px;height:15px;color:var(--wood-2);flex:none}
+.quick-input input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--cream);font-size:calc(13.5px*var(--fs));font-weight:500;padding:9px 0}
+.quick-input input::placeholder{color:rgba(254,250,224,.5)}
+.quick-input .q-save{flex:none;height:38px;padding:0 14px;border-radius:12px;background:var(--wood);color:#1b4332;font-size:calc(12.5px*var(--fs));font-weight:700}
+.quick-input .q-cancel{flex:none;width:34px;height:38px;border-radius:12px;display:grid;place-items:center;color:rgba(254,250,224,.7)}
+.quick-input .q-cancel .ic{width:15px;height:15px;stroke-width:2.4}
+
+/* bottom dock : cream */
+.dock-wrap{position:relative;z-index:2;flex:none;padding:10px 16px 10px}
+.dock{
+  min-height:70px;border-radius:24px;padding:6px;display:flex;gap:3px;
+  background:linear-gradient(180deg,#fffdf0 0%,#fefae0 100%);
+  border:1px solid rgba(255,255,255,.6);
+  box-shadow:0 18px 36px rgba(4,14,9,.44), inset 0 1px 0 #fff;
+}
+.app.bright .dock{background:linear-gradient(180deg,#fffff6 0%,#fffdf0 100%)}
+.dock-btn{
+  flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 2px;
+  border-radius:18px;color:#5d7265;font-size:calc(10px*var(--fs));font-weight:600;letter-spacing:-.01em;white-space:nowrap;
+}
+.dock-btn .ic{width:20px;height:20px;stroke-width:1.9}
+.dock-btn .aa{font-family:system-ui,Roboto,sans-serif;font-size:calc(16px*var(--fs));font-weight:700;line-height:20px;letter-spacing:-.05em}
+.dock-btn .aa small{font-size:calc(11px*var(--fs));font-weight:600}
+.dock-btn.on{background:var(--green-1);color:var(--cream);box-shadow:0 8px 16px rgba(27,67,50,.32)}
+.dock-btn:active{transform:scale(.97)}
+
+/* ── overlay / sheets ── */
+.overlay{position:fixed;inset:0;z-index:40;background:rgba(6,18,12,.56);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .16s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes sheetUp{from{transform:translateY(28px);opacity:.4}to{transform:translateY(0);opacity:1}}
+.sheet{
+  width:100%;max-width:480px;max-height:88%;overflow-y:auto;overflow-x:hidden;border-radius:28px 28px 0 0;
+  background:linear-gradient(180deg,#fffdf0 0%,#fefae0 100%);color:var(--ink);
+  padding:14px 18px 22px;box-shadow:0 -18px 40px rgba(4,14,9,.4);animation:sheetUp .18s ease;
+  scrollbar-width:none;
+}
+.sheet::-webkit-scrollbar{display:none}
+.sheet-grip{width:42px;height:5px;border-radius:99px;background:#dccdaa;margin:0 auto 12px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.sheet-head h3{font-size:calc(17px*var(--fs));font-weight:700;color:var(--green-1);letter-spacing:-.01em}
+.sheet-close{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#f0e4c9;color:#7d6a4b;flex:none}
+.sheet-close .ic{width:15px;height:15px;stroke-width:2.4}
+
+.seg{display:flex;gap:4px;background:#f1e5cb;border:1px solid #e6d4b0;border-radius:14px;padding:4px;flex:none}
+.seg button{min-height:36px;padding:6px 12px;border-radius:10px;font-size:calc(12.5px*var(--fs));font-weight:700;color:#8a7a5c;white-space:nowrap;letter-spacing:-.01em}
+.seg button.on{background:var(--green-1);color:var(--cream);box-shadow:0 4px 10px rgba(27,67,50,.25)}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid #eadfc4}
+.set-row:first-of-type{border-top:0}
+.set-label{font-size:calc(13.5px*var(--fs));font-weight:700;color:var(--green-1);flex:none}
+.set-note{margin-top:8px;padding:12px 14px;border-radius:14px;background:#f4ebd4;border:1px solid #e8dcc0;font-size:calc(11.5px*var(--fs));line-height:1.6;color:#6e7e70}
+.set-line{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.set-sub{font-size:calc(11px*var(--fs));font-weight:500;line-height:1.45;color:#7f8a7a;word-break:keep-all;overflow-wrap:anywhere}
+.switch{position:relative;flex:none;width:50px;height:30px;border-radius:99px;background:#d9cdb0;border:1px solid #cdbf9f;transition:background .16s ease,border-color .16s ease}
+.switch .knob{position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fffdf0;box-shadow:0 2px 5px rgba(60,40,20,.25);transition:transform .16s ease}
+.switch.on{background:var(--green-2);border-color:var(--green-1)}
+.switch.on .knob{transform:translateX(20px)}
+.autoopen-help{margin:2px 0 10px;padding:12px 14px;border-radius:14px;background:#f4ebd4;border:1px solid #e8dcc0;font-size:calc(11.5px*var(--fs));line-height:1.6;color:#6e7e70;word-break:keep-all}
+.link-btn{margin-top:8px;min-height:38px;padding:0 14px;border-radius:12px;background:var(--green-1);color:var(--cream);font-size:calc(12px*var(--fs));font-weight:700}
+.ghost-danger{margin-top:12px;width:100%;min-height:44px;border-radius:14px;border:1px solid #e3c1b0;color:#9c4a32;font-size:calc(12.5px*var(--fs));font-weight:700;background:#fbf0e4}
+.share-opt{width:100%;display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:16px;border:1px solid #e6d4b0;background:#fffef7;text-align:left}
+.share-opt+.share-opt{margin-top:10px}
+.share-opt:active{transform:scale(.99)}
+.share-ic{width:38px;height:38px;border-radius:12px;flex:none;display:grid;place-items:center;background:var(--green-1);color:var(--cream)}
+.share-ic .ic{width:17px;height:17px}
+.share-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.share-tt b{font-size:calc(14px*var(--fs));font-weight:700;color:var(--green-1);letter-spacing:-.01em}
+.share-tt small{font-size:calc(11.5px*var(--fs));font-weight:500;color:#7f8a7a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.share-go{width:16px;height:16px;flex:none;color:#a2835c}
+
+/* forms */
+.tabs{margin-bottom:14px}
+.tabs button{flex:1}
+.fld{margin-bottom:12px}
+.fld label{display:block;margin-bottom:6px;font-size:calc(11.5px*var(--fs));font-weight:700;color:#8a6a45;letter-spacing:.02em}
+.fld input,.fld textarea{
+  width:100%;border:1.5px solid #e2d2b1;border-radius:14px;background:#fffef7;padding:12px 13px;outline:none;
+  font-size:calc(14px*var(--fs));color:var(--ink);line-height:1.45;font-weight:500;
+}
+.fld textarea{resize:none;min-height:104px;display:block}
+.fld input:focus,.fld textarea:focus{border-color:var(--green-3);box-shadow:0 0 0 3px rgba(45,106,79,.14)}
+.fld input::placeholder,.fld textarea::placeholder{color:#b3a98f}
+.fld input.bad,.fld textarea.bad{border-color:#c0563a;box-shadow:0 0 0 3px rgba(192,86,58,.14)}
+.fld-time{max-width:180px}
+.btn-row{display:flex;gap:8px;margin-top:4px}
+.btn{flex:1;min-height:48px;border-radius:15px;font-size:calc(14px*var(--fs));font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn .ic{width:16px;height:16px}
+.btn-primary{background:var(--green-1);color:var(--cream);box-shadow:0 8px 18px rgba(27,67,50,.28)}
+.btn-wood{background:linear-gradient(140deg,#e7bd92 0%,#d4a373 60%,#c08c5c 100%);color:#1b4332;box-shadow:0 8px 16px rgba(120,80,40,.22)}
+.btn-ghost{background:#f1e5cb;color:#6f6047;flex:none;padding:0 16px}
+.btn-danger{background:#fbf0e4;border:1px solid #e3c1b0;color:#9c4a32}
+.btn:active{transform:scale(.985)}
+.btn-row.two .btn{flex:1}
+
+/* confirm dialog */
+.dlg-wrap{position:fixed;inset:0;z-index:60;background:rgba(6,18,12,.58);display:flex;align-items:center;justify-content:center;padding:26px;animation:fadeIn .14s ease}
+.dlg{width:100%;max-width:330px;border-radius:24px;background:linear-gradient(180deg,#fffdf0 0%,#fefae0 100%);padding:22px 20px 18px;box-shadow:0 24px 50px rgba(4,14,9,.5);text-align:center;animation:sheetUp .16s ease}
+.dlg-ic{width:46px;height:46px;border-radius:15px;margin:0 auto 12px;display:grid;place-items:center;background:var(--green-1);color:var(--cream)}
+.dlg-ic .ic{width:22px;height:22px}
+.dlg h4{font-size:calc(16px*var(--fs));font-weight:700;color:var(--green-1);letter-spacing:-.01em}
+.dlg p{margin-top:7px;font-size:calc(12.5px*var(--fs));line-height:1.6;color:#5e6f62;word-break:keep-all;overflow-wrap:anywhere}
+.dlg .btn-row{margin-top:16px}
+
+/* toast */
+.toast{
+  position:fixed;left:50%;bottom:168px;transform:translateX(-50%);z-index:70;max-width:calc(100% - 48px);
+  padding:11px 18px;border-radius:999px;background:rgba(20,45,33,.96);color:var(--cream);
+  font-size:calc(12.5px*var(--fs));font-weight:600;text-align:center;box-shadow:0 12px 26px rgba(4,14,9,.45);
+  border:1px solid rgba(212,163,115,.4);animation:toastIn .18s ease;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+<defs>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 0-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z"/><path d="M15 3v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+</defs>
+</svg>
+
+<div class="app" id="app">
+  <svg class="deco deco-a" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M170 10C90 50 60 120 100 190"/><path d="M150 30c-34 6-52 26-58 54 30-4 50-22 58-54Z"/><path d="M120 80c-30 4-48 22-56 48 28-2 48-18 56-48Z"/><path d="M110 132c-24 2-40 16-48 38 24 0 42-14 48-38Z"/><path d="M146 42c24 6 36 24 38 48-24-6-36-22-38-48Z"/><path d="M126 88c22 6 34 22 36 44-22-6-34-20-36-44Z"/></g></svg>
+  <svg class="deco deco-b" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="100" cy="100" r="84"/><circle cx="100" cy="100" r="66"/><circle cx="100" cy="100" r="48"/></g></svg>
+
+  <header class="topbar">
+    <button class="icon-btn" id="btnSettings" aria-label="설정"><svg class="ic"><use href="#i-gear"/></svg></button>
+    <div class="top-title">
+      <span class="eyebrow">오늘의 메모</span>
+      <h1 id="todayTitle">오늘</h1>
+    </div>
+    <button class="icon-btn add" id="btnAdd" aria-label="새 메모 추가"><svg class="ic"><use href="#i-plus"/></svg></button>
+  </header>
+
+  <div class="chips">
+    <div class="chip hot" id="chipDone"><span class="dot"><svg class="ic"><use href="#i-check"/></svg></span><span id="chipDoneTxt">0/0 완료</span></div>
+    <div class="chip" id="chipMemos"><span class="dot"><svg class="ic"><use href="#i-note"/></svg></span><span id="chipMemoTxt">메모 0개</span></div>
+    <div class="chip" id="chipRemind"><span class="dot"><svg class="ic"><use href="#i-bell"/></svg></span><span id="chipRemindTxt">리마인드 0</span></div>
+  </div>
+
+  <main id="main">
+    <section class="todo" id="todoCard">
+      <div class="todo-head">
+        <span class="head-ic"><svg class="ic"><use href="#i-list"/></svg></span>
+        <div class="tt">
+          <h2>오늘 꼭 할 일</h2>
+          <p id="todoSub">0개 중 0개 완료 · 오늘 안에</p>
+        </div>
+        <span class="count-pill" id="todoCount">0 / 0</span>
+      </div>
+      <div class="progress"><span id="progressBar"></span></div>
+      <ul id="todoList"></ul>
+    </section>
+
+    <div class="memos" id="memoList"></div>
+
+    <div class="quick-wrap">
+      <button class="quick" id="quickBar" type="button">
+        <svg class="ic"><use href="#i-pencil"/></svg>
+        <span>여기를 눌러 바로 적기…</span>
+        <span class="caret"></span>
+      </button>
+      <div class="quick-input" id="quickRow" hidden>
+        <svg class="ic"><use href="#i-pencil"/></svg>
+        <input id="quickInput" type="text" placeholder="여기를 눌러 바로 적기…" autocomplete="off" enterkeyhint="done">
+        <button class="q-save" id="quickSave" type="button">추가</button>
+        <button class="q-cancel" id="quickCancel" type="button" aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button>
+      </div>
+    </div>
+  </main>
+
+  <div class="dock-wrap">
+    <nav class="dock">
+      <button class="dock-btn on" id="dockList" type="button"><svg class="ic"><use href="#i-list"/></svg><span>체크리스트</span></button>
+      <button class="dock-btn" id="dockFont" type="button"><span class="aa">Aa</span><span>글씨 크기</span></button>
+      <button class="dock-btn" id="dockTheme" type="button"><svg class="ic"><use href="#i-moon"/></svg><span>테마</span></button>
+      <button class="dock-btn" id="dockSend" type="button"><svg class="ic"><use href="#i-share"/></svg><span>공유하기</span></button>
+    </nav>
+  </div>
+</div>
+
+<!-- ⚙ 설정 시트 -->
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" id="sheetSettings" role="dialog" aria-label="설정" hidden>
+    <div class="sheet-grip"></div>
+    <div class="sheet-head"><h3>설정</h3><button class="sheet-close" data-close type="button" aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="set-row">
+      <span class="set-label">글씨 크기</span>
+      <div class="seg" id="segFont">
+        <button type="button" data-fs="small">작게</button>
+        <button type="button" data-fs="normal">보통</button>
+        <button type="button" data-fs="large">크게</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <span class="set-label">완료 항목</span>
+      <div class="seg" id="segDone">
+        <button type="button" data-show="1">보기</button>
+        <button type="button" data-show="0">숨기기</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <span class="set-label">테마</span>
+      <div class="seg" id="segTheme">
+        <button type="button" data-theme="default">기본</button>
+        <button type="button" data-theme="bright">살짝 밝기</button>
+      </div>
+    </div>
+    <div class="set-row" id="autoOpenRow">
+      <div class="set-line">
+        <span class="set-label">잠금 해제 시 자동 열기</span>
+        <span class="set-sub" id="autoOpenSub">잠금을 풀면 바로 메모를 열어요</span>
+      </div>
+      <button class="switch" id="swAutoOpen" type="button" role="switch" aria-checked="false" aria-label="잠금 해제 시 자동 열기"><span class="knob"></span></button>
+    </div>
+    <div class="autoopen-help" id="autoOpenHelp" hidden>
+      <p id="autoOpenHelpTxt"></p>
+      <button class="link-btn" id="btnOverlaySettings" type="button" hidden>'다른 앱 위에 표시' 설정 열기</button>
+    </div>
+    <div class="set-row" id="autoClearRow">
+      <div class="set-line">
+        <span class="set-label">아침 6시 완료 항목 자동 비우기</span>
+        <span class="set-sub">매일 아침 6시가 지나면 체크 완료한 할 일만 지워요. 안 한 할 일과 메모는 그대로 남아요.</span>
+      </div>
+      <button class="switch" id="swAutoClear" type="button" role="switch" aria-checked="true" aria-label="아침 6시 완료 항목 자동 비우기"><span class="knob"></span></button>
+    </div>
+    <p class="set-note">메모와 할 일은 이 기기에만 저장돼요. 앱을 닫았다 열어도 그대로 남아 있고, 광고나 계정 로그인은 없어요.</p>
+    <button class="ghost-danger" id="btnReset" type="button">모든 메모·할 일 비우기</button>
+  </div>
+
+  <!-- ➕ 새로 적기 시트 -->
+  <div class="sheet" id="sheetAdd" role="dialog" aria-label="새로 적기" hidden>
+    <div class="sheet-grip"></div>
+    <div class="sheet-head"><h3>새로 적기</h3><button class="sheet-close" data-close type="button" aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="seg tabs" id="segType">
+      <button type="button" data-type="todo" class="on">할 일</button>
+      <button type="button" data-type="memo">메모</button>
+    </div>
+    <form id="formAdd" autocomplete="off" novalidate>
+      <div class="fld todo-only"><label for="addTodoText">할 일</label><input id="addTodoText" type="text" placeholder="예) 저녁 장보기 (우유·계란)" enterkeyhint="done"></div>
+      <div class="fld todo-only"><label for="addTodoSub">한 줄 메모 (선택)</label><input id="addTodoSub" type="text" placeholder="예) 마트 들르기 · 오후 6시 전에" enterkeyhint="done"></div>
+      <div class="fld todo-only fld-time"><label for="addTodoTime">시간 (선택)</label><input id="addTodoTime" type="time"></div>
+      <div class="fld memo-only"><label for="addMemoTitle">제목</label><input id="addMemoTitle" type="text" placeholder="메모 제목"></div>
+      <div class="fld memo-only"><label for="addMemoLabel">라벨 (선택)</label><input id="addMemoLabel" type="text" placeholder="예) 주말 메모" maxlength="14"></div>
+      <div class="fld memo-only"><label for="addMemoBody">내용 (선택)</label><textarea id="addMemoBody" placeholder="내용을 적어 주세요" rows="4"></textarea></div>
+      <div class="btn-row"><button class="btn btn-ghost" type="button" data-close>취소</button><button class="btn btn-primary" type="submit">저장</button></div>
+    </form>
+  </div>
+
+  <!-- 할 일 수정 시트 -->
+  <div class="sheet" id="sheetEditTodo" role="dialog" aria-label="할 일 수정" hidden>
+    <div class="sheet-grip"></div>
+    <div class="sheet-head"><h3>할 일 수정</h3><button class="sheet-close" data-close type="button" aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <form id="formEditTodo" autocomplete="off" novalidate>
+      <div class="fld"><label for="edTodoText">할 일</label><input id="edTodoText" type="text" enterkeyhint="done"></div>
+      <div class="fld"><label for="edTodoSub">한 줄 메모 (선택)</label><input id="edTodoSub" type="text" enterkeyhint="done"></div>
+      <div class="fld fld-time"><label for="edTodoTime">시간 (선택)</label><input id="edTodoTime" type="time"></div>
+      <div class="btn-row"><button class="btn btn-danger" id="edTodoDelete" type="button"><svg class="ic"><use href="#i-trash"/></svg>삭제</button><button class="btn btn-primary" type="submit">저장</button></div>
+    </form>
+  </div>
+
+  <!-- 메모 수정 시트 -->
+  <div class="sheet" id="sheetEditMemo" role="dialog" aria-label="메모 수정" hidden>
+    <div class="sheet-grip"></div>
+    <div class="sheet-head"><h3>메모 수정</h3><button class="sheet-close" data-close type="button" aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <form id="formEditMemo" autocomplete="off" novalidate>
+      <div class="fld"><label for="edMemoTitle">제목</label><input id="edMemoTitle" type="text"></div>
+      <div class="fld"><label for="edMemoLabel">라벨</label><input id="edMemoLabel" type="text" maxlength="14"></div>
+      <div class="fld"><label for="edMemoBody">내용</label><textarea id="edMemoBody" rows="5"></textarea></div>
+      <div class="btn-row"><button class="btn btn-wood" id="edMemoSend" type="button"><svg class="ic"><use href="#i-share"/></svg>공유하기</button></div>
+      <div class="btn-row two"><button class="btn btn-danger" id="edMemoDelete" type="button"><svg class="ic"><use href="#i-trash"/></svg>삭제</button><button class="btn btn-primary" type="submit">저장</button></div>
+    </form>
+  </div>
+
+  <!-- 공유하기 시트 -->
+  <div class="sheet" id="sheetShare" role="dialog" aria-label="공유하기" hidden>
+    <div class="sheet-grip"></div>
+    <div class="sheet-head"><h3>공유하기</h3><button class="sheet-close" data-close type="button" aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <button class="share-opt" id="shareChecklist" type="button">
+      <span class="share-ic"><svg class="ic"><use href="#i-list"/></svg></span>
+      <span class="share-tt"><b>오늘 체크리스트 공유</b><small id="shareChecklistSub">체크리스트</small></span>
+      <svg class="ic share-go"><use href="#i-share"/></svg>
+    </button>
+    <button class="share-opt" id="shareMemo" type="button">
+      <span class="share-ic"><svg class="ic"><use href="#i-note"/></svg></span>
+      <span class="share-tt"><b>메모 공유</b><small id="shareMemoSub">메모</small></span>
+      <svg class="ic share-go"><use href="#i-share"/></svg>
+    </button>
+    <p class="set-note">카카오톡·문자·메시지 등 원하는 앱으로 바로 보내거나 복사할 수 있어요.</p>
+  </div>
+</div>
+
+<!-- 확인 대화상자 -->
+<div class="dlg-wrap" id="dlgWrap" hidden>
+  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <div class="dlg-ic" id="dlgIc"><svg class="ic"><use href="#i-check"/></svg></div>
+    <h4 id="dlgTitle">확인</h4>
+    <p id="dlgMsg"></p>
+    <div class="btn-row"><button class="btn btn-ghost" id="dlgCancel" type="button">취소</button><button class="btn btn-primary" id="dlgOk" type="button">확인</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var STORE_KEY = 'woodmemo.v1';
+  var WEEKDAYS = ['일','월','화','수','목','금','토'];
+
+  function $(id){ return document.getElementById(id); }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+  function nowMs(){ return Date.now(); }
+  function esc(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  function seedState(){
+    var t = nowMs();
+    return {
+      version: 1,
+      todos: [
+        { id:'s1', text:'저녁 장보기 (우유·계란)', sub:'마트 들르기 · 오후 6시 전에', time:'', done:true, createdAt:t },
+        { id:'s2', text:'[REDACTED] 감기약 챙기기', sub:'저녁 식사 후 한 번', time:'19:00', done:false, createdAt:t },
+        { id:'s3', text:'현관 앞 택배 정리', sub:'문 앞 택배 2개 · 오늘 안에', time:'', done:false, createdAt:t }
+      ],
+      memos: [
+        { id:'m1', label:'주말 메모', title:'주말 가족 나들이 코스 정리', body:'토요일 오후 · 가까운 공원 산책하고\n돌아오는 길에 장보기 들르기', updatedAt:t }
+      ],
+      selectedMemoId: 'm1',
+      scrollTop: 0,
+      settings: { fontSize:'normal', showDone:true, theme:'default', autoClearDone:true, lastAutoClearPeriod:'' }
+    };
+  }
+
+  function normalize(d){
+    var s = { version:1, todos:[], memos:[], selectedMemoId:null, scrollTop:0, settings:{ fontSize:'normal', showDone:true, theme:'default', autoClearDone:true, lastAutoClearPeriod:'' } };
+    if (Array.isArray(d.todos)) {
+      s.todos = d.todos.filter(function(t){ return t && typeof t.text === 'string'; }).map(function(t){
+        return { id:String(t.id || uid()), text:String(t.text), sub:String(t.sub || ''), time:String(t.time || ''), done:!!t.done, createdAt:Number(t.createdAt) || nowMs() };
+      });
+    }
+    if (Array.isArray(d.memos)) {
+      s.memos = d.memos.filter(function(m){ return m && (typeof m.title === 'string' || typeof m.body === 'string'); }).map(function(m){
+        return { id:String(m.id || uid()), label:String(m.label || '메모'), title:String(m.title || ''), body:String(m.body || ''), updatedAt:Number(m.updatedAt) || nowMs() };
+      });
+    }
+    s.selectedMemoId = d.selectedMemoId ? String(d.selectedMemoId) : null;
+    if (s.selectedMemoId && !s.memos.some(function(m){ return m.id === s.selectedMemoId; })) s.selectedMemoId = null;
+    var st = d.settings || {};
+    if (['small','normal','large'].indexOf(st.fontSize) >= 0) s.settings.fontSize = st.fontSize;
+    s.settings.showDone = st.showDone !== false;
+    s.settings.theme = st.theme === 'bright' ? 'bright' : 'default';
+    s.settings.autoClearDone = st.autoClearDone !== false;
+    s.settings.lastAutoClearPeriod = typeof st.lastAutoClearPeriod === 'string' ? st.lastAutoClearPeriod : '';
+    var sv = Number(d.scrollTop);
+    s.scrollTop = isFinite(sv) && sv > 0 ? Math.round(sv) : 0;
+    return s;
+  }
+
+  function loadState(){
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== 'object') return null;
+      return normalize(d);
+    } catch (e) { return null; }
+  }
+
+  var state;
+  function saveState(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+  /* ── formatting ── */
+  function fmtClock(ts){
+    var d = new Date(ts), h = d.getHours(), m = d.getMinutes();
+    var ap = h < 12 ? '오전' : '오후';
+    var hh = h % 12; if (hh === 0) hh = 12;
+    return ap + ' ' + hh + ':' + (m < 10 ? '0' + m : m);
+  }
+  function fmtTimeStr(hhmm){
+    if (!hhmm) return '';
+    var parts = String(hhmm).split(':');
+    var h = parseInt(parts[0], 10), m = parseInt(parts[1], 10);
+    if (isNaN(h) || isNaN(m)) return '';
+    var ap = h < 12 ? '오전' : '오후';
+    var hh = h % 12; if (hh === 0) hh = 12;
+    return ap + ' ' + hh + ':' + (m < 10 ? '0' + m : m);
+  }
+  function relUpdated(ts){
+    var d = new Date(ts), n = new Date(), diff = n.getTime() - ts;
+    if (diff < 60000) return '방금 수정';
+    if (diff < 3600000) return Math.floor(diff / 60000) + '분 전 수정';
+    if (d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate()) return '오늘 수정';
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 수정';
+  }
+  function todayLabel(){
+    var n = new Date();
+    return (n.getMonth() + 1) + '월 ' + n.getDate() + '일 ' + WEEKDAYS[n.getDay()] + '요일';
+  }
+
+  /* ── toast ── */
+  var toastTimer = null;
+  function toast(msg){
+    var el = $('toast');
+    el.textContent = msg;
+    el.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.hidden = true; }, 2200);
+  }
+
+  /* ── RN bridge (hardware back) ── */
+  var SHEET_IDS = ['sheetSettings','sheetAdd','sheetEditTodo','sheetEditMemo','sheetShare'];
+  function notifySheet(){
+    try {
+      var open = !$('overlay').hidden || !$('dlgWrap').hidden;
+      if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
+        window.ReactNativeWebView.postMessage(JSON.stringify({ type:'sheet', open: open }));
+      }
+    } catch (e) {}
+  }
+
+  /* ── confirm dialog ── */
+  var dlgOkCb = null;
+  function showConfirm(opts){
+    $('dlgTitle').textContent = opts.title || '확인';
+    $('dlgMsg').textContent = opts.msg || '';
+    $('dlgOk').textContent = opts.ok || '확인';
+    $('dlgCancel').textContent = opts.cancel || '취소';
+    $('dlgOk').className = 'btn ' + (opts.danger ? 'btn-danger' : 'btn-primary');
+    $('dlgIc').innerHTML = '<svg class="ic"><use href="#' + (opts.icon || 'i-check') + '"/></svg>';
+    dlgOkCb = opts.onOk || null;
+    $('dlgWrap').hidden = false;
+    notifySheet();
+  }
+  function hideConfirm(){
+    $('dlgWrap').hidden = true;
+    dlgOkCb = null;
+    notifySheet();
+  }
+  $('dlgCancel').addEventListener('click', hideConfirm);
+  $('dlgOk').addEventListener('click', function(){
+    var cb = dlgOkCb;
+    hideConfirm();
+    if (cb) cb();
+  });
+  $('dlgWrap').addEventListener('click', function(e){ if (e.target === $('dlgWrap')) hideConfirm(); });
+
+  /* ── sheets ── */
+  function openSheet(id){
+    SHEET_IDS.forEach(function(s){ $(s).hidden = (s !== id); });
+    $('overlay').hidden = false;
+    $('overlay').style.alignItems = '';
+    notifySheet();
+  }
+  function closeSheet(){
+    $('overlay').hidden = true;
+    SHEET_IDS.forEach(function(s){ $(s).hidden = true; });
+    if (!$('dlgWrap').hidden) $('dlgWrap').hidden = true;
+    notifySheet();
+  }
+  $('overlay').addEventListener('click', function(e){
+    if (e.target === $('overlay')) closeSheet();
+  });
+  document.addEventListener('click', function(e){
+    var c = e.target.closest ? e.target.closest('[data-close]') : null;
+    if (c) { e.preventDefault(); closeSheet(); }
+  });
+
+  /* ── rendering ── */
+  function applySettings(){
+    var app = $('app');
+    app.className = 'app fs-' + state.settings.fontSize + (state.settings.theme === 'bright' ? ' bright' : '');
+    var fbtns = $('segFont').querySelectorAll('button');
+    for (var i = 0; i < fbtns.length; i++) fbtns[i].classList.toggle('on', fbtns[i].getAttribute('data-fs') === state.settings.fontSize);
+    var dbtns = $('segDone').querySelectorAll('button');
+    for (var j = 0; j < dbtns.length; j++) dbtns[j].classList.toggle('on', (dbtns[j].getAttribute('data-show') === '1') === state.settings.showDone);
+    var tbtns = $('segTheme').querySelectorAll('button');
+    for (var k = 0; k < tbtns.length; k++) tbtns[k].classList.toggle('on', tbtns[k].getAttribute('data-theme') === state.settings.theme);
+    var swac = $('swAutoClear');
+    var acOn = state.settings.autoClearDone !== false;
+    swac.classList.toggle('on', acOn);
+    swac.setAttribute('aria-checked', acOn ? 'true' : 'false');
+  }
+
+  function renderChips(){
+    var total = state.todos.length;
+    var done = state.todos.filter(function(t){ return t.done; }).length;
+    var remind = state.todos.filter(function(t){ return !!t.time && !t.done; }).length;
+    $('chipDoneTxt').textContent = done + '/' + total + ' 완료';
+    $('chipMemoTxt').textContent = '메모 ' + state.memos.length + '개';
+    $('chipRemindTxt').textContent = '리마인드 ' + remind;
+  }
+
+  function renderTodos(){
+    var total = state.todos.length;
+    var done = state.todos.filter(function(t){ return t.done; }).length;
+    $('todoCount').textContent = done + ' / ' + total;
+    $('todoSub').textContent = total + '개 중 ' + done + '개 완료 · 오늘 안에';
+    $('progressBar').style.width = (total ? Math.round(done / total * 100) : 0) + '%';
+
+    var visible = state.settings.showDone ? state.todos : state.todos.filter(function(t){ return !t.done; });
+    var html = '';
+    if (total === 0) {
+      html += '<li class="empty-row" data-empty="1">아직 할 일이 없어요.<br>오른쪽 위 + 를 눌러 추가해 보세요.</li>';
+    } else if (visible.length === 0) {
+      html += '<li class="empty-row" data-empty="1">완료한 항목을 숨겼어요.<br>설정에서 다시 볼 수 있어요.</li>';
+    } else {
+      visible.forEach(function(t){
+        var timeTxt = fmtTimeStr(t.time);
+        html += '<li class="' + (t.done ? 'done' : '') + '" data-id="' + esc(t.id) + '" role="checkbox" aria-checked="' + (t.done ? 'true' : 'false') + '">' +
+          '<span class="cb"><svg class="ic"><use href="#i-check"/></svg></span>' +
+          '<div class="item-txt"><span class="t">' + esc(t.text) + '</span>' + (t.sub ? '<small>' + esc(t.sub) + '</small>' : '') + '</div>' +
+          (timeTxt ? '<span class="pill"><svg class="ic"><use href="#i-clock"/></svg>' + esc(timeTxt) + '</span>' : '') +
+          '<button class="row-edit" type="button" data-act="edit-todo" aria-label="수정"><svg class="ic"><use href="#i-pencil"/></svg></button>' +
+          '</li>';
+      });
+    }
+    $('todoList').innerHTML = html;
+  }
+
+  function renderMemos(){
+    var html = '';
+    if (state.memos.length === 0) {
+      html = '<div class="empty-note">아직 메모가 없어요.<br>아래 칸을 눌러 바로 적어 보세요.</div>';
+    } else {
+      state.memos.forEach(function(m){
+        var sel = m.id === state.selectedMemoId;
+        var title = m.title || (m.body ? m.body.split('\n')[0] : '제목 없는 메모');
+        html += '<section class="note' + (sel ? ' sel' : '') + '" data-id="' + esc(m.id) + '" role="button" aria-label="메모 수정: ' + esc(title) + '">' +
+          '<div class="note-top">' +
+            '<span class="pin-chip"><svg class="ic"><use href="#i-pin"/></svg></span>' +
+            '<span class="note-label">' + esc(m.label || '메모') + '</span>' +
+            (sel ? '<span class="sel-tag">공유할 메모</span>' : '') +
+            '<button class="more" type="button" data-act="edit-memo" aria-label="더보기"><svg class="ic"><use href="#i-more"/></svg></button>' +
+          '</div>' +
+          '<h2>' + esc(title) + '</h2>' +
+          (m.body ? '<div class="body">' + esc(m.body) + '</div>' : '') +
+          '<div class="note-foot"><svg class="ic"><use href="#i-clock"/></svg>' + esc(fmtClock(m.updatedAt)) + ' · ' + esc(relUpdated(m.updatedAt)) + '</div>' +
+        '</section>';
+      });
+    }
+    $('memoList').innerHTML = html;
+  }
+
+  function renderAll(){
+    applySettings();
+    $('todayTitle').textContent = todayLabel();
+    renderChips();
+    renderTodos();
+    renderMemos();
+  }
+
+  /* ── 아침 6시 완료 항목 자동 비우기 (v1.3.0) ──
+     로컬 시간 06:00 이상이면 오늘 날짜, 06:00 미만이면 어제 날짜를 현재 주기 키로 본다.
+     마지막으로 확인한 주기(lastAutoClearPeriod)와 달라지면 완료(done) 항목만 지운다. */
+  var AUTO_CLEAR_HOUR = 6;
+  function currentPeriodKey(){
+    var d = new Date();
+    if (d.getHours() < AUTO_CLEAR_HOUR) d.setDate(d.getDate() - 1);
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+  }
+  function runAutoClearCheck(){
+    if (!state || !state.settings) return 0;
+    var key = currentPeriodKey();
+    var last = state.settings.lastAutoClearPeriod || '';
+    if (!last) {
+      // 최초 설치·업데이트 직후: 기준 주기만 맞추고 지금 체크된 항목은 지우지 않는다.
+      state.settings.lastAutoClearPeriod = key;
+      saveState();
+      return 0;
+    }
+    if (last === key) return 0;
+    var removed = 0;
+    if (state.settings.autoClearDone !== false) {
+      var before = state.todos.length;
+      state.todos = state.todos.filter(function(t){ return !t.done; });
+      removed = before - state.todos.length;
+    }
+    state.settings.lastAutoClearPeriod = key;
+    saveState();
+    if (removed > 0) {
+      renderAll();
+      toast('아침 6시가 지나 완료된 할 일 ' + removed + '개를 비웠어요');
+    }
+    return removed;
+  }
+
+  /* ── todo interactions ── */
+  $('todoList').addEventListener('click', function(e){
+    var editBtn = e.target.closest ? e.target.closest('[data-act="edit-todo"]') : null;
+    var li = e.target.closest ? e.target.closest('li[data-id]') : null;
+    if (!li) return;
+    if (editBtn) { e.stopPropagation(); openEditTodo(li.getAttribute('data-id')); return; }
+    var id = li.getAttribute('data-id');
+    var t = state.todos.filter(function(x){ return x.id === id; })[0];
+    if (!t) return;
+    t.done = !t.done;
+    saveState();
+    renderAll();
+  });
+
+  /* ── open edit todo ── */
+  var editingTodoId = null;
+  function openEditTodo(id){
+    var t = state.todos.filter(function(x){ return x.id === id; })[0];
+    if (!t) return;
+    editingTodoId = id;
+    $('edTodoText').value = t.text;
+    $('edTodoSub').value = t.sub || '';
+    $('edTodoTime').value = t.time || '';
+    $('edTodoText').classList.remove('bad');
+    openSheet('sheetEditTodo');
+    setTimeout(function(){ try { $('edTodoText').focus(); } catch(e){} }, 60);
+  }
+  $('formEditTodo').addEventListener('submit', function(e){
+    e.preventDefault();
+    var t = state.todos.filter(function(x){ return x.id === editingTodoId; })[0];
+    if (!t) { closeSheet(); return; }
+    var text = $('edTodoText').value.trim();
+    if (!text) { $('edTodoText').classList.add('bad'); $('edTodoText').focus(); return; }
+    t.text = text;
+    t.sub = $('edTodoSub').value.trim();
+    t.time = $('edTodoTime').value || '';
+    saveState(); renderAll(); closeSheet(); toast('할 일을 저장했어요');
+  });
+  $('edTodoDelete').addEventListener('click', function(){
+    var id = editingTodoId;
+    showConfirm({
+      title: '할 일 삭제', msg: '이 할 일을 삭제할까요? 되돌릴 수 없어요.', ok: '삭제', danger: true, icon: 'i-trash',
+      onOk: function(){
+        state.todos = state.todos.filter(function(x){ return x.id !== id; });
+        saveState(); renderAll(); closeSheet(); toast('삭제했어요');
+      }
+    });
+  });
+
+  /* ── memo interactions ── */
+  var editingMemoId = null;
+  function openEditMemo(id){
+    var m = state.memos.filter(function(x){ return x.id === id; })[0];
+    if (!m) return;
+    editingMemoId = id;
+    if (state.selectedMemoId !== id) { state.selectedMemoId = id; saveState(); renderAll(); }
+    $('edMemoTitle').value = m.title || '';
+    $('edMemoLabel').value = m.label || '';
+    $('edMemoBody').value = m.body || '';
+    $('edMemoTitle').classList.remove('bad');
+    $('edMemoBody').classList.remove('bad');
+    openSheet('sheetEditMemo');
+  }
+  $('memoList').addEventListener('click', function(e){
+    var card = e.target.closest ? e.target.closest('.note[data-id]') : null;
+    if (!card) return;
+    openEditMemo(card.getAttribute('data-id'));
+  });
+  $('formEditMemo').addEventListener('submit', function(e){
+    e.preventDefault();
+    var m = state.memos.filter(function(x){ return x.id === editingMemoId; })[0];
+    if (!m) { closeSheet(); return; }
+    var title = $('edMemoTitle').value.trim();
+    var body = $('edMemoBody').value.replace(/\s+$/,'');
+    if (!title && !body.trim()) { $('edMemoTitle').classList.add('bad'); $('edMemoTitle').focus(); return; }
+    m.title = title || body.split('\n')[0];
+    m.label = $('edMemoLabel').value.trim() || '메모';
+    m.body = body;
+    m.updatedAt = nowMs();
+    saveState(); renderAll(); closeSheet(); toast('메모를 저장했어요');
+  });
+  $('edMemoDelete').addEventListener('click', function(){
+    var id = editingMemoId;
+    showConfirm({
+      title: '메모 삭제', msg: '이 메모를 삭제할까요? 되돌릴 수 없어요.', ok: '삭제', danger: true, icon: 'i-trash',
+      onOk: function(){
+        state.memos = state.memos.filter(function(x){ return x.id !== id; });
+        if (state.selectedMemoId === id) state.selectedMemoId = state.memos.length ? state.memos[0].id : null;
+        saveState(); renderAll(); closeSheet(); toast('메모를 삭제했어요');
+      }
+    });
+  });
+  $('edMemoSend').addEventListener('click', function(){
+    var m = state.memos.filter(function(x){ return x.id === editingMemoId; })[0];
+    if (!m) return;
+    var data = buildMemoShare({ title: $('edMemoTitle').value.trim(), body: $('edMemoBody').value.replace(/\s+$/,'') });
+    if (!data) { toast('공유할 메모 내용이 없어요'); return; }
+    if (state.selectedMemoId !== m.id) { state.selectedMemoId = m.id; saveState(); renderAll(); }
+    closeSheet();
+    shareViaSystem(data.title, data.text);
+  });
+
+  /* ── add sheet ── */
+  var addType = 'todo';
+  function setAddType(type){
+    addType = type === 'memo' ? 'memo' : 'todo';
+    var btns = $('segType').querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-type') === addType);
+    var form = $('formAdd');
+    form.classList.toggle('is-todo', addType === 'todo');
+    form.classList.toggle('is-memo', addType === 'memo');
+    form.querySelectorAll('.todo-only').forEach(function(el){ el.hidden = addType !== 'todo'; });
+    form.querySelectorAll('.memo-only').forEach(function(el){ el.hidden = addType !== 'memo'; });
+  }
+  $('segType').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button[data-type]') : null;
+    if (b) setAddType(b.getAttribute('data-type'));
+  });
+  function openAddSheet(type){
+    $('formAdd').reset();
+    ['addTodoText','addTodoSub','addTodoTime','addMemoTitle','addMemoLabel','addMemoBody'].forEach(function(id){ $(id).classList.remove('bad'); });
+    setAddType(type || 'todo');
+    openSheet('sheetAdd');
+    setTimeout(function(){
+      try { (addType === 'todo' ? $('addTodoText') : $('addMemoTitle')).focus(); } catch(e){}
+    }, 80);
+  }
+  $('btnAdd').addEventListener('click', function(){ openAddSheet('todo'); });
+  $('formAdd').addEventListener('submit', function(e){
+    e.preventDefault();
+    if (addType === 'todo') {
+      var text = $('addTodoText').value.trim();
+      if (!text) { $('addTodoText').classList.add('bad'); $('addTodoText').focus(); return; }
+      state.todos.push({
+        id: uid(), text: text, sub: $('addTodoSub').value.trim(), time: $('addTodoTime').value || '',
+        done: false, createdAt: nowMs()
+      });
+      saveState(); renderAll(); closeSheet(); toast('할 일을 추가했어요');
+    } else {
+      var title = $('addMemoTitle').value.trim();
+      var body = $('addMemoBody').value.replace(/\s+$/,'');
+      if (!title && !body.trim()) { $('addMemoTitle').classList.add('bad'); $('addMemoTitle').focus(); return; }
+      var id = uid();
+      state.memos.unshift({
+        id: id, label: $('addMemoLabel').value.trim() || '메모',
+        title: title || body.split('\n')[0], body: body, updatedAt: nowMs()
+      });
+      state.selectedMemoId = id;
+      saveState(); renderAll(); closeSheet(); toast('메모를 추가했어요');
+    }
+  });
+
+  /* ── settings ── */
+  $('btnSettings').addEventListener('click', function(){ openSheet('sheetSettings'); });
+  $('segFont').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button[data-fs]') : null;
+    if (!b) return;
+    state.settings.fontSize = b.getAttribute('data-fs');
+    saveState(); applySettings();
+  });
+  $('segDone').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button[data-show]') : null;
+    if (!b) return;
+    state.settings.showDone = b.getAttribute('data-show') === '1';
+    saveState(); applySettings(); renderTodos();
+  });
+  $('segTheme').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button[data-theme]') : null;
+    if (!b) return;
+    state.settings.theme = b.getAttribute('data-theme');
+    saveState(); applySettings();
+  });
+
+  /* ── 잠금 해제 시 자동 열기 (Android 네이티브 브리지) ── */
+  var autoOpenState = { supported: true, enabled: false, overlay: false, running: false };
+  function postAutoOpen(action, enabled){
+    try {
+      if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
+        window.ReactNativeWebView.postMessage(JSON.stringify({ type:'autoOpen', action: action, enabled: !!enabled }));
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function renderAutoOpen(){
+    var sw = $('swAutoOpen'), sub = $('autoOpenSub'), help = $('autoOpenHelp'), btn = $('btnOverlaySettings'), txt = $('autoOpenHelpTxt');
+    var st = autoOpenState;
+    var on = !!(st.enabled && st.overlay);
+    sw.classList.toggle('on', on);
+    sw.setAttribute('aria-checked', on ? 'true' : 'false');
+    if (!st.supported) {
+      sub.textContent = 'Android 앱에서만 켤 수 있어요';
+      help.hidden = true;
+      return;
+    }
+    if (st.enabled && !st.overlay) {
+      sub.textContent = "권한 필요 · '다른 앱 위에 표시'를 허용해 주세요";
+      help.hidden = false;
+      txt.textContent = "잠금을 풀 때마다 우드 메모가 자동으로 열리게 하려면 '다른 앱 위에 표시' 권한이 필요해요. 아래 버튼을 눌러 우드 메모를 찾아 허용해 주세요.";
+      btn.hidden = false;
+    } else if (on) {
+      sub.textContent = '켜짐 · 잠금을 풀면 바로 열려요';
+      help.hidden = false;
+      txt.textContent = "잠금을 풀 때마다 우드 메모가 저절로 열려요. 켜져 있는 동안 알림 표시줄에 '잠금 해제 자동 열기 켜짐' 알림이 계속 보여요. 삼성 휴대폰에서 자동으로 안 열리면 설정 → 배터리 → 백그라운드 사용 제한에서 우드 메모를 '제한 없음'으로 바꿔 주세요.";
+      btn.hidden = true;
+    } else {
+      sub.textContent = '잠금을 풀면 바로 메모를 열어요';
+      help.hidden = true;
+      btn.hidden = true;
+    }
+  }
+  window.__autoOpenState = function(st){
+    if (!st || typeof st !== 'object') return;
+    autoOpenState = {
+      supported: st.supported !== false,
+      enabled: !!st.enabled,
+      overlay: !!st.overlay,
+      running: !!st.running
+    };
+    renderAutoOpen();
+  };
+  $('swAutoOpen').addEventListener('click', function(){
+    var next = !(autoOpenState.enabled && autoOpenState.overlay);
+    if (!postAutoOpen('set', next)) { toast('Android 앱에서만 쓸 수 있어요'); return; }
+    if (next && !autoOpenState.overlay) {
+      toast("'다른 앱 위에 표시' 권한을 허용해 주세요");
+    }
+  });
+  $('btnOverlaySettings').addEventListener('click', function(){
+    if (!postAutoOpen('overlaySettings', true)) toast('Android 앱에서만 쓸 수 있어요');
+  });
+  renderAutoOpen();
+  postAutoOpen('get', false);
+
+  /* ── 아침 6시 자동 비우기 설정 토글 ── */
+  $('swAutoClear').addEventListener('click', function(){
+    state.settings.autoClearDone = state.settings.autoClearDone === false;
+    saveState(); applySettings();
+    toast(state.settings.autoClearDone ? '아침 6시 자동 비우기를 켰어요' : '아침 6시 자동 비우기를 껐어요');
+  });
+  $('btnReset').addEventListener('click', function(){
+    showConfirm({
+      title: '모든 메모·할 일 비우기', msg: '저장된 할 일과 메모를 모두 지울까요? 되돌릴 수 없어요.', ok: '모두 비우기', danger: true, icon: 'i-trash',
+      onOk: function(){
+        state.todos = []; state.memos = []; state.selectedMemoId = null;
+        saveState(); renderAll(); closeSheet(); toast('모두 비웠어요');
+      }
+    });
+  });
+
+  /* ── quick write ── */
+  function openQuick(){
+    $('quickBar').hidden = true;
+    $('quickRow').hidden = false;
+    $('quickInput').value = '';
+    setTimeout(function(){ try { $('quickInput').focus(); } catch(e){} }, 40);
+  }
+  function closeQuick(){
+    $('quickRow').hidden = true;
+    $('quickBar').hidden = false;
+  }
+  function submitQuick(){
+    var text = $('quickInput').value.trim();
+    if (!text) { closeQuick(); return; }
+    var title = text.length <= 48 ? text : text.slice(0, 46) + '…';
+    var body = text.length <= 48 ? '' : text;
+    var id = uid();
+    state.memos.unshift({ id: id, label: '바로 적은 메모', title: title, body: body, updatedAt: nowMs() });
+    state.selectedMemoId = id;
+    saveState(); renderAll(); closeQuick(); toast('메모를 바로 추가했어요');
+  }
+  $('quickBar').addEventListener('click', openQuick);
+  $('quickSave').addEventListener('click', submitQuick);
+  $('quickCancel').addEventListener('click', closeQuick);
+  $('quickInput').addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { e.preventDefault(); submitQuick(); }
+  });
+
+  /* ── dock ── */
+  $('dockList').addEventListener('click', function(){
+    $('main').scrollTo({ top: 0, behavior: 'smooth' });
+    var card = $('todoCard');
+    card.style.transition = 'box-shadow .3s ease';
+    card.style.boxShadow = '0 0 0 3px rgba(212,163,115,.75), 0 20px 38px rgba(5,16,11,.38)';
+    setTimeout(function(){ card.style.boxShadow = ''; }, 650);
+  });
+  $('dockFont').addEventListener('click', function(){
+    var order = ['normal','large','small'];
+    var next = order[(order.indexOf(state.settings.fontSize) + 1) % order.length];
+    state.settings.fontSize = next;
+    saveState(); applySettings();
+    toast('글씨 크기 · ' + ({ normal:'보통', large:'크게', small:'작게' })[next]);
+  });
+  $('dockTheme').addEventListener('click', function(){
+    state.settings.theme = state.settings.theme === 'bright' ? 'default' : 'bright';
+    saveState(); applySettings();
+    toast('테마 · ' + (state.settings.theme === 'bright' ? '살짝 밝기' : '기본'));
+  });
+  $('dockSend').addEventListener('click', function(){ openShareSheet(); });
+
+  /* ── 공유하기 (카톡·메신저 등 시스템 공유 시트 / 브라우저는 공유 API 또는 복사) ── */
+  function getShareMemo(){
+    var m = null;
+    if (state.selectedMemoId) m = state.memos.filter(function(x){ return x.id === state.selectedMemoId; })[0] || null;
+    if (!m && state.memos.length) m = state.memos[0];
+    return m || null;
+  }
+  function buildChecklistShare(){
+    if (!state.todos.length) return null;
+    var done = state.todos.filter(function(t){ return t.done; }).length;
+    var title = '오늘 꼭 할 일 · ' + todayLabel();
+    var lines = [title, '체크리스트 (' + done + '/' + state.todos.length + ' 완료)', ''];
+    state.todos.forEach(function(t){
+      var line = (t.done ? '☑ ' : '☐ ') + t.text;
+      if (t.sub) line += ' — ' + t.sub;
+      var timeTxt = fmtTimeStr(t.time);
+      if (timeTxt) line += ' (' + timeTxt + ')';
+      lines.push(line);
+    });
+    return { title: title, text: lines.join('\n') };
+  }
+  function buildMemoShare(m){
+    if (!m) return null;
+    var title = String(m.title || '').trim();
+    var body = String(m.body || '').replace(/\s+$/, '');
+    if (!title && !body.trim()) return null;
+    if (!title) {
+      title = body.split('\n')[0].trim();
+      return { title: title, text: body.trim() };
+    }
+    var text = title;
+    if (body.trim() && body.trim() !== title.trim()) text += '\n\n' + body;
+    return { title: title, text: text };
+  }
+  function renderShareSheet(){
+    var total = state.todos.length;
+    var done = state.todos.filter(function(t){ return t.done; }).length;
+    $('shareChecklistSub').textContent = total ? ('할 일 ' + total + '개 · ' + done + '개 완료') : '공유할 체크리스트가 없어요';
+    var memo = getShareMemo();
+    $('shareMemoSub').textContent = memo ? (memo.title || (memo.body ? memo.body.split('\n')[0] : '제목 없는 메모')) : '공유할 메모가 없어요';
+  }
+  function openShareSheet(){
+    renderShareSheet();
+    openSheet('sheetShare');
+  }
+  function shareViaSystem(title, text){
+    if (!text) return;
+    try {
+      if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
+        window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'share', title: title, text: text }));
+        return;
+      }
+    } catch (e) {}
+    if (navigator.share) {
+      try {
+        var res = navigator.share({ title: title, text: text });
+        if (res && typeof res.then === 'function') {
+          res.then(function(){}).catch(function(err){
+            if (err && err.name === 'AbortError') return;
+            copyShareText(text);
+          });
+        }
+        return;
+      } catch (e) {
+        copyShareText(text);
+        return;
+      }
+    }
+    copyShareText(text);
+  }
+  function copyShareText(text){
+    function done(){ toast('메모를 복사했어요'); }
+    function fallback(){
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus(); ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        if (ok) done(); else toast('복사하지 못했어요. 길게 눌러 직접 복사해 주세요');
+      } catch (e) {
+        toast('복사하지 못했어요. 길게 눌러 직접 복사해 주세요');
+      }
+    }
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(done).catch(fallback);
+      } else {
+        fallback();
+      }
+    } catch (e) { fallback(); }
+  }
+  $('shareChecklist').addEventListener('click', function(){
+    var data = buildChecklistShare();
+    if (!data) { toast('공유할 체크리스트가 없어요'); return; }
+    closeSheet();
+    shareViaSystem(data.title, data.text);
+  });
+  $('shareMemo').addEventListener('click', function(){
+    var data = buildMemoShare(getShareMemo());
+    if (!data) { toast('공유할 메모가 없어요'); return; }
+    closeSheet();
+    shareViaSystem(data.title, data.text);
+  });
+
+  /* hardware back from RN */
+  window.__memoBack = function(){
+    if (!$('dlgWrap').hidden) { hideConfirm(); return true; }
+    if (!$('overlay').hidden) { closeSheet(); return true; }
+    if (!$('quickRow').hidden) { closeQuick(); return true; }
+    return false;
+  };
+
+  /* ── boot ── */
+  state = loadState();
+  if (!state) { state = seedState(); saveState(); }
+  renderAll();
+  notifySheet();
+  runAutoClearCheck();
+
+  /* 아침 6시 자동 비우기: 앱 시작 외에 화면 복귀·1분 주기로도 주기 키를 확인한다 (v1.3.0) */
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) runAutoClearCheck(); });
+  window.addEventListener('focus', function(){ runAutoClearCheck(); });
+  setInterval(function(){ if (!document.hidden) runAutoClearCheck(); }, 60000);
+  window.__memoResume = function(){ return runAutoClearCheck(); };
+  window.__memoPeriodKey = currentPeriodKey;
+
+  /* 스크롤 중일 때만 바로 적기 칸 뒤에 배경을 깐다 (처음 화면은 시안과 똑같이) */
+  var mainEl = $('main');
+  function syncScrolled(){ mainEl.classList.toggle('scrolled', mainEl.scrollTop > 4); }
+  /* 자유 메모 마지막 스크롤 위치 복원 (v1.3.0) */
+  var restoringScroll = false;
+  var scrollSaveTimer = null;
+  function scheduleScrollSave(){
+    if (restoringScroll) return;
+    if (scrollSaveTimer) clearTimeout(scrollSaveTimer);
+    scrollSaveTimer = setTimeout(function(){
+      if (restoringScroll) return;
+      var st = Math.round(mainEl.scrollTop);
+      if (state.scrollTop === st) return;
+      state.scrollTop = st;
+      saveState();
+    }, 250);
+  }
+  mainEl.addEventListener('scroll', function(){ syncScrolled(); scheduleScrollSave(); }, { passive: true });
+  setInterval(syncScrolled, 400);
+  if (state.scrollTop > 0) {
+    restoringScroll = true;
+    requestAnimationFrame(function(){
+      var max = Math.max(0, mainEl.scrollHeight - mainEl.clientHeight);
+      mainEl.scrollTop = Math.min(state.scrollTop, max);
+      syncScrolled();
+      setTimeout(function(){ restoringScroll = false; }, 120);
+    });
+  }
+
+  /* keep relative times fresh every minute while open */
+  setInterval(function(){ if (!document.hidden) { renderMemos(); } }, 60000);
+})();
+</script>
+</body>
+</html>
+
+================================================================================
+FILE: App.tsx  (8,828 bytes · 280 lines)
+React Native 루트 — WebView 호스트 · Share 브리지(type:share) · 자동 열기 브리지 · ErrorBoundary
+================================================================================
+
+import React, { Component, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  AppState,
+  BackHandler,
+  Linking,
+  NativeModules,
+  PermissionsAndroid,
+  Platform,
+  Share,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { WebView, WebViewMessageEvent } from 'react-native-webview';
+
+import { APP_HTML } from './src/appHtml';
+
+const BG = '#1b4332';
+const LOCAL_HOST = 'woodmemo.local';
+
+type AutoOpenStatus = {
+  supported?: boolean;
+  enabled?: boolean;
+  overlay?: boolean;
+  running?: boolean;
+  notifications?: boolean;
+  needOverlay?: boolean;
+};
+
+/** 잠금 해제 시 자동 열기 네이티브 모듈 (없으면 기능만 꺼진 채로 앱은 정상 동작) */
+function getAutoOpenModule(): any | null {
+  try {
+    const mod = NativeModules ? NativeModules.WoodMemoAutoOpen : null;
+    return mod || null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function Root() {
+  const webRef = useRef<WebView>(null);
+  const [loading, setLoading] = useState(true);
+  const sheetOpen = useRef(false);
+
+  const sendAutoOpenState = useCallback((st: AutoOpenStatus) => {
+    try {
+      const payload = JSON.stringify({
+        supported: st.supported !== false,
+        enabled: !!st.enabled,
+        overlay: !!st.overlay,
+        running: !!st.running,
+      });
+      webRef.current?.injectJavaScript(
+        `try { window.__autoOpenState && window.__autoOpenState(${payload}); } catch (e) {} true;`,
+      );
+    } catch (_) {}
+  }, []);
+
+  const refreshAutoOpen = useCallback(() => {
+    const mod = getAutoOpenModule();
+    if (!mod) {
+      sendAutoOpenState({ supported: false });
+      return;
+    }
+    try {
+      Promise.resolve(mod.getStatus())
+        .then((st: AutoOpenStatus) => sendAutoOpenState({ ...st, supported: true }))
+        .catch(() => {});
+    } catch (_) {
+      sendAutoOpenState({ supported: false });
+    }
+  }, [sendAutoOpenState]);
+
+  const setAutoOpen = useCallback(
+    async (enabled: boolean) => {
+      const mod = getAutoOpenModule();
+      if (!mod) {
+        sendAutoOpenState({ supported: false });
+        return;
+      }
+      try {
+        if (enabled && Platform.OS === 'android' && typeof Platform.Version === 'number' && Platform.Version >= 33) {
+          try {
+            const perm = (PermissionsAndroid.PERMISSIONS as any).POST_NOTIFICATIONS;
+            if (perm) await PermissionsAndroid.request(perm);
+          } catch (_) {}
+        }
+        const st: AutoOpenStatus = await mod.setEnabled(enabled);
+        sendAutoOpenState({ ...(st || {}), supported: true });
+        if (enabled && st && st.needOverlay) {
+          try {
+            await mod.openOverlaySettings();
+          } catch (_) {}
+        }
+      } catch (_) {
+        refreshAutoOpen();
+      }
+    },
+    [refreshAutoOpen, sendAutoOpenState],
+  );
+
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (sheetOpen.current) {
+        webRef.current?.injectJavaScript('window.__memoBack && window.__memoBack(); true;');
+        return true;
+      }
+      return false;
+    });
+    return () => sub.remove();
+  }, []);
+
+  // 설정 화면(다른 앱 위에 표시)에서 돌아오면 권한 상태를 다시 확인한다.
+  // 앱으로 돌아오면 웹 화면에 아침 6시 자동 비우기 주기 확인도 요청한다 (v1.3.0).
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        refreshAutoOpen();
+        try {
+          webRef.current?.injectJavaScript(
+            'try { window.__memoResume && window.__memoResume(); } catch (e) {} true;',
+          );
+        } catch (_) {}
+      }
+    });
+    return () => sub.remove();
+  }, [refreshAutoOpen]);
+
+  const onMessage = useCallback(
+    (e: WebViewMessageEvent) => {
+      try {
+        const data = JSON.parse(e.nativeEvent.data || '{}');
+        if (data && data.type === 'sheet') {
+          sheetOpen.current = !!data.open;
+          return;
+        }
+        if (data && data.type === 'share') {
+          const title = typeof data.title === 'string' && data.title ? data.title : '우드 메모';
+          const text = typeof data.text === 'string' ? data.text : '';
+          if (!text) return;
+          Share.share({ title, message: text }).catch(() => {});
+          return;
+        }
+        if (data && data.type === 'autoOpen') {
+          if (data.action === 'get') {
+            refreshAutoOpen();
+          } else if (data.action === 'set') {
+            setAutoOpen(!!data.enabled);
+          } else if (data.action === 'overlaySettings') {
+            const mod = getAutoOpenModule();
+            if (mod) {
+              try {
+                Promise.resolve(mod.openOverlaySettings()).catch(() => {});
+              } catch (_) {}
+            }
+          }
+        }
+      } catch (_) {}
+    },
+    [refreshAutoOpen, setAutoOpen],
+  );
+
+  /**
+   * 앱 안의 페이지(https://woodmemo.local)만 WebView에서 열고, 바깥 주소는 기본 앱으로 넘깁니다.
+   * 이 앱은 바깥 링크가 없고, 공유하기는 WebView 메시지로 시스템 공유 시트를 엽니다.
+   */
+  const onShouldStartLoadWithRequest = useCallback((req: { url: string }) => {
+    const url = req.url || '';
+    if (url === 'about:blank' || url.indexOf(LOCAL_HOST) >= 0) return true;
+    if (/^(tel|sms|mailto):/i.test(url)) {
+      Linking.openURL(url).catch(() => {});
+      return false;
+    }
+    if (/^https?:/i.test(url)) {
+      Linking.openURL(url).catch(() => {});
+      return false;
+    }
+    return false;
+  }, []);
+
+  return (
+    <SafeAreaProvider>
+      <StatusBar barStyle="light-content" backgroundColor={BG} />
+      <SafeAreaView style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
+        <View style={styles.wrap}>
+          <WebView
+            ref={webRef}
+            source={{ html: APP_HTML, baseUrl: `https://${LOCAL_HOST}/` }}
+            originWhitelist={['*']}
+            onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
+            javaScriptEnabled
+            domStorageEnabled
+            allowFileAccess
+            cacheEnabled
+            cacheMode="LOAD_DEFAULT"
+            setSupportMultipleWindows={false}
+            javaScriptCanOpenWindowsAutomatically={false}
+            setBuiltInZoomControls={false}
+            setDisplayZoomControls={false}
+            mixedContentMode="compatibility"
+            textZoom={100}
+            overScrollMode="never"
+            bounces={false}
+            onMessage={onMessage}
+            style={styles.web}
+            containerStyle={styles.web}
+            onLoadEnd={() => setLoading(false)}
+            onError={() => setLoading(false)}
+            androidLayerType={Platform.OS === 'android' ? 'hardware' : undefined}
+          />
+          {loading ? (
+            <View style={styles.loading} pointerEvents="none">
+              <ActivityIndicator color="#d4a373" />
+            </View>
+          ) : null}
+        </View>
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
+}
+
+/**
+ * 최상위 오류 경계 — 화면을 그리다 예외가 나도 앱이 통째로 죽지 않고 안내 화면을 보여 준다.
+ * (JS 모듈을 불러오는 단계의 오류는 여기까지 오지 않으므로, 네이티브 모듈 링크 상태가 더 중요하다.)
+ */
+class AppErrorBoundary extends Component<{ children: React.ReactNode }, { error: Error | null }> {
+  state: { error: Error | null } = { error: null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+
+  componentDidCatch(_error: Error) {}
+
+  render() {
+    if (this.state.error) {
+      return (
+        <View style={styles.fallback}>
+          <Text style={styles.fallbackTitle}>우드 메모</Text>
+          <Text style={styles.fallbackText}>
+            화면을 여는 중 문제가 생겼어요.{'\n'}앱을 완전히 닫았다가 다시 열어 주세요.
+          </Text>
+        </View>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+export default function App() {
+  return (
+    <AppErrorBoundary>
+      <Root />
+    </AppErrorBoundary>
+  );
+}
+
+const styles = StyleSheet.create({
+  fallback: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 28,
+    backgroundColor: BG,
+  },
+  fallbackTitle: { color: '#fefae0', fontSize: 20, fontWeight: '700', marginBottom: 10 },
+  fallbackText: { color: '#d9e4dc', fontSize: 14, lineHeight: 21, textAlign: 'center' },
+  safe: { flex: 1, backgroundColor: BG },
+  wrap: { flex: 1, backgroundColor: BG },
+  web: { flex: 1, backgroundColor: BG },
+  loading: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: BG,
+  },
+});
+
+================================================================================
+FILE: app.json  (1,805 bytes · 62 lines)
+Expo/Android 설정 — version 1.3.1 · versionCode 5 · 권한 6종 · blockedPermissions 8종
+================================================================================
+
+{
+  "expo": {
+    "name": "우드 메모",
+    "slug": "wood-memo",
+    "owner": "min9424s-team",
+    "version": "1.3.1",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "woodmemo",
+    "jsEngine": "hermes",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#1b4332",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "backgroundColor": "#1b4332",
+      "resizeMode": "contain"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.kongbomin.woodmemo"
+    },
+    "android": {
+      "package": "com.kongbomin.woodmemo",
+      "versionCode": 5,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1b4332"
+      },
+      "edgeToEdgeEnabled": false,
+      "softwareKeyboardLayoutMode": "resize",
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "blockedPermissions": [
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.VIBRATE"
+      ]
+    },
+    "extra": {
+      "eas": {
+        "projectId": "183e6fe4-b852-461f-ae24-b6bc268ed570"
+      }
+    },
+    "plugins": [
+      "./plugins/withAutoOpenOnUnlock"
+    ]
+  }
+}
+
+================================================================================
+FILE: plugins/withAutoOpenOnUnlock.js  (4,100 bytes · 111 lines)
+Expo Config Plugin — 서비스·리시버 매니페스트 등록, Kotlin 소스 복사·패키지 등록
+================================================================================
+
+// Expo Config Plugin — "잠금 해제 시 자동 열기" (v1.1.0)
+// prebuild 때 android 프로젝트에 네이티브 코드(서비스·리시버·모듈)를 복사하고
+// AndroidManifest 와 MainApplication.kt 에 등록한다.
+// 권한(uses-permission)은 app.json 의 android.permissions 에서 관리한다.
+const { withAndroidManifest, withDangerousMod } = require('expo/config-plugins');
+const fs = require('fs');
+const path = require('path');
+
+const SRC_DIR = path.join(__dirname, 'autoopen-src');
+const KT_FILES = [
+  'AutoOpenPrefs.kt',
+  'AutoOpenLauncher.kt',
+  'UnlockAutoOpenService.kt',
+  'UnlockAutoOpenBootReceiver.kt',
+  'WoodMemoAutoOpenModule.kt',
+  'WoodMemoAutoOpenPackage.kt',
+];
+
+const SERVICE_NAME = '.autoopen.UnlockAutoOpenService';
+const BOOT_RECEIVER_NAME = '.autoopen.UnlockAutoOpenBootReceiver';
+
+function withAutoOpenManifest(config) {
+  return withAndroidManifest(config, (cfg) => {
+    const manifest = cfg.modResults;
+    const app = manifest.manifest.application && manifest.manifest.application[0];
+    if (!app) throw new Error('withAutoOpenOnUnlock: <application> not found in AndroidManifest.xml');
+
+    app.service = app.service || [];
+    if (!app.service.some((s) => s.$ && s.$['android:name'] === SERVICE_NAME)) {
+      app.service.push({
+        $: {
+          'android:name': SERVICE_NAME,
+          'android:exported': 'false',
+          'android:foregroundServiceType': 'specialUse',
+        },
+        property: [
+          {
+            $: {
+              'android:name': 'android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE',
+              'android:value': '잠금 해제 시 사용자가 켠 메모 앱을 자동으로 여는 기능',
+            },
+          },
+        ],
+      });
+    }
+
+    app.receiver = app.receiver || [];
+    if (!app.receiver.some((r) => r.$ && r.$['android:name'] === BOOT_RECEIVER_NAME)) {
+      app.receiver.push({
+        $: {
+          'android:name': BOOT_RECEIVER_NAME,
+          'android:enabled': 'true',
+          'android:exported': 'false',
+        },
+        'intent-filter': [
+          {
+            action: [
+              { $: { 'android:name': 'android.intent.action.BOOT_COMPLETED' } },
+              { $: { 'android:name': 'android.intent.action.MY_PACKAGE_REPLACED' } },
+            ],
+          },
+        ],
+      });
+    }
+    return cfg;
+  });
+}
+
+function withAutoOpenSources(config) {
+  return withDangerousMod(config, [
+    'android',
+    async (cfg) => {
+      const pkg = (cfg.android && cfg.android.package) || 'com.kongbomin.woodmemo';
+      const projectRoot = cfg.modRequest.platformProjectRoot; // .../android
+      const pkgParts = pkg.split('.');
+      const pkgDir = path.join(projectRoot, 'app', 'src', 'main', 'java', ...pkgParts);
+      const autoOpenDir = path.join(pkgDir, 'autoopen');
+      fs.mkdirSync(autoOpenDir, { recursive: true });
+      for (const name of KT_FILES) {
+        fs.copyFileSync(path.join(SRC_DIR, name), path.join(autoOpenDir, name));
+      }
+
+      // MainApplication.kt 에 네이티브 패키지 등록
+      const mainApp = path.join(pkgDir, 'MainApplication.kt');
+      let src = fs.readFileSync(mainApp, 'utf8');
+      const importLine = `import ${pkg}.autoopen.WoodMemoAutoOpenPackage`;
+      if (!src.includes(importLine)) {
+        if (/^package [^\n]+\n/.test(src)) {
+          src = src.replace(/^(package [^\n]+\n)/m, `$1\n${importLine}\n`);
+        } else {
+          src = `${importLine}\n${src}`;
+        }
+      }
+      if (!src.includes('packages.add(WoodMemoAutoOpenPackage())')) {
+        const anchor = /(val packages = PackageList\(this\)\.packages\n)/;
+        if (!anchor.test(src)) {
+          throw new Error('withAutoOpenOnUnlock: could not find PackageList anchor in MainApplication.kt');
+        }
+        src = src.replace(anchor, `$1            packages.add(WoodMemoAutoOpenPackage())\n`);
+      }
+      fs.writeFileSync(mainApp, src);
+      return cfg;
+    },
+  ]);
+}
+
+module.exports = function withAutoOpenOnUnlock(config) {
+  config = withAutoOpenManifest(config);
+  config = withAutoOpenSources(config);
+  return config;
+};
+
+================================================================================
+FILE: plugins/autoopen-src/AutoOpenPrefs.kt  (1,484 bytes · 50 lines)
+자동 열기 설정값(SharedPreferences)과 권한 도우미
+================================================================================
+
+package com.kongbomin.woodmemo.autoopen
+
+import android.content.Context
+import android.os.Build
+import android.provider.Settings
+
+/** 잠금 해제 자동 열기 설정값과 권한 도우미. 서비스·리시버·네이티브 모듈이 함께 쓴다. */
+object AutoOpenPrefs {
+  const val NAME = "woodmemo_autoopen"
+  const val KEY_ENABLED = "enabled"
+  const val KEY_LAST_LAUNCH = "last_launch"
+
+  fun prefs(context: Context) = context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
+
+  fun isEnabled(context: Context): Boolean =
+    try {
+      prefs(context).getBoolean(KEY_ENABLED, false)
+    } catch (t: Throwable) {
+      false
+    }
+
+  fun setEnabled(context: Context, enabled: Boolean) {
+    try {
+      prefs(context).edit().putBoolean(KEY_ENABLED, enabled).apply()
+    } catch (t: Throwable) {
+    }
+  }
+
+  fun lastLaunch(context: Context): Long =
+    try {
+      prefs(context).getLong(KEY_LAST_LAUNCH, 0L)
+    } catch (t: Throwable) {
+      0L
+    }
+
+  fun setLastLaunch(context: Context, value: Long) {
+    try {
+      prefs(context).edit().putLong(KEY_LAST_LAUNCH, value).apply()
+    } catch (t: Throwable) {
+    }
+  }
+
+  /** "다른 앱 위에 표시"(SYSTEM_ALERT_WINDOW) 허용 여부. 잠금 해제 직후 화면을 띄우는 데 꼭 필요하다. */
+  fun canDrawOverlays(context: Context): Boolean =
+    try {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) Settings.canDrawOverlays(context) else true
+    } catch (t: Throwable) {
+      false
+    }
+}
+
+================================================================================
+FILE: plugins/autoopen-src/AutoOpenLauncher.kt  (2,174 bytes · 62 lines)
+잠금 해제 시 MainActivity를 앞으로 불러오기 (1.5초 디바운스)
+================================================================================
+
+package com.kongbomin.woodmemo.autoopen
+
+import android.app.ActivityManager
+import android.app.KeyguardManager
+import android.content.Context
+import android.content.Intent
+import android.os.SystemClock
+import com.kongbomin.woodmemo.MainActivity
+
+/** 잠금이 풀렸을 때 우드 메모 화면을 앞으로 불러온다. 어떤 실패도 밖으로 던지지 않는다. */
+object AutoOpenLauncher {
+  private const val DEBOUNCE_MS = 1500L
+
+  fun launchIfAble(context: Context) {
+    try {
+      if (!AutoOpenPrefs.isEnabled(context)) return
+      if (!AutoOpenPrefs.canDrawOverlays(context)) return
+
+      val km = context.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+      if (km != null && km.isKeyguardLocked) return
+
+      // 이미 우드 메모가 맨 앞에 떠 있으면 다시 띄우지 않는다.
+      if (isAppInForeground(context)) return
+
+      // 잠금 해제 방송이 짧은 시간에 여러 번 올 때는 한 번만 연다.
+      val now = SystemClock.elapsedRealtime()
+      if (now - AutoOpenPrefs.lastLaunch(context) < DEBOUNCE_MS) return
+      AutoOpenPrefs.setLastLaunch(context, now)
+
+      val intent = Intent(context, MainActivity::class.java).apply {
+        action = Intent.ACTION_MAIN
+        addCategory(Intent.CATEGORY_LAUNCHER)
+        addFlags(
+          Intent.FLAG_ACTIVITY_NEW_TASK or
+            Intent.FLAG_ACTIVITY_SINGLE_TOP or
+            Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+        )
+      }
+      context.startActivity(intent)
+    } catch (t: Throwable) {
+      // 자동 열기 실패 때문에 앱이 죽는 일이 없도록 조용히 넘어간다.
+    }
+  }
+
+  private fun isAppInForeground(context: Context): Boolean =
+    try {
+      val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return false
+      val procs = am.runningAppProcesses ?: return false
+      var found = false
+      for (p in procs) {
+        if (p.processName == context.packageName &&
+          p.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+        ) {
+          found = true
+          break
+        }
+      }
+      found
+    } catch (t: Throwable) {
+      false
+    }
+}
+
+================================================================================
+FILE: plugins/autoopen-src/UnlockAutoOpenService.kt  (5,424 bytes · 165 lines)
+포그라운드 서비스(specialUse) — ACTION_USER_PRESENT 수신·알림
+================================================================================
+
+package com.kongbomin.woodmemo.autoopen
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
+import androidx.core.app.NotificationCompat
+import com.kongbomin.woodmemo.MainActivity
+
+/**
+ * "잠금 해제 시 자동 열기"가 켜져 있는 동안만 도는 가벼운 포그라운드 서비스.
+ *
+ * ACTION_USER_PRESENT 는 매니페스트 리시버로 받을 수 없는(Android 8+ 암시적 방송 제한) 방송이라
+ * 살아 있는 서비스 안에서 런타임 리시버로 등록한다. 모든 동작은 try/catch 로 감싸
+ * 권한이 없거나 시작이 막혀도 앱 자체는 절대 죽지 않게 한다.
+ */
+class UnlockAutoOpenService : Service() {
+
+  private var unlockReceiver: BroadcastReceiver? = null
+
+  override fun onCreate() {
+    super.onCreate()
+    isRunning = true
+    try {
+      val filter = IntentFilter(Intent.ACTION_USER_PRESENT)
+      val receiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+          try {
+            if (intent != null && intent.action == Intent.ACTION_USER_PRESENT) {
+              AutoOpenLauncher.launchIfAble(this@UnlockAutoOpenService)
+            }
+          } catch (t: Throwable) {
+          }
+        }
+      }
+      unlockReceiver = receiver
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+      } else {
+        registerReceiver(receiver, filter)
+      }
+    } catch (t: Throwable) {
+      unlockReceiver = null
+    }
+  }
+
+  override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    try {
+      if (intent != null && intent.action == ACTION_STOP) {
+        AutoOpenPrefs.setEnabled(this, false)
+        stopForegroundCompat()
+        stopSelf()
+        return START_NOT_STICKY
+      }
+      startForegroundCompat()
+    } catch (t: Throwable) {
+      // 안드로이드 12+ 백그라운드 시작 제한 등으로 실패해도 앱은 계속 돌아야 한다.
+      try {
+        stopSelf()
+      } catch (inner: Throwable) {
+      }
+      return START_NOT_STICKY
+    }
+    return START_STICKY
+  }
+
+  override fun onDestroy() {
+    isRunning = false
+    try {
+      val r = unlockReceiver
+      if (r != null) unregisterReceiver(r)
+    } catch (t: Throwable) {
+    }
+    unlockReceiver = null
+    super.onDestroy()
+  }
+
+  override fun onBind(intent: Intent?): IBinder? = null
+
+  private fun startForegroundCompat() {
+    createChannel()
+    val openIntent = Intent(this, MainActivity::class.java).apply {
+      action = Intent.ACTION_MAIN
+      addCategory(Intent.CATEGORY_LAUNCHER)
+      addFlags(
+        Intent.FLAG_ACTIVITY_NEW_TASK or
+          Intent.FLAG_ACTIVITY_SINGLE_TOP or
+          Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+      )
+    }
+    val piFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    val openPi = PendingIntent.getActivity(this, 1, openIntent, piFlags)
+    val stopPi = PendingIntent.getService(
+      this,
+      2,
+      Intent(this, UnlockAutoOpenService::class.java).setAction(ACTION_STOP),
+      piFlags
+    )
+
+    val notification = NotificationCompat.Builder(this, CHANNEL_ID)
+      .setSmallIcon(android.R.drawable.ic_menu_edit)
+      .setContentTitle("잠금 해제 자동 열기 켜짐")
+      .setContentText("잠금을 풀면 우드 메모가 바로 열려요")
+      .setOngoing(true)
+      .setOnlyAlertOnce(true)
+      .setShowWhen(false)
+      .setPriority(NotificationCompat.PRIORITY_LOW)
+      .setCategory(NotificationCompat.CATEGORY_SERVICE)
+      .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+      .setContentIntent(openPi)
+      .addAction(0, "끄기", stopPi)
+      .build()
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+      startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+    } else {
+      startForeground(NOTIFICATION_ID, notification)
+    }
+  }
+
+  private fun createChannel() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      val manager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+      if (manager.getNotificationChannel(CHANNEL_ID) == null) {
+        val channel = NotificationChannel(
+          CHANNEL_ID,
+          "잠금 해제 자동 열기",
+          NotificationManager.IMPORTANCE_LOW
+        ).apply {
+          description = "잠금을 풀 때 우드 메모를 자동으로 여는 동안 표시됩니다"
+          setShowBadge(false)
+        }
+        manager.createNotificationChannel(channel)
+      }
+    }
+  }
+
+  private fun stopForegroundCompat() {
+    try {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        stopForeground(STOP_FOREGROUND_REMOVE)
+      } else {
+        @Suppress("DEPRECATION")
+        stopForeground(true)
+      }
+    } catch (t: Throwable) {
+    }
+  }
+
+  companion object {
+    const val ACTION_STOP = "com.kongbomin.woodmemo.autoopen.ACTION_STOP"
+    private const val CHANNEL_ID = "woodmemo_autoopen"
+    private const val NOTIFICATION_ID = 4201
+
+    @Volatile
+    var isRunning: Boolean = false
+  }
+}
+
+================================================================================
+FILE: plugins/autoopen-src/UnlockAutoOpenBootReceiver.kt  (966 bytes · 21 lines)
+재부팅·앱 업데이트 뒤 서비스 재시작 리시버
+================================================================================
+
+package com.kongbomin.woodmemo.autoopen
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import androidx.core.content.ContextCompat
+
+/** 재부팅·앱 업데이트 뒤에도 켜 둔 "잠금 해제 자동 열기" 서비스를 다시 살린다. */
+class UnlockAutoOpenBootReceiver : BroadcastReceiver() {
+  override fun onReceive(context: Context, intent: Intent?) {
+    try {
+      val action = intent?.action ?: return
+      if (action != Intent.ACTION_BOOT_COMPLETED && action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+      if (!AutoOpenPrefs.isEnabled(context)) return
+      if (!AutoOpenPrefs.canDrawOverlays(context)) return
+      ContextCompat.startForegroundService(context, Intent(context, UnlockAutoOpenService::class.java))
+    } catch (t: Throwable) {
+      // 백그라운드 시작이 막혀도 앱이 죽지 않도록 넘어간다. 앱을 열면 설정에서 다시 켤 수 있다.
+    }
+  }
+}
+
+================================================================================
+FILE: plugins/autoopen-src/WoodMemoAutoOpenModule.kt  (4,432 bytes · 140 lines)
+React Native 브리지 모듈 (getStatus · setEnabled · openOverlaySettings)
+================================================================================
+
+package com.kongbomin.woodmemo.autoopen
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.core.content.ContextCompat
+import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.Promise
+import com.facebook.react.bridge.ReactApplicationContext
+import com.facebook.react.bridge.ReactContextBaseJavaModule
+import com.facebook.react.bridge.ReactMethod
+import com.facebook.react.bridge.WritableMap
+
+/**
+ * 설정 시트의 "잠금 해제 시 자동 열기" 토글을 담당하는 네이티브 모듈.
+ * 설정값은 SharedPreferences("woodmemo_autoopen")에 저장되고 서비스가 같은 값을 읽는다.
+ */
+class WoodMemoAutoOpenModule(reactContext: ReactApplicationContext) :
+  ReactContextBaseJavaModule(reactContext) {
+
+  override fun getName(): String = "WoodMemoAutoOpen"
+
+  private fun status(): WritableMap {
+    val ctx = reactApplicationContext
+    val map = Arguments.createMap()
+    map.putBoolean("enabled", AutoOpenPrefs.isEnabled(ctx))
+    map.putBoolean("overlay", AutoOpenPrefs.canDrawOverlays(ctx))
+    map.putBoolean("running", UnlockAutoOpenService.isRunning)
+    map.putBoolean("notifications", hasNotificationPermission(ctx))
+    map.putBoolean("needOverlay", AutoOpenPrefs.isEnabled(ctx) && !AutoOpenPrefs.canDrawOverlays(ctx))
+    return map
+  }
+
+  private fun hasNotificationPermission(ctx: Context): Boolean =
+    try {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+      } else {
+        true
+      }
+    } catch (t: Throwable) {
+      true
+    }
+
+  private fun startService(ctx: Context) {
+    try {
+      ContextCompat.startForegroundService(ctx, Intent(ctx, UnlockAutoOpenService::class.java))
+    } catch (t: Throwable) {
+    }
+  }
+
+  private fun stopService(ctx: Context) {
+    try {
+      ctx.stopService(Intent(ctx, UnlockAutoOpenService::class.java))
+    } catch (t: Throwable) {
+    }
+  }
+
+  /** 켜짐 + 권한이 갖춰졌으면 서비스를 켜고, 아니면 끈다. */
+  private fun syncService(ctx: Context) {
+    try {
+      val want = AutoOpenPrefs.isEnabled(ctx) && AutoOpenPrefs.canDrawOverlays(ctx)
+      if (want && !UnlockAutoOpenService.isRunning) {
+        startService(ctx)
+      } else if (!want && UnlockAutoOpenService.isRunning) {
+        stopService(ctx)
+      }
+    } catch (t: Throwable) {
+    }
+  }
+
+  @ReactMethod
+  fun getStatus(promise: Promise) {
+    try {
+      syncService(reactApplicationContext)
+      promise.resolve(status())
+    } catch (t: Throwable) {
+      try {
+        promise.resolve(status())
+      } catch (inner: Throwable) {
+        promise.reject("status_failed", t)
+      }
+    }
+  }
+
+  @ReactMethod
+  fun setEnabled(enabled: Boolean, promise: Promise) {
+    val ctx = reactApplicationContext
+    try {
+      AutoOpenPrefs.setEnabled(ctx, enabled)
+      if (enabled) syncService(ctx) else stopService(ctx)
+      promise.resolve(status())
+    } catch (t: Throwable) {
+      promise.reject("set_failed", t)
+    }
+  }
+
+  @ReactMethod
+  fun openOverlaySettings(promise: Promise) {
+    val ctx = reactApplicationContext
+    try {
+      val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + ctx.packageName))
+      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      ctx.startActivity(intent)
+      promise.resolve(true)
+    } catch (t: Throwable) {
+      try {
+        val fallback = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
+        fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        ctx.startActivity(fallback)
+        promise.resolve(true)
+      } catch (t2: Throwable) {
+        try {
+          val details = Intent(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.parse("package:" + ctx.packageName)
+          )
+          details.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+          ctx.startActivity(details)
+          promise.resolve(true)
+        } catch (t3: Throwable) {
+          promise.resolve(false)
+        }
+      }
+    }
+  }
+
+  // 이벤트 이미터를 쓰지 않지만 구형 브리지 호환을 위해 빈 메서드를 둔다.
+  @ReactMethod
+  fun addListener(eventName: String) {
+  }
+
+  @ReactMethod
+  fun removeListeners(count: Double) {
+  }
+}
+
+================================================================================
+FILE: plugins/autoopen-src/WoodMemoAutoOpenPackage.kt  (543 bytes · 14 lines)
+ReactPackage 등록
+================================================================================
+
+package com.kongbomin.woodmemo.autoopen
+
+import com.facebook.react.ReactPackage
+import com.facebook.react.bridge.NativeModule
+import com.facebook.react.bridge.ReactApplicationContext
+import com.facebook.react.uimanager.ViewManager
+
+class WoodMemoAutoOpenPackage : ReactPackage {
+  override fun createNativeModules(reactContext: ReactApplicationContext): List<NativeModule> =
+    listOf(WoodMemoAutoOpenModule(reactContext))
+
+  override fun createViewManagers(reactContext: ReactApplicationContext): List<ViewManager<*, *>> =
+    emptyList()
+}
