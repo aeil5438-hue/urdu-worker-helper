@@ -25,6 +25,15 @@
     --claude-bg1:#fdf3e6;
     --claude-bg2:#f4d4bf;
     --claude-bd:#ddb096;
+    --metamong-bg1:#ffe6f2;
+    --metamong-bg2:#ffc2dd;
+    --metamong-bd:#f39cbe;
+    --hark-bg1:#dcebff;
+    --hark-bg2:#b9d4ff;
+    --hark-bd:#8fb3f0;
+    --manus-bg1:#eef1f5;
+    --manus-bg2:#d3dbe4;
+    --manus-bd:#aebbc9;
     --blue:#2563eb;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -140,6 +149,9 @@
   .av-muse{background:linear-gradient(135deg,#e4d5ff,#c6adff)}
   .av-bird{background:linear-gradient(135deg,#ffddb5,#c9e39f)}
   .av-claude{background:linear-gradient(135deg,#f9e6d3,#e7b79b)}
+  .av-metamong{background:linear-gradient(135deg,#ffd0e4,#ff9cc4)}
+  .av-hark{background:linear-gradient(135deg,#bcd8ff,#7fa9ee)}
+  .av-manus{background:linear-gradient(135deg,#dde4ec,#a9b8c8)}
   .body{display:flex;flex-direction:column;min-width:0;max-width:calc(100% - 46px)}
   .row.me .body{align-items:flex-end;max-width:86%}
   .who{font-size:11.5px;font-weight:700;color:#2e4759;margin:0 0 3px 2px}
@@ -156,6 +168,9 @@
   .b-muse{background:linear-gradient(135deg,var(--muse-bg1),var(--muse-bg2));border:1px solid var(--muse-bd);border-top-left-radius:5px}
   .b-bird{background:linear-gradient(135deg,var(--bird-bg1),var(--bird-bg2));border:1px solid var(--bird-bd);border-top-left-radius:5px}
   .b-claude{background:linear-gradient(135deg,var(--claude-bg1),var(--claude-bg2));border:1px solid var(--claude-bd);border-top-left-radius:5px}
+  .b-metamong{background:linear-gradient(135deg,var(--metamong-bg1),var(--metamong-bg2));border:1px solid var(--metamong-bd);border-top-left-radius:5px}
+  .b-hark{background:linear-gradient(135deg,var(--hark-bg1),var(--hark-bg2));border:1px solid var(--hark-bd);border-top-left-radius:5px}
+  .b-manus{background:linear-gradient(135deg,var(--manus-bg1),var(--manus-bg2));border:1px solid var(--manus-bd);border-top-left-radius:5px}
 
   /* 작업/검토 카드 */
   .bubble.task{padding:9px 10px 9px}
@@ -203,7 +218,7 @@
     box-shadow:0 -4px 14px rgba(20,45,70,.08);
   }
   .crow{display:flex;align-items:center;gap:6px;min-width:0}
-  .snd{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}
+  .snd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;width:100%}
   .snd button{justify-content:center;padding:6px 2px;font-size:11px;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .typ{flex:1;min-width:0}
   .typ button{flex:1;justify-content:center;padding:6px 4px;font-size:11.5px;min-width:0}
@@ -306,6 +321,9 @@
           <button type="button" data-v="muse">🎵 뮤즈</button>
           <button type="button" data-v="bird">🐦 버드</button>
           <button type="button" data-v="claude">🤖 클루드</button>
+          <button type="button" data-v="metamong">👾 메타몽</button>
+          <button type="button" data-v="hark">🦅 하크</button>
+          <button type="button" data-v="manus">🛠️ 마누스</button>
         </div>
       </div>
       <div class="crow">
@@ -360,9 +378,12 @@
     pickle: { name:'피클',   av:'🥒', avc:'av-pickle', bubble:'b-pickle', me:false },
     muse:   { name:'뮤즈',   av:'🎵', avc:'av-muse',   bubble:'b-muse',   me:false },
     bird:   { name:'버드',   av:'🐦', avc:'av-bird',   bubble:'b-bird',   me:false },
-    claude: { name:'클루드', av:'🤖', avc:'av-claude', bubble:'b-claude', me:false }
+    claude: { name:'클루드', av:'🤖', avc:'av-claude', bubble:'b-claude', me:false },
+    metamong:{ name:'메타몽', av:'👾', avc:'av-metamong', bubble:'b-metamong', me:false },
+    hark:   { name:'하크',   av:'🦅', avc:'av-hark',   bubble:'b-hark',   me:false },
+    manus:  { name:'마누스', av:'🛠️', avc:'av-manus',  bubble:'b-manus',  me:false }
   };
-  const SENDER_ORDER = ['bomin','pickle','muse','bird','claude'];
+  const SENDER_ORDER = ['bomin','pickle','muse','bird','claude','metamong','hark','manus'];
   const TAGS = ['일반','파크골프','금어기','열약수첩','현장엑셀','세탁소','코리아더스트'];
   const STATUSES = ['대기','뮤즈검토','피클작업','확인필요','완료'];
   const ST_CLASS = {'대기':'st-wait','뮤즈검토':'st-muse','피클작업':'st-pickle','확인필요':'st-check','완료':'st-done'};
