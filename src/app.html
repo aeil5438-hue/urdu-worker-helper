@@ -234,6 +234,15 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
 .autoopen-help{margin:2px 0 10px;padding:12px 14px;border-radius:14px;background:#f4ebd4;border:1px solid #e8dcc0;font-size:calc(11.5px*var(--fs));line-height:1.6;color:#6e7e70;word-break:keep-all}
 .link-btn{margin-top:8px;min-height:38px;padding:0 14px;border-radius:12px;background:var(--green-1);color:var(--cream);font-size:calc(12px*var(--fs));font-weight:700}
 .ghost-danger{margin-top:12px;width:100%;min-height:44px;border-radius:14px;border:1px solid #e3c1b0;color:#9c4a32;font-size:calc(12.5px*var(--fs));font-weight:700;background:#fbf0e4}
+.share-opt{width:100%;display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:16px;border:1px solid #e6d4b0;background:#fffef7;text-align:left}
+.share-opt+.share-opt{margin-top:10px}
+.share-opt:active{transform:scale(.99)}
+.share-ic{width:38px;height:38px;border-radius:12px;flex:none;display:grid;place-items:center;background:var(--green-1);color:var(--cream)}
+.share-ic .ic{width:17px;height:17px}
+.share-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.share-tt b{font-size:calc(14px*var(--fs));font-weight:700;color:var(--green-1);letter-spacing:-.01em}
+.share-tt small{font-size:calc(11.5px*var(--fs));font-weight:500;color:#7f8a7a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.share-go{width:16px;height:16px;flex:none;color:#a2835c}
 
 /* forms */
 .tabs{margin-bottom:14px}
@@ -290,7 +299,7 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
 <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></symbol>
 <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol>
-<symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/></symbol>
 <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
@@ -353,7 +362,7 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
       <button class="dock-btn on" id="dockList" type="button"><svg class="ic"><use href="#i-list"/></svg><span>체크리스트</span></button>
       <button class="dock-btn" id="dockFont" type="button"><span class="aa">Aa</span><span>글씨 크기</span></button>
       <button class="dock-btn" id="dockTheme" type="button"><svg class="ic"><use href="#i-moon"/></svg><span>테마</span></button>
-      <button class="dock-btn" id="dockSend" type="button"><svg class="ic"><use href="#i-send"/></svg><span>단톡방 보내기</span></button>
+      <button class="dock-btn" id="dockSend" type="button"><svg class="ic"><use href="#i-share"/></svg><span>공유하기</span></button>
     </nav>
   </div>
 </div>
@@ -446,16 +455,33 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
       <div class="fld"><label for="edMemoTitle">제목</label><input id="edMemoTitle" type="text"></div>
       <div class="fld"><label for="edMemoLabel">라벨</label><input id="edMemoLabel" type="text" maxlength="14"></div>
       <div class="fld"><label for="edMemoBody">내용</label><textarea id="edMemoBody" rows="5"></textarea></div>
-      <div class="btn-row"><button class="btn btn-wood" id="edMemoSend" type="button"><svg class="ic"><use href="#i-send"/></svg>단톡방 보내기</button></div>
+      <div class="btn-row"><button class="btn btn-wood" id="edMemoSend" type="button"><svg class="ic"><use href="#i-share"/></svg>공유하기</button></div>
       <div class="btn-row two"><button class="btn btn-danger" id="edMemoDelete" type="button"><svg class="ic"><use href="#i-trash"/></svg>삭제</button><button class="btn btn-primary" type="submit">저장</button></div>
     </form>
+  </div>
+
+  <!-- 공유하기 시트 -->
+  <div class="sheet" id="sheetShare" role="dialog" aria-label="공유하기" hidden>
+    <div class="sheet-grip"></div>
+    <div class="sheet-head"><h3>공유하기</h3><button class="sheet-close" data-close type="button" aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <button class="share-opt" id="shareChecklist" type="button">
+      <span class="share-ic"><svg class="ic"><use href="#i-list"/></svg></span>
+      <span class="share-tt"><b>오늘 체크리스트 공유</b><small id="shareChecklistSub">체크리스트</small></span>
+      <svg class="ic share-go"><use href="#i-share"/></svg>
+    </button>
+    <button class="share-opt" id="shareMemo" type="button">
+      <span class="share-ic"><svg class="ic"><use href="#i-note"/></svg></span>
+      <span class="share-tt"><b>메모 공유</b><small id="shareMemoSub">메모</small></span>
+      <svg class="ic share-go"><use href="#i-share"/></svg>
+    </button>
+    <p class="set-note">카카오톡·문자·메시지 등 원하는 앱으로 바로 보내거나 복사할 수 있어요.</p>
   </div>
 </div>
 
 <!-- 확인 대화상자 -->
 <div class="dlg-wrap" id="dlgWrap" hidden>
   <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgTitle">
-    <div class="dlg-ic" id="dlgIc"><svg class="ic"><use href="#i-send"/></svg></div>
+    <div class="dlg-ic" id="dlgIc"><svg class="ic"><use href="#i-check"/></svg></div>
     <h4 id="dlgTitle">확인</h4>
     <p id="dlgMsg"></p>
     <div class="btn-row"><button class="btn btn-ghost" id="dlgCancel" type="button">취소</button><button class="btn btn-primary" id="dlgOk" type="button">확인</button></div>
@@ -469,9 +495,6 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
   'use strict';
 
   var STORE_KEY = 'woodmemo.v1';
-  var TEAM_URL = 'https://kikteidabgqpozhoueex.supabase.co/rest/v1/rpc/team_send';
-  var TEAM_KEY = 'sb_publishable_nT4gC8trz-DrqTnlsyZZRg_CzuOc7cW';
-  var ROOM_KEY = 'bomin-muse-pickle-4q7x';
   var WEEKDAYS = ['일','월','화','수','목','금','토'];
 
   function $(id){ return document.getElementById(id); }
@@ -578,7 +601,7 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
   }
 
   /* ── RN bridge (hardware back) ── */
-  var SHEET_IDS = ['sheetSettings','sheetAdd','sheetEditTodo','sheetEditMemo'];
+  var SHEET_IDS = ['sheetSettings','sheetAdd','sheetEditTodo','sheetEditMemo','sheetShare'];
   function notifySheet(){
     try {
       var open = !$('overlay').hidden || !$('dlgWrap').hidden;
@@ -596,7 +619,7 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
     $('dlgOk').textContent = opts.ok || '확인';
     $('dlgCancel').textContent = opts.cancel || '취소';
     $('dlgOk').className = 'btn ' + (opts.danger ? 'btn-danger' : 'btn-primary');
-    $('dlgIc').innerHTML = '<svg class="ic"><use href="#' + (opts.icon || 'i-send') + '"/></svg>';
+    $('dlgIc').innerHTML = '<svg class="ic"><use href="#' + (opts.icon || 'i-check') + '"/></svg>';
     dlgOkCb = opts.onOk || null;
     $('dlgWrap').hidden = false;
     notifySheet();
@@ -699,7 +722,7 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
           '<div class="note-top">' +
             '<span class="pin-chip"><svg class="ic"><use href="#i-pin"/></svg></span>' +
             '<span class="note-label">' + esc(m.label || '메모') + '</span>' +
-            (sel ? '<span class="sel-tag">보낼 메모</span>' : '') +
+            (sel ? '<span class="sel-tag">공유할 메모</span>' : '') +
             '<button class="more" type="button" data-act="edit-memo" aria-label="더보기"><svg class="ic"><use href="#i-more"/></svg></button>' +
           '</div>' +
           '<h2>' + esc(title) + '</h2>' +
@@ -850,9 +873,11 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
   $('edMemoSend').addEventListener('click', function(){
     var m = state.memos.filter(function(x){ return x.id === editingMemoId; })[0];
     if (!m) return;
-    state.selectedMemoId = m.id; saveState(); renderAll();
+    var data = buildMemoShare({ title: $('edMemoTitle').value.trim(), body: $('edMemoBody').value.replace(/\s+$/,'') });
+    if (!data) { toast('공유할 메모 내용이 없어요'); return; }
+    if (state.selectedMemoId !== m.id) { state.selectedMemoId = m.id; saveState(); renderAll(); }
     closeSheet();
-    confirmSendMemo(m);
+    shareViaSystem(data.title, data.text);
   });
 
   /* ── add sheet ── */
@@ -1051,60 +1076,116 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
     saveState(); applySettings();
     toast('테마 · ' + (state.settings.theme === 'bright' ? '살짝 밝기' : '기본'));
   });
-  $('dockSend').addEventListener('click', function(){
-    var memo = state.memos.filter(function(m){ return m.id === state.selectedMemoId; })[0] || state.memos[0];
-    if (!memo) { toast('보낼 메모가 없어요'); return; }
-    confirmSendMemo(memo);
-  });
+  $('dockSend').addEventListener('click', function(){ openShareSheet(); });
 
-  /* ── 단톡방 보내기 (버튼 + 확인을 눌렀을 때만) ── */
-  function memoToMessage(m){
-    var title = m.title || (m.body ? m.body.split('\n')[0] : '');
-    var out = '[메모] ' + title;
-    if (m.body && m.body.trim() && m.body.trim() !== title.trim()) out += '\n' + m.body.trim();
-    if (m.label && m.label !== '메모') out += '\n#' + m.label;
-    return out.slice(0, 3900);
+  /* ── 공유하기 (카톡·메신저 등 시스템 공유 시트 / 브라우저는 공유 API 또는 복사) ── */
+  function getShareMemo(){
+    var m = null;
+    if (state.selectedMemoId) m = state.memos.filter(function(x){ return x.id === state.selectedMemoId; })[0] || null;
+    if (!m && state.memos.length) m = state.memos[0];
+    return m || null;
   }
-  function confirmSendMemo(m){
-    var title = m.title || (m.body ? m.body.split('\n')[0] : '메모');
-    showConfirm({
-      title: '단톡방으로 보내기',
-      msg: '「' + title + '」 메모를 보민·뮤즈·피클 단톡방에 보낼까요?',
-      ok: '보내기', cancel: '취소', icon: 'i-send',
-      onOk: function(){ sendToTeam(m); }
+  function buildChecklistShare(){
+    if (!state.todos.length) return null;
+    var done = state.todos.filter(function(t){ return t.done; }).length;
+    var title = '오늘 꼭 할 일 · ' + todayLabel();
+    var lines = [title, '체크리스트 (' + done + '/' + state.todos.length + ' 완료)', ''];
+    state.todos.forEach(function(t){
+      var line = (t.done ? '☑ ' : '☐ ') + t.text;
+      if (t.sub) line += ' — ' + t.sub;
+      var timeTxt = fmtTimeStr(t.time);
+      if (timeTxt) line += ' (' + timeTxt + ')';
+      lines.push(line);
     });
+    return { title: title, text: lines.join('\n') };
   }
-  function sendToTeam(m){
-    if (navigator.onLine === false) { toast('인터넷에 연결돼 있지 않아요'); return; }
-    toast('단톡방으로 보내는 중…');
-    var body = JSON.stringify({
-      p_key: ROOM_KEY, p_sender: 'bomin', p_message: memoToMessage(m), p_app_tag: '일반', p_msg_type: 'chat'
-    });
-    var ctrl = null, timer = null;
-    try {
-      ctrl = new AbortController();
-      timer = setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, 12000);
-      fetch(TEAM_URL, {
-        method: 'POST',
-        headers: { 'apikey': TEAM_KEY, 'Authorization': 'Bearer ' + TEAM_KEY, 'Content-Type': 'application/json' },
-        body: body,
-        signal: ctrl.signal
-      }).then(function(res){
-        if (!res.ok) throw new Error('http ' + res.status);
-        return res.json();
-      }).then(function(data){
-        if (timer) clearTimeout(timer);
-        if (data && data.ok) toast('단톡방에 보냈어요');
-        else toast('보내지 못했어요. 다시 시도해 주세요');
-      }).catch(function(){
-        if (timer) clearTimeout(timer);
-        toast('보내지 못했어요. 인터넷 연결을 확인해 주세요');
-      });
-    } catch (e) {
-      if (timer) clearTimeout(timer);
-      toast('보내지 못했어요. 다시 시도해 주세요');
+  function buildMemoShare(m){
+    if (!m) return null;
+    var title = String(m.title || '').trim();
+    var body = String(m.body || '').replace(/\s+$/, '');
+    if (!title && !body.trim()) return null;
+    if (!title) {
+      title = body.split('\n')[0].trim();
+      return { title: title, text: body.trim() };
     }
+    var text = title;
+    if (body.trim() && body.trim() !== title.trim()) text += '\n\n' + body;
+    return { title: title, text: text };
   }
+  function renderShareSheet(){
+    var total = state.todos.length;
+    var done = state.todos.filter(function(t){ return t.done; }).length;
+    $('shareChecklistSub').textContent = total ? ('할 일 ' + total + '개 · ' + done + '개 완료') : '공유할 체크리스트가 없어요';
+    var memo = getShareMemo();
+    $('shareMemoSub').textContent = memo ? (memo.title || (memo.body ? memo.body.split('\n')[0] : '제목 없는 메모')) : '공유할 메모가 없어요';
+  }
+  function openShareSheet(){
+    renderShareSheet();
+    openSheet('sheetShare');
+  }
+  function shareViaSystem(title, text){
+    if (!text) return;
+    try {
+      if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
+        window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'share', title: title, text: text }));
+        return;
+      }
+    } catch (e) {}
+    if (navigator.share) {
+      try {
+        var res = navigator.share({ title: title, text: text });
+        if (res && typeof res.then === 'function') {
+          res.then(function(){}).catch(function(err){
+            if (err && err.name === 'AbortError') return;
+            copyShareText(text);
+          });
+        }
+        return;
+      } catch (e) {
+        copyShareText(text);
+        return;
+      }
+    }
+    copyShareText(text);
+  }
+  function copyShareText(text){
+    function done(){ toast('메모를 복사했어요'); }
+    function fallback(){
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus(); ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        if (ok) done(); else toast('복사하지 못했어요. 길게 눌러 직접 복사해 주세요');
+      } catch (e) {
+        toast('복사하지 못했어요. 길게 눌러 직접 복사해 주세요');
+      }
+    }
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(done).catch(fallback);
+      } else {
+        fallback();
+      }
+    } catch (e) { fallback(); }
+  }
+  $('shareChecklist').addEventListener('click', function(){
+    var data = buildChecklistShare();
+    if (!data) { toast('공유할 체크리스트가 없어요'); return; }
+    closeSheet();
+    shareViaSystem(data.title, data.text);
+  });
+  $('shareMemo').addEventListener('click', function(){
+    var data = buildMemoShare(getShareMemo());
+    if (!data) { toast('공유할 메모가 없어요'); return; }
+    closeSheet();
+    shareViaSystem(data.title, data.text);
+  });
 
   /* hardware back from RN */
   window.__memoBack = function(){

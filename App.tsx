@@ -7,6 +7,7 @@ import {
   NativeModules,
   PermissionsAndroid,
   Platform,
+  Share,
   StatusBar,
   StyleSheet,
   Text,
@@ -136,6 +137,13 @@ function Root() {
           sheetOpen.current = !!data.open;
           return;
         }
+        if (data && data.type === 'share') {
+          const title = typeof data.title === 'string' && data.title ? data.title : '우드 메모';
+          const text = typeof data.text === 'string' ? data.text : '';
+          if (!text) return;
+          Share.share({ title, message: text }).catch(() => {});
+          return;
+        }
         if (data && data.type === 'autoOpen') {
           if (data.action === 'get') {
             refreshAutoOpen();
@@ -157,7 +165,7 @@ function Root() {
 
   /**
    * 앱 안의 페이지(https://woodmemo.local)만 WebView에서 열고, 바깥 주소는 기본 앱으로 넘깁니다.
-   * 이 앱은 바깥 링크가 없고, 단톡방 보내기도 페이지만의 fetch로 처리합니다.
+   * 이 앱은 바깥 링크가 없고, 공유하기는 WebView 메시지로 시스템 공유 시트를 엽니다.
    */
   const onShouldStartLoadWithRequest = useCallback((req: { url: string }) => {
     const url = req.url || '';
