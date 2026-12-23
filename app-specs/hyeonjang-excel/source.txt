@@ -1,7 +1,7 @@
-현장엑셀 (hyeonjang-excel) v2 / 토스 20261218-6 — 토스 앱인토스 미니앱 소스 원문
-기준: 2026-12-18 20:10 KST 정식 출시 20261218-6 / 2026-12-20 08:20 KST 공개
-아래 15개 파일을 순서대로 이어 붙인 것입니다.
-비밀값(Gemini API 키·서비스 롤 키·개인 토큰) 0건. Supabase publishable key와 프로젝트 ref만 [REDACTED] 처리했습니다.
+현장엑셀 (hyeonjang-excel) v5 / 토스 20261223-9 — 토스 앱인토스 미니앱 소스 원문
+기준: 2026-12-23 17:43 KST 정식 출시 20261223-9 / 2026-12-23 18:00 KST 공개
+아래 21개 파일을 순서대로 이어 붙인 것입니다.
+비밀값(AI API 키·서비스 롤 키·개인 토큰) 0건. Supabase publishable key와 프로젝트 ref는 [REDACTED], Edge Function 환경변수 이름은 [REDACTED_ENV_KEY_NAME] 처리했습니다.
 
 ================================================================================
 FILE: index.html  (422 bytes)
@@ -72,8 +72,8 @@ createRoot(document.getElementById('root')).render(
 );
 
 ================================================================================
-FILE: src/App.jsx  (50,971 bytes)
-전체 UI (수식 도우미 · 내 엑셀 고쳐 보내기)
+FILE: src/App.jsx  (98,033 bytes)
+전체 UI (수식 도우미 · 내 엑셀 사진으로 고치기)
 ================================================================================
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -84,15 +84,25 @@ import {
   generateFormula, recalcResult, describeRequest, legacyFor, breakdown, googleFormula, COL_OPTIONS,
 } from './lib/formula.js';
 import {
-  applyRuleEdit, cloneTable, parsePasted, templateTable, toTSV,
+  cloneTable, parsePasted, templateTable, toTSV,
 } from './lib/table.js';
 import { callFieldAI } from './lib/ai.js';
-import { exportXlsx } from './lib/xlsxExport.js';
-import { resizeImageToJpeg, dataUrlToImagePayload, readFileAsDataUrl } from './lib/image.js';
 import {
-  storeGet, storeSet, copyText, readClipboard, shareText, pickPhotoFromAlbum, startSpeech,
+  buildExportPayload, shareOrSaveBlob, buildMailMeta,
+} from './lib/xlsxExport.js';
+import { analyzeXlsx } from './lib/xlsxPatch.js';
+import { diffTables, shiftMerges } from './lib/tableDiff.js';
+import { planRuleEdit } from './lib/editPlanner.js';
+import { formulaDisplay } from './lib/formulaValue.js';
+import { resizeImageToJpeg, dataUrlToImagePayload, readFileAsDataUrl } from './lib/image.js';
+import { parseVoiceCommand } from './lib/voiceCommand.js';
+import {
+  storeGet, storeSet, copyText, readClipboard, shareText, pickPhotoFromAlbum, startSpeech, startSpeechSession,
 } from './lib/storage.js';
 import { trackEvent } from './lib/analytics.js';
+
+const SHEET_STEPS = [[1, '불러오기'], [2, '고치기'], [3, '받기·공유']];
+const KEYBOARD_MIC_GUIDE = '키보드 왼쪽 아래 🎤 버튼을 눌러 말씀해 주세요';
 
 const TABS = [
   ['make', '만들기'],
@@ -201,14 +211,205 @@ function ConsentModal({ onAnswer }) {
       <div className="modalCard">
         <h2 id="consentTitle">무료 AI 기능을 쓰기 전에 확인해 주세요</h2>
         <ul className="consentList">
-          <li>사진·표·문장이 <strong>무료 AI(Google Gemini)</strong>로 전송되어 표 읽기·표 수정·수식 만들기를 도와줘요.</li>
+          <li>사진 표 읽기, 규칙으로 못 알아듣는 표 수정, 복잡한 수식 만들기는 <strong>무료 AI(Google Gemini)</strong>가 도와줘요. AI로 전송되는 것은 <strong>표 사진, 표의 글자(표 내용), 요청 문장</strong>뿐이에요.</li>
+          <li><strong>원본 엑셀 파일(.xlsx) 자체는 서버로 보내지 않고</strong>, 수정본도 이 기기에서 만들어요. 이 앱 서버에는 사진·표·요청 내용을 저장하지 않아요(하루 사용량 집계용 기기 ID·날짜만 기록).</li>
           <li><strong>회사 기밀, 개인정보(주민번호·전화번호·계좌번호 등), 민감정보는 가리고 올려 주세요.</strong> 사진 속 해당 부분은 가리거나 지운 뒤 올려 주세요.</li>
-          <li>무료 운영을 위해 <strong>하루 전체 100건, 기기당 10건</strong>으로 제한돼요. 한도를 넘으면 다음 날 다시 쓸 수 있어요.</li>
-          <li>AI 결과는 틀릴 수 있으니 <strong>꼭 확인한 뒤</strong> 사용해 주세요.</li>
+          <li>무료 운영을 위해 <strong>하루 전체 100건, 기기당 10건</strong>으로 제한돼요. 규칙으로 처리되는 수정은 AI 횟수를 쓰지 않아요. 한도를 넘으면 다음 날 다시 쓸 수 있어요.</li>
+          <li>AI 결과는 틀릴 수 있으니 <strong>미리보기로 바뀐 칸을 확인한 뒤</strong> 적용해 주세요.</li>
         </ul>
         <div className="modalActions">
           <button type="button" className="ghost" onClick={() => onAnswer(false)}>취소</button>
           <button type="button" className="primary" onClick={() => onAnswer(true)}>동의하고 계속</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- v5: 원본 사진·원본 값과 바뀐 칸 비교 ---------------- */
+
+function ChangeCompare({ changeInfo, sourcePhoto }) {
+  const changes = changeInfo.changes || [];
+  const shown = changes.slice(0, 8);
+  const rest = changes.length - shown.length;
+  return (
+    <div className="compareCard" role="region" aria-label="원본과 바뀐 칸 비교">
+      <div className="row between">
+        <strong>🔍 원본과 바뀐 칸 비교</strong>
+        <span className="changeCount">고친 칸 {changeInfo.count}개</span>
+      </div>
+      {sourcePhoto ? (
+        <details className="origPhoto">
+          <summary>📷 원본 사진 보기</summary>
+          <img src={sourcePhoto} alt="불러온 원본 표 사진" />
+        </details>
+      ) : (
+        <p className="fineTip">불러온 원본 표의 값과 지금 표를 칸 단위로 비교했어요.</p>
+      )}
+      {changes.length ? (
+        <ul className="diffList">
+          {shown.map((c, i) => (
+            <li key={`${c.addr}-${i}`}>
+              <b className="diffAddr">{c.addr}</b>
+              <span className="diffHead">{c.header}</span>
+              <span className="diffVal">
+                {c.kind === 'insert' ? '새 칸' : (c.before === '' ? '(빈 칸)' : c.before)}
+                <i aria-hidden="true">→</i>
+                <strong>{c.after === '' ? '(비움)' : c.after}</strong>
+              </span>
+            </li>
+          ))}
+          {rest > 0 && <li className="diffMore">외 {rest}칸 더 바뀌었어요</li>}
+        </ul>
+      ) : (
+        <p className="fineTip noChange">아직 바뀐 칸이 없어요. 칸을 직접 고치거나 말로 고쳐 보세요.</p>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- v3: 변경 미리보기 · 되묻기 모달 ---------------- */
+
+function DiffPreviewModal({ preview, onCancel, onApply }) {
+  const shown = preview.changes.slice(0, 30);
+  const rest = preview.changes.length - shown.length;
+  return (
+    <div className="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="diffTitle">
+      <div className="modalCard diffCard">
+        <h2 id="diffTitle">변경 미리보기</h2>
+        <p className="diffSummary">
+          적용 전에 바뀌는 칸을 확인하세요. <strong>{preview.changes.length}칸</strong>이 바뀌어요.
+          {preview.insertCount > 0 && <span className="diffTag">+행 {preview.insertCount}개 추가</span>}
+          {preview.deleteCount > 0 && <span className="diffTag del">−행 {preview.deleteCount}개 삭제</span>}
+        </p>
+        {preview.ai && <p className="aiNote">🤖 AI가 제안한 수정이에요. 원본 값과 꼭 비교해 보세요.</p>}
+        <div className="diffList">
+          {shown.map((c, idx) => (
+            <div className="diffRow" key={`${c.addr}-${idx}`}>
+              <div className="diffAddr">
+                <span className="diffCell">{c.addr}</span>
+                <span className="diffCol">{c.header}</span>
+                {c.kind === 'insert' && <span className="diffKind ins">새 행</span>}
+                {c.kind === 'header' && <span className="diffKind">열 이름</span>}
+              </div>
+              <div className="diffValues">
+                <span className="diffBefore" title="원본 값">{c.before === '' ? '(빈칸)' : c.before}</span>
+                <span className="diffArrow" aria-hidden="true">→</span>
+                <span className="diffAfter" title="수정 값">{c.after === '' ? '(지움)' : c.after}</span>
+              </div>
+            </div>
+          ))}
+          {rest > 0 && <p className="fineTip">외 {rest}칸 더 바뀌어요.</p>}
+        </div>
+        <p className="fineTip">
+          {preview.hasOriginal
+            ? '원본 파일은 그대로 두고, 적용한 뒤 새 수정본 파일(.xlsx)을 만들어요.'
+            : '적용을 누르면 표에 반영돼요.'}
+          {preview.note ? ` · ${preview.note}` : ''}
+        </p>
+        <div className="modalActions">
+          <button type="button" className="ghost" onClick={onCancel}>취소</button>
+          <button type="button" className="primary" onClick={onApply}>이대로 적용</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- v4: 음성 인식 확인 게이트(하단 시트) ---------------- */
+
+function VoiceGateSheet({ table, text, onText, onCancel, onRetry, onApply }) {
+  const parsed = useMemo(() => parseVoiceCommand(table, text), [table, text]);
+  const s = parsed.summary;
+  const hasText = Boolean(String(text || '').trim());
+  const statusText = s.status === 'ok'
+    ? '규칙으로 알아들었어요. [적용]을 누르면 표에 반영돼요.'
+    : s.status === 'ambiguous'
+      ? '조금 더 확인이 필요해요. [적용]을 누르면 빠진 내용을 물어봐요.'
+      : '규칙으로는 못 알아챘어요. [적용]을 누르면 무료 AI로 시도해요.';
+  return (
+    <section className="voiceGate" role="dialog" aria-modal="false" aria-labelledby="voiceGateTitle">
+      <div className="vgHandle" aria-hidden="true" />
+      <div className="vgHead">
+        <h2 id="voiceGateTitle">🎤 음성 인식 결과 확인</h2>
+        <button type="button" className="vgClose" onClick={onCancel} aria-label="음성 확인 닫기">✕</button>
+      </div>
+      <label className="vgLabel" htmlFor="voiceGateText">① 인식된 문장 — 틀린 부분은 직접 고칠 수 있어요</label>
+      <textarea
+        id="voiceGateText"
+        className="vgText"
+        value={text}
+        rows={2}
+        onChange={(e) => onText(e.target.value)}
+        aria-label="인식된 문장 수정"
+      />
+      {parsed.corrected && (
+        <p className="vgNorm">🔧 보정된 문장: <strong>{parsed.normalized}</strong></p>
+      )}
+      <div className="vgParsed" aria-label="파싱된 내용">
+        <div className="vgTile"><span className="vgTileLabel">품목</span><span className="vgTileValue">{s.item}</span></div>
+        <div className="vgTile"><span className="vgTileLabel">수량</span><span className="vgTileValue">{s.qty}</span></div>
+        <div className="vgTile"><span className="vgTileLabel">셀</span><span className="vgTileValue">{s.cell}</span></div>
+      </div>
+      <div className={`vgChange ${s.status === 'ok' && s.kind !== 'noop' ? 'ok' : 'warn'}`}>
+        <span className="vgChangeLabel">변경 전 → 후</span>
+        <span className="vgChangeValue">{s.change}</span>
+      </div>
+      {s.question && <p className="vgQuestion">❓ {s.question}</p>}
+      {s.changes && s.changes.length > 1 && (
+        <div className="vgChangeList" aria-label="바뀌는 칸 목록">
+          {s.changes.slice(0, 5).map((c, i) => (
+            <div className="vgChangeRow" key={`${c.addr}-${i}`}>
+              <span className="vgAddr">{c.addr}</span>
+              <span className="vgCol">{c.header}</span>
+              <span className="vgBefore">{c.before === '' ? '(빈칸)' : c.before}</span>
+              <span aria-hidden="true">→</span>
+              <span className="vgAfter">{c.after === '' ? '(지움)' : c.after}</span>
+            </div>
+          ))}
+          {s.changes.length > 5 && <p className="fineTip">외 {s.changes.length - 5}칸 더 바뀌어요.</p>}
+        </div>
+      )}
+      <p className={`vgStatus ${s.status}`}>{statusText}</p>
+      <div className="vgActions">
+        <button type="button" className="ghost" onClick={onCancel}>취소</button>
+        <button type="button" className="ghost" onClick={onRetry}>다시 말하기</button>
+        <button type="button" className="primary" onClick={onApply} disabled={!hasText}>적용</button>
+      </div>
+    </section>
+  );
+}
+
+function AskModal({ pending, text, error, busy, onText, onAnswer, onCancel }) {
+  const { ask } = pending;
+  return (
+    <div className="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="askTitle">
+      <div className="modalCard askCard">
+        <h2 id="askTitle">{ask.title || '조금 더 알려 주세요'}</h2>
+        <p className="askQuestion">{ask.question}</p>
+        {ask.options && ask.options.length > 0 && (
+          <div className="askOptions">
+            {ask.options.map((o) => (
+              <button type="button" key={String(o.value)} className="chip askOption" onClick={() => onAnswer(o.value)} disabled={busy}>{o.label}</button>
+            ))}
+          </div>
+        )}
+        {ask.allowInput && (
+          <div className="askInputRow">
+            <input
+              value={text}
+              inputMode={ask.inputMode || 'text'}
+              onChange={(e) => onText(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter' && !busy) onAnswer(text); }}
+              placeholder={ask.inputPlaceholder || '직접 입력'}
+              aria-label={ask.inputLabel || '답 입력'}
+            />
+            <button type="button" className="primary" onClick={() => onAnswer(text)} disabled={busy}>확인</button>
+          </div>
+        )}
+        {error && <p className="errorNote">{error}</p>}
+        <div className="modalActions">
+          <button type="button" className="ghost" onClick={onCancel} disabled={busy}>취소</button>
         </div>
       </div>
     </div>
@@ -251,6 +452,7 @@ export default function App() {
   const [editBusy, setEditBusy] = useState(false);
   const [tableAiError, setTableAiError] = useState('');
   const [ocrPreview, setOcrPreview] = useState(null);
+  const [sourcePhoto, setSourcePhoto] = useState(null); // v5: OCR에 쓴 원본 표 사진
   const [ocrBusy, setOcrBusy] = useState(false);
   const [exportBusy, setExportBusy] = useState(false);
   const [showPaste, setShowPaste] = useState(false);
@@ -259,8 +461,41 @@ export default function App() {
   const fileInputRef = useRef(null);
   const speechRef = useRef(null);
 
+  // v3: 원본 .xlsx 양식 보존 모드
+  const [originalFile, setOriginalFile] = useState(null);
+  const [xlsxBusy, setXlsxBusy] = useState(false);
+  const xlsxInputRef = useRef(null);
+
+  // v3: 변경 미리보기 · 모호한 명령 되묻기
+  const [pendingPreview, setPendingPreview] = useState(null);
+  const [pendingAsk, setPendingAsk] = useState(null);
+  const [askText, setAskText] = useState('');
+  const [askError, setAskError] = useState('');
+  const [askBusy, setAskBusy] = useState(false);
+
+  // v3: 메일·공유 원스톱 결과
+  const [exportResult, setExportResult] = useState(null);
+  const [reshareBusy, setReshareBusy] = useState(false);
+  const [editingCell, setEditingCell] = useState(null);
+
+  // v4: 상단 고정 3단계 스텝 바 · 표 안전망(되돌리기/바뀐 셀만 보기) · 음성 확인 게이트
+  const [sheetStep, setSheetStep] = useState(1); // 1 불러오기 / 2 고치기 / 3 받기·공유
+  const [baselineTable, setBaselineTable] = useState(null);
+  const [showChangedOnly, setShowChangedOnly] = useState(false);
+  const [voiceState, setVoiceState] = useState('idle'); // idle | listening
+  const [voiceLive, setVoiceLive] = useState('');
+  const [voiceFallback, setVoiceFallback] = useState('');
+  const [voiceGate, setVoiceGate] = useState(null); // { raw, text }
+  const tableRef = useRef(null);
+  const editInputRef = useRef(null);
+  const editBoxRef = useRef(null);
+  const voiceSessionRef = useRef(null);
+  const voiceLiveRef = useRef('');
+
   // 오류 해결 탭
   const [errorInput, setErrorInput] = useState('');
+
+  useEffect(() => { tableRef.current = table; }, [table]);
 
   const showToast = useCallback((msg) => {
     if (!msg) return;
@@ -292,11 +527,17 @@ export default function App() {
     try { window.scrollTo(0, 0); } catch { /* ignore */ }
   }, []);
 
+  // v4: 상단 3단계 스텝 바 이동
+  const goSheetStep = useCallback((n) => {
+    setSheetStep(n);
+    try { window.scrollTo(0, 0); } catch { /* ignore */ }
+  }, []);
+
   const toggleWork = () => {
     const next = !workMode;
     setWorkMode(next);
     storeSet('hj_work', next ? '1' : '0');
-    showToast(next ? '어두운 디자인으로 바꿨어요' : '밝은 디자인으로 바꿨어요');
+    showToast(next ? '작업복 모드로 바꿨어요 (고대비·큰 글씨)' : '기본 모드로 바꿨어요 (화이트·블루)');
   };
 
   const askConsent = useCallback(async () => {
@@ -455,44 +696,231 @@ export default function App() {
 
   /* ---------- 표 ---------- */
 
-  const applyTableChange = useCallback((newTable, note, opts = {}) => {
-    setTable((prev) => {
-      if (prev) setUndoStack((s) => [...s.slice(-9), cloneTable(prev)]);
-      return newTable;
+  // v3: 원본 .xlsx 열기 — 원본 바이트는 메모리에만 보관하고 수정 시 패치 사본을 만든다
+  const onXlsxPicked = async (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    ev.target.value = '';
+    if (!file) return;
+    const lower = String(file.name || '').toLowerCase();
+    if (!lower.endsWith('.xlsx')) {
+      showToast('.xlsx 엑셀 파일만 열 수 있어요. (xls는 엑셀에서 .xlsx로 저장해 주세요)');
+      return;
+    }
+    setXlsxBusy(true);
+    try {
+      const buf = await file.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      const analyzed = analyzeXlsx(bytes, file.name);
+      const first = analyzed.sheets.find((s) => !s.hidden && s.table.rows.length > 0)
+        || analyzed.sheets.find((s) => !s.hidden)
+        || analyzed.sheets[0];
+      if (!first) throw new Error('empty_workbook');
+      const snapshots = {};
+      for (const s of analyzed.sheets) snapshots[s.name] = cloneTable(s.table);
+      const orig = {
+        fileName: file.name,
+        bytes,
+        sheets: analyzed.sheets,
+        sheetMap: Object.fromEntries(analyzed.sheets.map((s) => [s.name, s])),
+        snapshots,
+        stats: analyzed.stats,
+        size: analyzed.size,
+      };
+      const loaded = cloneTable(first.table);
+      setOriginalFile(orig);
+      setSourcePhoto(null);
+      setUndoStack([]);
+      setOcrPreview(null);
+      setShowPaste(false);
+      setPendingPreview(null);
+      setPendingAsk(null);
+      setExportResult(null);
+      setBaselineTable(cloneTable(loaded));
+      setShowChangedOnly(false);
+      setVoiceGate(null);
+      setVoiceFallback('');
+      setVoiceState('idle');
+      tableRef.current = loaded;
+      setTable(loaded);
+      setTableNote(`원본 ‘${file.name}’을(를) 열었어요. 원본 파일은 그대로 두고, 바뀐 칸만 패치해 새 수정본을 만들어요.`);
+      setLastEditAI(false);
+      setTableAiError('');
+      setCat('sheet');
+      setSheetStep(2);
+      try { window.scrollTo(0, 0); } catch { /* ignore */ }
+      trackEvent('xlsx_opened', { sheets: analyzed.sheets.length });
+      showToast(`엑셀 파일을 열었어요 · 시트 ${analyzed.sheets.length}개 · 원본 양식 보존 모드`);
+    } catch {
+      showToast('엑셀 파일을 열지 못했어요. .xlsx 파일인지 확인해 주세요.');
+    } finally {
+      setXlsxBusy(false);
+    }
+  };
+
+  const switchSheet = (name) => {
+    if (!originalFile || !table || name === table.sheetName) return;
+    const info = originalFile.sheetMap[name];
+    if (!info) return;
+    const next = cloneTable(originalFile.snapshots[name]);
+    setSourcePhoto(null);
+    setUndoStack([]);
+    setBaselineTable(cloneTable(next));
+    setShowChangedOnly(false);
+    setVoiceGate(null);
+    setVoiceFallback('');
+    tableRef.current = next;
+    setTable(next);
+    setTableNote(`‘${name}’ 시트를 불러왔어요. 원본은 그대로고, 다른 시트에 하던 수정은 저장되지 않아요.`);
+    setLastEditAI(false);
+    setTableAiError('');
+    setExportResult(null);
+    setPendingPreview(null);
+    setPendingAsk(null);
+    showToast(`‘${name}’ 시트로 바꿨어요`);
+  };
+
+  // v3: 적용 전 변경 셀 미리보기
+  const beginPreview = useCallback((newTable, note, opts = {}) => {
+    if (!table) return;
+    const diff = diffTables(table, newTable);
+    if (!diff.hasChanges) {
+      showToast('바뀐 칸이 없어요. 지시를 다듬어 다시 말해 주세요.');
+      return;
+    }
+    setPendingPreview({
+      newTable,
+      note: note || '',
+      ai: Boolean(opts.ai),
+      hasOriginal: Boolean(originalFile && table.source === 'xlsx'),
+      changes: diff.changes,
+      insertCount: diff.insertRows.length,
+      deleteCount: diff.deleteRows.length,
+      insertOps: diff.insertRows,
+      deleteOps: diff.deleteRows,
     });
+  }, [table, originalFile, showToast]);
+
+  const cancelPreview = () => {
+    setPendingPreview(null);
+    showToast('적용하지 않았어요. 표는 그대로예요.');
+  };
+
+  const startPreviewFromPlan = (plan) => {
+    beginPreview(plan.table, plan.note, { source: 'rule' });
+  };
+
+  const applyPendingPreview = () => {
+    if (!pendingPreview) return;
+    const { newTable, note, ai, changes, insertOps, deleteOps } = pendingPreview;
+    const needsMergeShift = table && Array.isArray(table.merges) && ((insertOps && insertOps.length) || (deleteOps && deleteOps.length));
+    const nextTable = needsMergeShift
+      ? { ...newTable, merges: shiftMerges(table.merges, { insertRows: insertOps, deleteRows: deleteOps }) }
+      : newTable;
+    applyTableChange(nextTable, note, { ai });
+    setPendingPreview(null);
+    setEditInput('');
+    showToast(ai ? 'AI 수정을 적용했어요. 3단계에서 고친 파일을 받아 보세요.' : '표에 적용했어요. 3단계에서 고친 파일을 받아 보세요.');
+    trackEvent('edit_applied', { source: ai ? 'ai' : 'rule', cells: changes.length });
+  };
+
+  // v3: 모호한 명령 되묻기 답변 처리
+  const answerAsk = async (value) => {
+    if (!pendingAsk || askBusy) return;
+    setAskBusy(true);
+    let next = null;
+    try {
+      next = await Promise.resolve(pendingAsk.retry(value));
+    } catch {
+      next = null;
+    }
+    setAskBusy(false);
+    if (!next) {
+      setPendingAsk(null);
+      setAskText('');
+      setAskError('');
+      showToast('잘 알아듣지 못했어요. 다시 말해 주세요.');
+      return;
+    }
+    if (next.status === 'invalid') {
+      setAskError(next.message || '다시 입력해 주세요.');
+      return;
+    }
+    if (next.status === 'ambiguous') {
+      setPendingAsk({ ask: next.ask, retry: next.resolve });
+      setAskText('');
+      setAskError('');
+      return;
+    }
+    if (next.status === 'ok') {
+      setPendingAsk(null);
+      setAskText('');
+      setAskError('');
+      beginPreview(next.table, next.note, { source: 'rule' });
+    }
+  };
+
+  const cancelAsk = () => {
+    setPendingAsk(null);
+    setAskText('');
+    setAskError('');
+    showToast('취소했어요. 표는 그대로예요.');
+  };
+
+  const applyTableChange = useCallback((newTable, note, opts = {}) => {
+    const prev = tableRef.current;
+    if (opts.resetUndo) {
+      setUndoStack([]);
+    } else if (prev && prev !== newTable) {
+      setUndoStack((s) => [...s.slice(-9), cloneTable(prev)]);
+    }
+    tableRef.current = newTable;
+    setTable(newTable);
+    if (opts.baseline !== undefined) setBaselineTable(opts.baseline ? cloneTable(opts.baseline) : null);
+    if (opts.resetChangedOnly) setShowChangedOnly(false);
     setTableNote(note || '');
     setLastEditAI(Boolean(opts.ai));
+    setExportResult(null);
     if (!opts.keepError) setTableAiError('');
   }, []);
 
   const loadSample = () => {
     const t = { ...cloneTable(SAMPLE_TABLE), ai: false };
-    applyTableChange(t, '예시 출고표를 불러왔어요. “12월 17일 뒤에 광양식소불고기 50박스 추가해 줘”처럼 말로 고쳐 보거나 칸을 직접 고쳐 보세요.');
+    setOriginalFile(null);
+    setSourcePhoto(null);
+    applyTableChange(t, '예시 출고표를 불러왔어요. “12월 17일 뒤에 광양식소불고기 50박스 추가해 줘”처럼 말로 고쳐 보거나 칸을 직접 고쳐 보세요.', { resetUndo: true, baseline: t, resetChangedOnly: true });
     setOcrPreview(null);
     setShowPaste(false);
     setCat('sheet');
+    setSheetStep(2);
+    try { window.scrollTo(0, 0); } catch { /* ignore */ }
   };
 
   const loadTemplate = (tpl) => {
     const t = templateTable(tpl);
     if (!t) return;
-    applyTableChange(t, `‘${tpl.name}’ 템플릿을 불러왔어요.`);
+    setOriginalFile(null);
+    setSourcePhoto(null);
+    applyTableChange(t, `‘${tpl.name}’ 템플릿을 불러왔어요.`, { resetUndo: true, baseline: t, resetChangedOnly: true });
     setOcrPreview(null);
     setCat('sheet');
+    setSheetStep(2);
+    try { window.scrollTo(0, 0); } catch { /* ignore */ }
   };
 
   const undoTable = () => {
-    setUndoStack((s) => {
-      if (s.length === 0) return s;
-      const prev = s[s.length - 1];
-      setTable(prev);
-      setTableNote('되돌렸어요.');
-      setLastEditAI(Boolean(prev.ai));
-      return s.slice(0, -1);
-    });
+    if (undoStack.length === 0) return;
+    const prev = undoStack[undoStack.length - 1];
+    setUndoStack(undoStack.slice(0, -1));
+    tableRef.current = prev;
+    setTable(prev);
+    setTableNote('되돌렸어요. 직전 상태로 원복했어요.');
+    setLastEditAI(Boolean(prev.ai));
+    setExportResult(null);
+    showToast('되돌렸어요. 직전 상태로 원복했어요.');
   };
 
   const updateHeader = (ci, value) => {
+    setExportResult(null);
     setTable((p) => {
       if (!p) return p;
       const headers = [...p.headers];
@@ -502,6 +930,7 @@ export default function App() {
   };
 
   const updateCell = (ri, ci, value) => {
+    setExportResult(null);
     setTable((p) => {
       if (!p) return p;
       const rows = p.rows.map((r) => [...r]);
@@ -523,7 +952,12 @@ export default function App() {
   const removeRow = (ri) => {
     if (!table) return;
     const rows = table.rows.filter((_, i) => i !== ri).map((r) => [...r]);
-    applyTableChange({ ...table, rows }, '행을 삭제했어요.');
+    const next = { ...table, rows };
+    if (Array.isArray(table.merges) && table.merges.length) {
+      const excelRow = (Number(table.rowBase) || 1) + 1 + ri;
+      next.merges = shiftMerges(table.merges, { deleteRows: [{ at: excelRow }] });
+    }
+    applyTableChange(next, '행을 삭제했어요.');
   };
 
   const copyTableTSV = () => {
@@ -541,6 +975,15 @@ export default function App() {
     }
     if (r && r.cancelled) return; // 사용자가 앨범에서 취소함
     fileInputRef.current?.click();
+  };
+
+  // v5: 첫 화면에서 '사진으로 불러오기' → 표 탭 1단계로 이동하며 사진 고르기를 바로 연다
+  const startPhotoImport = () => {
+    setCat('sheet');
+    setSheetStep(1);
+    try { window.scrollTo(0, 0); } catch { /* ignore */ }
+    // 표 탭 1단계의 파일 input이 렌더된 뒤에 사진 고르기를 연다
+    window.setTimeout(() => { pickPhoto(); }, 60);
   };
 
   const onFilePicked = async (ev) => {
@@ -595,9 +1038,13 @@ export default function App() {
       applyTableChange(
         newTable,
         res.note || '사진에서 표를 읽었어요. 숫자와 품목이 맞는지 꼭 확인하세요.',
-        { ai: true },
+        { ai: true, resetUndo: true, baseline: newTable, resetChangedOnly: true },
       );
+      setOriginalFile(null);
+      setSourcePhoto(jpeg);
       setOcrPreview(null);
+      setSheetStep(2);
+      try { window.scrollTo(0, 0); } catch { /* ignore */ }
       showToast('사진에서 표를 읽었어요. 꼭 확인하세요');
       trackEvent('excel_exported', { via: 'ocr', rows: res.rows.length, cols: res.headers.length });
     } catch {
@@ -613,9 +1060,13 @@ export default function App() {
       showToast('표가 너무 짧아요. 제목 행 포함 2줄 이상 붙여넣어 주세요.');
       return;
     }
-    applyTableChange(t, `${t.rows.length}행 × ${t.headers.length}열을 읽었어요. 열: ${t.headers.join(', ')}`);
+    setOriginalFile(null);
+    setSourcePhoto(null);
+    applyTableChange(t, `${t.rows.length}행 × ${t.headers.length}열을 읽었어요. 열: ${t.headers.join(', ')}`, { resetUndo: true, baseline: t, resetChangedOnly: true });
     setShowPaste(false);
     setPasteText('');
+    setSheetStep(2);
+    try { window.scrollTo(0, 0); } catch { /* ignore */ }
   };
 
   const pasteFromClipboard = async () => {
@@ -633,16 +1084,20 @@ export default function App() {
     if (!table) { showToast('먼저 표를 불러오거나 사진에서 읽어 주세요.'); return; }
     if (!t) { showToast('어떻게 고칠지 말이나 글로 적어 주세요.'); return; }
 
-    // 1) 규칙 기반으로 바로 처리 (무료·즉시)
-    const ruled = applyRuleEdit(table, t);
-    if (ruled) {
-      applyTableChange(ruled.table, ruled.note);
-      setEditInput('');
-      showToast('표를 고쳤어요');
+    // 1) 규칙 기반 계획(무료·즉시). 모호하면 임의로 고치지 않고 되묻는다.
+    const plan = planRuleEdit(table, t);
+    if (plan && plan.status === 'ambiguous') {
+      setAskText('');
+      setAskError('');
+      setPendingAsk({ ask: plan.ask, retry: plan.resolve });
+      return;
+    }
+    if (plan && plan.status === 'ok') {
+      startPreviewFromPlan(plan);
       return;
     }
 
-    // 2) 못 알아들으면 무료 AI에게
+    // 2) 규칙으로 못 알아들으면 무료 AI에게 (표 글자만 전송)
     if (!(await askConsent())) return;
     setEditBusy(true);
     setTableAiError('');
@@ -659,43 +1114,185 @@ export default function App() {
       return;
     }
     const newTable = { ...table, headers: res.headers, rows: res.rows, ai: true };
-    applyTableChange(
-      newTable,
-      res.note || '지시대로 표를 고쳤어요. 바뀐 칸을 꼭 확인하세요.',
-      { ai: true },
-    );
-    setEditInput('');
-    showToast('AI가 표를 고쳤어요. 꼭 확인하세요');
+    beginPreview(newTable, res.note || '지시대로 표를 고쳤어요. 바뀐 칸을 꼭 확인하세요.', { ai: true });
   };
 
   const runEdit = () => runEditText(editInput);
 
-  const voiceEdit = () => {
-    speechRef.current = startSpeech(
-      (text) => { setEditInput(text); runEditText(text); },
-      showToast,
-    );
+  // v4: 음성 인식 보정 + 실시간 자막 + 확인 게이트 + 키보드 마이크 폴백
+  const focusKeyboardMicFallback = useCallback((msg) => {
+    const guide = msg || KEYBOARD_MIC_GUIDE;
+    setVoiceState('idle');
+    setVoiceLive('');
+    voiceLiveRef.current = '';
+    setVoiceFallback(guide);
+    try {
+      editInputRef.current?.scrollIntoView({ block: 'center' });
+      editInputRef.current?.focus();
+    } catch { /* ignore */ }
+    showToast(guide);
+  }, [showToast]);
+
+  const startVoiceEdit = useCallback(() => {
+    if (!table) { showToast('먼저 표를 불러와 주세요.'); return; }
+    if (voiceState === 'listening') return;
+    setVoiceFallback('');
+    setVoiceLive('');
+    voiceLiveRef.current = '';
+    setVoiceGate(null);
+    setVoiceState('listening');
+    let gateOpened = false;
+    let failed = false;
+    const session = startSpeechSession({
+      onInterim: (live) => {
+        voiceLiveRef.current = live;
+        setVoiceLive(live);
+      },
+      onError: () => {
+        failed = true;
+        const partial = voiceLiveRef.current;
+        if (partial) {
+          // 일부라도 들었으면 확인 게이트에서 직접 고치게 한다
+          gateOpened = true;
+          setVoiceState('idle');
+          setVoiceLive('');
+          setVoiceGate({ raw: partial, text: partial });
+        } else {
+          focusKeyboardMicFallback(KEYBOARD_MIC_GUIDE);
+        }
+      },
+      onEnd: (text) => {
+        setVoiceState('idle');
+        if (gateOpened) return;
+        const finalText = (text || voiceLiveRef.current || '').trim();
+        if (finalText) {
+          setVoiceLive('');
+          setVoiceGate({ raw: finalText, text: finalText });
+          return;
+        }
+        if (!failed) focusKeyboardMicFallback(KEYBOARD_MIC_GUIDE);
+      },
+    });
+    voiceSessionRef.current = session;
+  }, [table, voiceState, focusKeyboardMicFallback, showToast]);
+
+  const stopVoiceEdit = () => {
+    try { voiceSessionRef.current?.stop(); } catch { /* ignore */ }
   };
 
+  const cancelVoiceGate = () => {
+    setVoiceGate(null);
+    showToast('취소했어요. 표는 그대로예요.');
+  };
+
+  const retryVoiceGate = () => {
+    setVoiceGate(null);
+    window.setTimeout(() => startVoiceEdit(), 0);
+  };
+
+  const applyVoiceGate = () => {
+    if (!voiceGate || !table) return;
+    const parsed = parseVoiceCommand(table, voiceGate.text);
+    const text = parsed.normalized || String(voiceGate.text || '').trim();
+    if (!text) { showToast('적용할 문장이 없어요. 다시 말해 주세요.'); return; }
+    setVoiceGate(null);
+    setEditInput(text);
+    setVoiceFallback('');
+    if (parsed.plan && parsed.plan.status === 'ok') {
+      const diff = diffTables(table, parsed.plan.table);
+      if (!diff.hasChanges) {
+        showToast(parsed.plan.note || '바뀐 칸이 없어요.');
+        return;
+      }
+      const needsMergeShift = Array.isArray(table.merges) && (diff.insertRows.length > 0 || diff.deleteRows.length > 0);
+      const nextTable = needsMergeShift
+        ? { ...parsed.plan.table, merges: shiftMerges(table.merges, { insertRows: diff.insertRows, deleteRows: diff.deleteRows }) }
+        : parsed.plan.table;
+      applyTableChange(nextTable, parsed.plan.note, { ai: false });
+      showToast('음성 지시를 표에 적용했어요. 3단계에서 고친 파일을 받아 보세요.');
+      trackEvent('edit_applied', { source: 'voice', cells: diff.changes.length });
+      return;
+    }
+    if (parsed.plan && parsed.plan.status === 'ambiguous') {
+      setAskText('');
+      setAskError('');
+      setPendingAsk({ ask: parsed.plan.ask, retry: parsed.plan.resolve });
+      return;
+    }
+    // 규칙으로 못 알아들으면 기존 흐름(무료 AI 동의·호출)으로
+    runEditText(text);
+  };
+
+  // v3: 엑셀 파일 만들기 → 공유 시트/저장/다운로드 (한 번에)
   const handleExportXlsx = async () => {
     if (!table) return;
     if (!table.rows.length) { showToast('내보낼 표 내용이 없어요.'); return; }
     setExportBusy(true);
     try {
-      const r = await exportXlsx(table);
+      const snapshot = (originalFile && table.source === 'xlsx')
+        ? originalFile.snapshots[table.sheetName]
+        : null;
+      const payload = buildExportPayload(table, originalFile, snapshot);
+      const mail = buildMailMeta(table, payload.fileName, payload.stats);
+      const r = await shareOrSaveBlob(payload.blob, payload.fileName, { subject: mail.subject, text: mail.body });
+      setExportResult({ ...payload, via: r.via, mail });
       if (r.via === 'share' || r.via === 'toss' || r.via === 'download') {
         trackEvent('excel_exported', { via: r.via, rows: table.rows.length, cols: table.headers.length });
       }
-      if (r.via === 'share') showToast('공유 시트를 열었어요. 카톡·메일에서 보내세요.');
-      else if (r.via === 'toss') showToast('엑셀 파일(.xlsx)을 기기에 저장했어요. 카톡·메일에서 첨부해 보내세요.');
-      else if (r.via === 'download') showToast('엑셀 파일(.xlsx)을 내려받았어요.');
-      else if (r.via === 'cancel') showToast('공유를 취소했어요.');
+      if (r.via === 'share') showToast('공유창을 열었어요. 메일·카톡에서 전송을 눌러야 발송돼요.');
+      else if (r.via === 'toss') showToast('엑셀 파일을 기기에 저장했어요. 공유창 열기로 메일·카톡에 보낼 수 있어요.');
+      else if (r.via === 'download') showToast('엑셀 파일을 내려받았어요. 공유창 열기로 메일·카톡에 보낼 수 있어요.');
+      else if (r.via === 'cancel') showToast('공유창을 닫았어요. 아직 전송되지 않았어요.');
       else showToast('엑셀 파일을 만들지 못했어요.');
     } catch {
       showToast('엑셀 파일을 만들지 못했어요.');
     } finally {
       setExportBusy(false);
     }
+  };
+
+  // v3: 만들어 둔 파일로 공유창 다시 열기
+  const handleReshare = async () => {
+    if (!exportResult || reshareBusy) return;
+    setReshareBusy(true);
+    try {
+      const r = await shareOrSaveBlob(exportResult.blob, exportResult.fileName, { subject: exportResult.mail?.subject, text: exportResult.mail?.body });
+      setExportResult((prev) => (prev ? { ...prev, via: r.via } : prev));
+      if (r.via === 'share') showToast('공유창을 열었어요. 메일·카톡에서 전송을 눌러야 발송돼요.');
+      else if (r.via === 'cancel') showToast('공유창을 닫았어요. 아직 전송되지 않았어요.');
+      else if (r.via === 'toss' || r.via === 'download') showToast('파일을 기기에 저장했어요.');
+      else showToast('공유창을 열지 못했어요.');
+    } catch {
+      showToast('공유창을 열지 못했어요.');
+    } finally {
+      setReshareBusy(false);
+    }
+  };
+
+  // v3: 공유창 없이 고친 파일을 기기에 바로 저장(다시 받기)
+  const handleSaveAgain = () => {
+    if (!exportResult) return;
+    try {
+      const url = URL.createObjectURL(exportResult.blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = exportResult.fileName;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 15000);
+      showToast('고친 파일을 기기에 저장했어요.');
+    } catch {
+      showToast('저장하지 못했어요. 공유창으로 다시 시도해 주세요.');
+    }
+  };
+
+  const copyMailMeta = async () => {
+    if (!exportResult?.mail) return;
+    const text = `제목: ${exportResult.mail.subject}\n\n${exportResult.mail.body}`;
+    copyAndToast(text, '메일 제목·본문을 복사했어요. 메일에 붙여넣으세요.');
   };
 
   /* ---------- 오류 해결 ---------- */
@@ -712,6 +1309,48 @@ export default function App() {
     [recipeCat],
   );
 
+  // 표 상태에 맞는 말로 고치기 예시 칩(이미 금액 열·합계 행이 있으면 중복 칩을 숨긴다)
+  const editChips = useMemo(() => {
+    if (!table) return [];
+    const hs = (table.headers || []).map((h) => String(h || ''));
+    const hasAmount = hs.some((h) => /금액|총액/.test(h));
+    const hasQty = hs.some((h) => /수량|개수/.test(h));
+    const hasPrice = hs.some((h) => /단가|가격/.test(h));
+    const lastRow = (table.rows || [])[table.rows.length - 1] || [];
+    const hasSumRow = lastRow.some((c) => String(c || '').includes('합계'))
+      || (table.rows || []).some((r) => (r || []).some((c) => String(c || '').trim() === '합계'));
+    const chips = [];
+    if (!hasAmount && hasQty && hasPrice) chips.push('금액 열 추가해줘');
+    if (!hasSumRow) chips.push('합계 행 추가해줘');
+    if (hasQty) {
+      chips.push('수량 큰 순서로 정렬해줘');
+      chips.push('수량 2배로 바꿔 줘');
+    }
+    if (chips.length === 0) chips.push('합계 행 추가해줘');
+    return chips;
+  }, [table]);
+
+  // v4: 불러온 시점(baseline) 대비 바뀐 행·셀 강조와 ‘바뀐 셀만 보기’ 필터
+  const changeInfo = useMemo(() => {
+    if (!table || !baselineTable) return { rowSet: new Set(), cellSet: new Set(), headerSet: new Set(), changes: [], count: 0, rowCount: 0 };
+    const d = diffTables(baselineTable, table);
+    const rowBase = Number(table.rowBase) || 1;
+    const rowSet = new Set();
+    const cellSet = new Set();
+    const headerSet = new Set();
+    for (const c of d.changes) {
+      const ri = c.excelRow - rowBase - 1;
+      if (ri === -1) headerSet.add(c.ci);
+      else if (ri >= 0) {
+        rowSet.add(ri);
+        cellSet.add(`${ri}:${c.ci}`);
+      }
+    }
+    return { rowSet, cellSet, headerSet, changes: d.changes, count: d.changes.length, rowCount: rowSet.size };
+  }, [baselineTable, table]);
+  const allRowIdxs = table ? table.rows.map((_, i) => i) : [];
+  const shownRowIdxs = showChangedOnly ? allRowIdxs.filter((i) => changeInfo.rowSet.has(i)) : allRowIdxs;
+
   const shownFormula = getVersionFormula(makeResult, version);
   const shownIsNote = shownFormula.startsWith('💡');
 
@@ -719,24 +1358,45 @@ export default function App() {
 
   return (
     <div className={`app ${workMode ? 'work' : ''}`}>
-      <header className="top">
-        <div className="brand">
-          <div className="brandMark" aria-hidden="true">fx</div>
-          <div className="brandText">
-            <div className="brandName">현장엑셀</div>
-            <div className="brandSub">말로 설명하면 수식이 뚝딱 · 사진 표도 첨부까지</div>
+      <div className="topSticky">
+        <header className="top">
+          <div className="brand">
+            <div className="brandMark" aria-hidden="true">fx</div>
+            <div className="brandText">
+              <div className="brandName">현장엑셀</div>
+              <div className="brandSub">말로 수식 뚝딱 · 사진 표도 고치기</div>
+            </div>
           </div>
-        </div>
-        <button
-          type="button"
-          className="modeToggle"
-          aria-label="디자인 변경"
-          onClick={toggleWork}
-        >
-          <span aria-hidden="true">{workMode ? '☀️' : '🎨'}</span>
-          <span>디자인 변경</span>
-        </button>
-      </header>
+          <button
+            type="button"
+            className={`modeToggle ${workMode ? 'on' : ''}`}
+            aria-label="작업복 모드 전환"
+            aria-pressed={workMode}
+            onClick={toggleWork}
+          >
+            <span aria-hidden="true">{workMode ? '☀️' : '🦺'}</span>
+            <span>{workMode ? '작업복 ON' : '작업복'}</span>
+          </button>
+        </header>
+        {cat === 'sheet' && (
+          <nav className="stepBar" aria-label="3단계 진행">
+            {SHEET_STEPS.map(([n, label]) => (
+              <button
+                type="button"
+                key={n}
+                className={`stepTab ${sheetStep === n ? 'on' : ''} ${sheetStep !== n && ((n === 1 && table) || (n === 3 && exportResult)) ? 'done' : ''}`}
+                aria-current={sheetStep === n ? 'step' : undefined}
+                aria-pressed={sheetStep === n}
+                data-step={n}
+                onClick={() => goSheetStep(n)}
+              >
+                <span className="stepTabNum" aria-hidden="true">{n === 1 ? '①' : n === 2 ? '②' : '③'}</span>
+                <span className="stepTabLabel">{label}</span>
+              </button>
+            ))}
+          </nav>
+        )}
+      </div>
 
       <main className="content">
         <nav className="catSwitch" aria-label="큰 카테고리 선택">
@@ -756,7 +1416,7 @@ export default function App() {
             onClick={() => goCat('sheet')}
           >
             <span className="catIcon" aria-hidden="true">📸</span>
-            <span className="catLabel">내 엑셀 고쳐 보내기</span>
+            <span className="catLabel">내 엑셀 사진으로 고치기</span>
           </button>
         </nav>
 
@@ -782,6 +1442,10 @@ export default function App() {
             <section className="hero">
               <h1>말로 설명하면<br />엑셀 수식이 뚝딱</h1>
               <p>함수 이름을 몰라도 괜찮아요. 현장 상황 그대로 말하거나 적어 보세요.</p>
+              <div className="row quickStart" aria-label="표 사진으로 시작">
+                <button type="button" className="primary grow" onClick={startPhotoImport}>📷 사진으로 불러오기</button>
+                <button type="button" className="ghost" onClick={loadSample}>📄 가상 예시 체험</button>
+              </div>
             </section>
 
             <section className="card">
@@ -901,10 +1565,12 @@ export default function App() {
               )}
 
               <div className="aiAssist">
+                <p className="warnBox small aiWarnTop" role="note">⚠️ {AI_WARNING}</p>
                 <button type="button" className="ghost full" onClick={runAiFormula} disabled={makeAiBusy}>
                   {makeAiBusy ? '🤖 AI가 수식을 만드는 중…' : '🤖 무료 AI로 수식 만들기'}
                 </button>
-                <p className="fineTip">규칙으로 알아듣지 못하는 복잡한 요청은 무료 AI가 도와줘요. {AI_WARNING}</p>
+                <p className="fineTip aiFlowNote">사진·설명이 AI 처리로 전송돼요 · 작업 표·히스토리는 기기 저장</p>
+                <p className="fineTip">규칙으로 알아듣지 못하는 복잡한 요청은 무료 AI가 도와줘요.</p>
                 {usage && (
                   <p className="usageLine">오늘 무료 AI {usage.device_used}/{usage.device_limit}회 · 전체 {usage.total_used}/{usage.total_limit}회</p>
                 )}
@@ -1079,25 +1745,41 @@ export default function App() {
           </>
         )}
 
-        {/* ================= 2. 내 엑셀 고쳐 보내기 (3단계) ================= */}
+        {/* ================= 2. 내 엑셀 사진으로 고치기 (3단계) ================= */}
         {cat === 'sheet' && (
           <>
             <section className="hero">
-              <h1>내 엑셀 고쳐 보내기</h1>
-              <p>사진 속 표를 불러와 말로 고치고, 엑셀 파일(.xlsx)로 보내요. 1 → 2 → 3 순서대로 따라 하면 돼요.</p>
+              <h1>내 엑셀 사진으로 고치기</h1>
+              <p>표 사진이나 원본 엑셀 파일(.xlsx)을 불러와 말로 고치고 고친 파일을 받아요. 1 표 불러오기 → 2 말로 고치기 → 3 고친 파일 받기·공유.</p>
             </section>
 
+            {sheetStep === 1 && (
+            <>
             {/* ---------- 1단계 · 표 불러오기 ---------- */}
             <section className="card stepCard" aria-labelledby="step1Title">
               <div className="stepHead">
                 <span className="stepNum" aria-hidden="true">1</span>
                 <h2 id="step1Title">표 불러오기</h2>
               </div>
-              <p className="tip">사진·캡처 속 표를 AI가 읽어 엑셀 표로 만들어 드려요. 예시 표로 먼저 체험하거나 복사한 텍스트를 붙여넣어도 돼요.</p>
+              <p className="tip">엑셀 파일(.xlsx)을 열면 원본 양식은 그대로 두고 바뀐 칸만 패치해요. 사진·캡처 속 표를 AI가 읽게 하거나 복사한 텍스트를 붙여넣어도 돼요.</p>
               <div className="row">
-                <button type="button" className="primary grow" onClick={pickPhoto}>📷 사진첩에서 표 고르기</button>
-                <button type="button" className="ghost" onClick={() => setShowPaste((v) => !v)}>📋 텍스트 붙여넣기</button>
+                <button type="button" className="primary grow" onClick={() => xlsxInputRef.current?.click()} disabled={xlsxBusy}>
+                  {xlsxBusy ? '엑셀 여는 중…' : '📂 엑셀 파일(.xlsx) 열기'}
+                </button>
+                <button type="button" className="ghost" onClick={pickPhoto}>📷 사진으로 불러오기</button>
               </div>
+              <button type="button" className="ghost full smallGap sampleBtn" onClick={loadSample}>📄 가상 예시 체험 (OO기업 표)</button>
+              <div className="row smallGap">
+                <button type="button" className="ghost grow" onClick={() => setShowPaste((v) => !v)}>📋 텍스트 붙여넣기</button>
+              </div>
+              <input
+                ref={xlsxInputRef}
+                type="file"
+                accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                className="visuallyHidden"
+                onChange={onXlsxPicked}
+                aria-label="엑셀 파일 선택"
+              />
               <input
                 ref={fileInputRef}
                 type="file"
@@ -1106,8 +1788,46 @@ export default function App() {
                 onChange={onFilePicked}
                 aria-label="사진 파일 선택"
               />
-              <button type="button" className="ghost full smallGap" onClick={loadSample}>📄 예시 표(OO기업) 체험</button>
               <div className="warnBox" role="note">⚠️ {AI_WARNING}</div>
+
+              {originalFile && (
+                <div className="preserveCard" role="status">
+                  <div className="row between">
+                    <strong className="preserveTitle">🗂️ 원본 양식 보존 모드</strong>
+                    <span className="badge">원본 유지</span>
+                  </div>
+                  <p className="preserveFile">📄 {originalFile.fileName} <span className="preserveSize">({Math.max(1, Math.round(originalFile.size / 1024))}KB)</span></p>
+                  <div className="statChips">
+                    <span className="statChip">시트 {originalFile.sheets.length}</span>
+                    <span className="statChip">병합 {originalFile.stats.merges}곳</span>
+                    <span className="statChip">수식 {originalFile.stats.formulas}개</span>
+                    <span className="statChip">숨김 행 {originalFile.stats.hiddenRows}</span>
+                    <span className="statChip">서식 셀 {originalFile.stats.styledCells}</span>
+                  </div>
+                  {originalFile.sheets.length > 1 && (
+                    <>
+                      <p className="fineTip">편집할 시트를 고르세요.</p>
+                      <div className="chips sheetChips">
+                        {originalFile.sheets.map((s) => (
+                          <button
+                            type="button"
+                            key={s.name}
+                            className={`chip ${table && table.sheetName === s.name ? 'on' : ''}`}
+                            onClick={() => switchSheet(s.name)}
+                          >
+                            {s.name}{s.hidden ? ' (숨김)' : ''}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                  <p className="fineTip">✅ 원본 파일은 그대로 두고, 바뀐 칸만 패치한 <strong>새 수정본</strong>을 만들어요. 원본 엑셀 파일은 서버로 보내지 않아요.</p>
+                  <div className="verifyBox">
+                    <p className="verifyLine ok"><strong>확인된 보존 항목</strong>(가상 원본 파일 자동 검증): 다중 시트 · 병합 셀 · 수식 · 셀 서식(배경색·테두리·숫자 형식) · 숨김 행/열</p>
+                    <p className="verifyLine warn"><strong>미지원·주의</strong>: 피벗테이블 · 차트 · 매크로(xlsm) · 외부 링크 수식 · 일부 고급 개체는 자동 패치 범위 밖이에요. 이런 파일은 원본을 백업해 두고 엑셀에서 한 번 열어 확인해 주세요. (.xlsx만 지원)</p>
+                  </div>
+                </div>
+              )}
 
               {ocrPreview && (
                 <div className="ocrPreview">
@@ -1119,7 +1839,7 @@ export default function App() {
                     <button type="button" className="ghost" onClick={pickPhoto} disabled={ocrBusy}>다시 고르기</button>
                     <button type="button" className="ghost" onClick={() => setOcrPreview(null)} disabled={ocrBusy}>취소</button>
                   </div>
-                  <p className="fineTip">사진은 표 구조를 읽는 데만 쓰고 서버에 저장하지 않아요. 꼭 필요한 부분만 남기고 가려 주세요.</p>
+                  <p className="fineTip">사진은 표 구조를 읽기 위해 무료 AI(Google Gemini)로 전송되고, 이 앱 서버에는 저장하지 않아요. 꼭 필요한 부분만 남기고 가려 주세요.</p>
                 </div>
               )}
 
@@ -1142,7 +1862,12 @@ export default function App() {
               {tableAiError && <p className="errorNote">{tableAiError}</p>}
 
               {table && (
-                <p className="note stepDone">✅ 표를 불러왔어요. 아래 2단계에서 말이나 음성으로 고쳐 보세요.</p>
+                <>
+                  <p className="note stepDone">✅ 표를 불러왔어요. 2단계에서 말이나 음성으로 고쳐 보세요.</p>
+                  <button type="button" className="primary full smallGap" onClick={() => goSheetStep(2)}>
+                    → 2단계 고치기로 넘어가기
+                  </button>
+                </>
               )}
 
               <button
@@ -1168,7 +1893,11 @@ export default function App() {
                 </div>
               )}
             </section>
+            </>
+            )}
 
+            {sheetStep === 2 && (
+            <>
             {/* ---------- 2단계 · 말·음성으로 고치기 ---------- */}
             <section className="card stepCard" aria-labelledby="step2Title">
               <div className="stepHead">
@@ -1176,16 +1905,29 @@ export default function App() {
                 <h2 id="step2Title">말·음성으로 고치기</h2>
               </div>
               {!table ? (
-                <p className="stepGuide">아직 불러온 표가 없어요. 위 1단계에서 사진·예시 표·텍스트 중 하나로 표를 먼저 불러와 주세요.</p>
+                <>
+                  <p className="stepGuide">아직 불러온 표가 없어요. 1단계 ‘불러오기’에서 사진·예시 표·텍스트·엑셀 파일 중 하나로 표를 먼저 불러와 주세요.</p>
+                  <button type="button" className="primary full smallGap" onClick={() => goSheetStep(1)}>① 불러오기로 가기</button>
+                </>
               ) : (
                 <>
                   <div className="row between tableHead">
                     <div className="row">
                       <strong className="tableTitle">내 표</strong>
                       {table.ai && <AiBadge>AI가 만든 표 · 꼭 확인하세요</AiBadge>}
-                      {!table.ai && <span className="badge">{table.source === 'sample' ? '예시' : table.source === 'template' ? '템플릿' : '붙여넣기'}</span>}
+                      {!table.ai && (
+                        <span className="badge">
+                          {table.source === 'sample' ? '예시' : table.source === 'template' ? '템플릿' : table.source === 'xlsx' ? '원본 양식 보존' : '붙여넣기'}
+                        </span>
+                      )}
                     </div>
                   </div>
+                  {originalFile && table.source === 'xlsx' && (
+                    <div className="fileMini" role="status">
+                      <span className="fileMiniName">📄 {originalFile.fileName}</span>
+                      <span className="fileMiniMeta">시트 {originalFile.sheets.length} · 병합 {originalFile.stats.merges}곳 · 수식 {originalFile.stats.formulas}개 · 서식 {originalFile.stats.styledCells}칸</span>
+                    </div>
+                  )}
                   <input
                     className="titleInput"
                     value={table.title}
@@ -1193,13 +1935,16 @@ export default function App() {
                     aria-label="표 제목"
                   />
 
-                  <p className="fineTip tableHint">칸을 눌러 직접 고칠 수 있어요. 표가 넓으면 옆으로 밀어서 보세요.</p>
+                  <p className="fineTip tableHint">
+                    칸을 눌러 직접 고칠 수 있어요. 표가 넓으면 옆으로 밀어서 보세요.
+                    {table.source === 'xlsx' ? ' 수식 칸은 계산값과 fx 배지로 보이고, 누르면 수식을 직접 고칠 수 있어요. 말로 고치면 적용 전에 바뀐 칸을 미리 보여 드려요.' : ' 수식 칸은 계산값과 fx 배지로 보이고, 누르면 수식 원문을 고칠 수 있어요.'}
+                  </p>
                   <div className="tableWrap">
                     <table className="grid">
                       <thead>
                         <tr>
                           {table.headers.map((h, ci) => (
-                            <th key={ci}>
+                            <th key={ci} className={changeInfo.headerSet.has(ci) ? 'changedHead' : undefined}>
                               <input
                                 value={h}
                                 style={{ width: `${cellInputWidth(h)}px` }}
@@ -1213,52 +1958,128 @@ export default function App() {
                         </tr>
                       </thead>
                       <tbody>
-                        {table.rows.map((row, ri) => (
-                          <tr key={ri}>
-                            {table.headers.map((_, ci) => (
-                              <td key={ci}>
-                                <input
-                                  value={row[ci] ?? ''}
-                                  style={{ width: `${cellInputWidth(row[ci] ?? '')}px` }}
-                                  onFocus={pushUndoOnFocus}
-                                  onChange={(e) => updateCell(ri, ci, e.target.value)}
-                                  aria-label={`${ri + 2}행 ${ci + 1}열`}
-                                />
-                              </td>
-                            ))}
+                        {shownRowIdxs.map((ri) => {
+                          const row = table.rows[ri] || [];
+                          const rowChanged = changeInfo.rowSet.has(ri);
+                          return (
+                          <tr key={ri} className={rowChanged ? 'changedRow' : undefined} data-changed={rowChanged ? '1' : undefined}>
+                            {table.headers.map((_, ci) => {
+                              const val = row[ci] ?? '';
+                              const key = `${ri}-${ci}`;
+                              const cellChanged = changeInfo.cellSet.has(`${ri}:${ci}`);
+                              const isFormula = typeof val === 'string' && val.startsWith('=') && val.length > 1;
+                              if (isFormula && editingCell !== key) {
+                                const disp = formulaDisplay(val, table);
+                                return (
+                                  <td key={ci} className={cellChanged ? 'changedCell' : undefined}>
+                                    <button
+                                      type="button"
+                                      className="formulaCell"
+                                      onClick={() => setEditingCell(key)}
+                                      aria-label={`${ri + 2}행 ${ci + 1}열 수식 ${val} · 눌러서 편집`}
+                                      title={`수식: ${val}`}
+                                    >
+                                      <span className="fxBadge" aria-hidden="true">fx</span>
+                                      <span className="formulaVal">{disp && disp.computed ? disp.text : '수식'}</span>
+                                    </button>
+                                  </td>
+                                );
+                              }
+                              return (
+                                <td key={ci} className={cellChanged ? 'changedCell' : undefined}>
+                                  <input
+                                    autoFocus={editingCell === key}
+                                    value={val}
+                                    style={{ width: `${cellInputWidth(val)}px` }}
+                                    onFocus={pushUndoOnFocus}
+                                    onBlur={() => { if (editingCell === key) setEditingCell(null); }}
+                                    onChange={(e) => updateCell(ri, ci, e.target.value)}
+                                    aria-label={`${ri + 2}행 ${ci + 1}열`}
+                                  />
+                                </td>
+                              );
+                            })}
                             <td className="rowDel">
                               <button type="button" onClick={() => removeRow(ri)} aria-label={`${ri + 1}번째 행 삭제`}>✕</button>
                             </td>
                           </tr>
-                        ))}
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
 
+                  <ChangeCompare changeInfo={changeInfo} sourcePhoto={sourcePhoto} />
+
+                  <div className="tableSafetyBar" role="group" aria-label="표 안전망">
+                    <button type="button" className="ghost safetyBtn" onClick={undoTable} disabled={undoStack.length === 0} aria-label="되돌리기">
+                      ↩️ 되돌리기
+                    </button>
+                    <button
+                      type="button"
+                      className={`ghost safetyBtn ${showChangedOnly ? 'on' : ''}`}
+                      aria-pressed={showChangedOnly}
+                      onClick={() => setShowChangedOnly((v) => !v)}
+                      aria-label="바뀐 셀만 보기"
+                    >
+                      👀 바뀐 셀만 보기
+                    </button>
+                  </div>
+                  {showChangedOnly && (
+                    <p className="changedBanner" role="status">
+                      {changeInfo.rowCount > 0
+                        ? `바뀐 ${changeInfo.rowCount}행만 보는 중이에요. 바뀐 행은 주황 테두리로 표시돼요.`
+                        : '바뀐 셀이 아직 없어요. 전체 표를 보거나 칸을 직접 고쳐 보세요.'}
+                    </p>
+                  )}
                   <div className="row">
                     <button type="button" className="ghost" onClick={addEmptyRow}>＋ 행 추가</button>
-                    <button type="button" className="ghost" onClick={undoTable} disabled={undoStack.length === 0}>되돌리기</button>
+                    <button type="button" className="ghost" onClick={copyTableTSV}>📋 표 복사</button>
                   </div>
 
-                  <div className="editBox">
+                  <div className="editBox" ref={editBoxRef}>
                     <h3>말이나 음성으로 고치기</h3>
-                    <p className="fineTip">말이나 글로 고치면 표가 바로 바뀌어요. 칸을 직접 눌러 고쳐도 돼요.</p>
+                    <p className="fineTip">규칙으로 처리되는 수정은 AI를 쓰지 않아요. 규칙으로 못 알아듣거나 품목·수량·셀 위치가 모호하면 임의로 고치지 않고 되묻고, 적용 전에 항상 바뀐 칸을 미리 보여 드려요. 음성은 [적용]을 누르기 전에 품목·수량·셀·변경 내용을 먼저 보여 드려요.</p>
                     <div className="row">
                       <input
+                        ref={editInputRef}
                         className="grow"
                         value={editInput}
-                        onChange={(e) => setEditInput(e.target.value)}
+                        onChange={(e) => { setEditInput(e.target.value); if (voiceFallback) setVoiceFallback(''); }}
                         onKeyDown={(e) => { if (e.key === 'Enter' && !editBusy) runEdit(); }}
                         placeholder="예: 12월 17일 뒤에 광양식소불고기 50박스 추가해 줘"
                         aria-label="표 수정 지시 입력"
                       />
-                      <button type="button" className="ghost" onClick={voiceEdit} aria-label="음성으로 말하기">🎤</button>
                       <button type="button" className="primary" onClick={runEdit} disabled={editBusy}>
                         {editBusy ? '…' : '실행'}
                       </button>
                     </div>
+                    <button
+                      type="button"
+                      className={`primary full micBig ${voiceState === 'listening' ? 'listening' : ''}`}
+                      onClick={voiceState === 'listening' ? stopVoiceEdit : startVoiceEdit}
+                      aria-label="음성으로 말하기"
+                      aria-pressed={voiceState === 'listening'}
+                    >
+                      {voiceState === 'listening' ? '■ 다 들었어요' : '🎤 말로 고치기 (누르고 말하세요)'}
+                    </button>
+                    {voiceState === 'listening' && (
+                      <div className="voiceLive" role="status" aria-live="polite">
+                        <div className="voiceLiveHead">
+                          <span className="voiceLiveTitle">🎤 듣는 중…</span>
+                          <span className="wave" aria-hidden="true"><i /><i /><i /><i /><i /></span>
+                        </div>
+                        <p className="voiceLiveText">{voiceLive || '말씀하세요…'}</p>
+                      </div>
+                    )}
+                    {voiceFallback && (
+                      <div className="voiceFallback" role="alert">
+                        <strong>⌨️ 키보드 마이크로 말해 주세요</strong>
+                        <span>{voiceFallback}</span>
+                      </div>
+                    )}
                     <div className="chips">
-                      {['금액 열 추가해줘', '합계 행 추가해줘', '수량 큰 순서로 정렬해줘', '수량 2배로 바꿔 줘'].map((c) => (
+                      {editChips.map((c) => (
                         <button type="button" key={c} className="chip" onClick={() => { setEditInput(c); runEditText(c); }}>
                           {c}
                         </button>
@@ -1276,37 +2097,138 @@ export default function App() {
                     {usage && (
                       <p className="usageLine">오늘 무료 AI {usage.device_used}/{usage.device_limit}회 · 전체 {usage.total_used}/{usage.total_limit}회</p>
                     )}
+                    <p className="fineTip">표 수정을 AI에 맡길 때는 표의 글자(표 내용)와 요청 문장만 전송되고, 원본 엑셀 파일(.xlsx)은 전송하지 않아요.</p>
+                  </div>
+                  <div className="row stepNextRow">
+                    <span className="changeCount" id="step2ChangeCount">고친 칸 {changeInfo.count}개</span>
+                    <button type="button" className="primary grow" onClick={() => goSheetStep(3)}>→ 3단계 받기·공유로</button>
                   </div>
                 </>
               )}
             </section>
+            </>
+            )}
 
-            {/* ---------- 3단계 · 엑셀로 보내기 ---------- */}
+            {sheetStep === 3 && (
+            <>
+            {/* ---------- 3단계 · 엑셀 파일 만들기·공유 ---------- */}
             <section className="card stepCard" aria-labelledby="step3Title">
               <div className="stepHead">
                 <span className="stepNum" aria-hidden="true">3</span>
-                <h2 id="step3Title">엑셀로 보내기</h2>
+                <h2 id="step3Title">엑셀 파일 만들기·공유</h2>
               </div>
               {!table ? (
-                <p className="stepGuide">표를 불러오고 고친 뒤, 이곳에서 엑셀 파일(.xlsx)로 저장하거나 메일·카톡 등 공유 시트로 보내요.</p>
+                <>
+                  <p className="stepGuide">표를 불러오고 고친 뒤, 이곳에서 엑셀 파일(.xlsx)로 만들어 메일·카톡 공유창으로 보내거나 기기에 저장해요.</p>
+                  <button type="button" className="primary full smallGap" onClick={() => goSheetStep(1)}>① 불러오기로 가기</button>
+                </>
               ) : (
                 <>
-                  <p className="tip">표를 진짜 엑셀 파일로 만들어 카톡·메일앱 공유 시트로 바로 보내거나 기기에 저장해요.</p>
-                  <button type="button" className="primary full" onClick={handleExportXlsx} disabled={exportBusy}>
-                    {exportBusy ? '엑셀 파일 만드는 중…' : '📥 엑셀 파일(.xlsx) 저장·공유 (메일·카톡)'}
-                  </button>
+                  <button type="button" className="linkBtn" onClick={() => goSheetStep(2)}>← 2단계 고치기로 돌아가기</button>
+                  <p className="tip">
+                    표를 진짜 엑셀 파일(.xlsx)로 만들어 <strong>고친 파일 받기</strong>나 공유창(메일·카톡)으로 보내요.
+                    {table.source === 'xlsx' && originalFile ? ' 원본 양식(병합·수식·서식)을 유지한 수정본이 만들어져요.' : ''}
+                  </p>
+                  <div className="row exportRow">
+                    <button type="button" className="primary grow" onClick={handleExportXlsx} disabled={exportBusy}>
+                      {exportBusy ? '엑셀 파일 만드는 중…' : '📤 엑셀 파일 만들기·공유'}
+                    </button>
+                    <span className="changeCount" id="step3ChangeCount">고친 칸 {changeInfo.count}개</span>
+                  </div>
+                  <ChangeCompare changeInfo={changeInfo} sourcePhoto={sourcePhoto} />
                   <button type="button" className="ghost full smallGap" onClick={copyTableTSV}>📋 표 복사 (엑셀·구글시트 붙여넣기용)</button>
-                  <p className="fineTip">메일 서버를 거치지 않고 이 기기에서 바로 파일을 만들어요.</p>
+                  <p className="shareWarn" role="note">
+                    ⚠️ 공유창이 열려도 실제 메일/카톡에서 <strong>전송을 눌러야</strong> 발송이 완료됩니다. 공유창을 닫거나 취소하면 전송되지 않아요.
+                  </p>
+                  <p className="fineTip">파일은 이 기기에서 바로 만들어요. 원본 엑셀 파일은 서버로 보내지 않고 메일 서버를 거치치 않아요.</p>
+
+                  {exportResult && (
+                    <div className="exportPanel" role="status">
+                      <div className="row between">
+                        <strong>{exportResult.kind === 'patch' ? '✅ 수정본 파일을 만들었어요' : '✅ 엑셀 파일을 만들었어요'}</strong>
+                        <span className="badge">{exportResult.kind === 'patch' ? '원본 양식 보존' : '새 파일'}</span>
+                      </div>
+                      <p className="exportFile">📄 {exportResult.fileName}</p>
+                      <div className="statChips">
+                        {exportResult.kind === 'patch' ? (
+                          <>
+                            <span className="statChip">{exportResult.stats.patchedCells}칸 패치</span>
+                            {exportResult.stats.insertedRows > 0 && <span className="statChip">행 +{exportResult.stats.insertedRows}</span>}
+                            {exportResult.stats.deletedRows > 0 && <span className="statChip">행 −{exportResult.stats.deletedRows}</span>}
+                            <span className="statChip">병합 {exportResult.stats.keptMerges}곳 유지</span>
+                            <span className="statChip">수식 {exportResult.stats.keptFormulas}개 유지</span>
+                            {exportResult.stats.keptHiddenRows > 0 && <span className="statChip">숨김 행 {exportResult.stats.keptHiddenRows} 유지</span>}
+                          </>
+                        ) : (
+                          <span className="statChip">{exportResult.stats.rows}행 × {exportResult.stats.cols}열</span>
+                        )}
+                      </div>
+                      <p className={`exportVia via-${exportResult.via}`}>
+                        {exportResult.via === 'share' && '📲 공유창을 열었어요. 메일·카톡을 골라 전송을 눌러야 발송이 완료돼요.'}
+                        {exportResult.via === 'toss' && '💾 기기에 파일을 저장했어요. 아래 ‘공유창 열기’로 메일·카톡에 보낼 수 있어요.'}
+                        {exportResult.via === 'download' && '💾 파일을 내려받았어요. 아래 ‘공유창 열기’로 메일·카톡에 보내거나, 메일 앱 열기로 제목·본문을 채워 보내세요.'}
+                        {exportResult.via === 'cancel' && '🚫 공유창을 닫았어요. 아직 전송되지 않았어요. 아래 ‘공유창 열기’로 다시 보낼 수 있어요.'}
+                        {exportResult.via === 'failed' && '⚠️ 파일을 만들지 못했어요. 다시 시도해 주세요.'}
+                      </p>
+                      <div className="row">
+                        <button type="button" className="primary grow" onClick={handleReshare} disabled={reshareBusy}>
+                          {reshareBusy ? '공유창 여는 중…' : '📲 공유창 열기'}
+                        </button>
+                        <a className="ghost grow mailBtn" href={exportResult.mail.href}>✉️ 메일 앱 열기</a>
+                      </div>
+                      <button type="button" className="ghost full smallGap" onClick={handleSaveAgain}>📥 고친 파일 받기 (기기에 저장)</button>
+                      <button type="button" className="ghost full smallGap" onClick={copyMailMeta}>📋 메일 제목·본문 복사</button>
+                      <p className="fineTip">
+                        ‘메일 앱 열기’는 제목·본문을 자동으로 채워 주는 메일 링크(mailto)예요. 파일 첨부는 지원하지 않아 메일 앱에서 받은 엑셀 파일을 직접 첨부해 주세요.
+                        공유창에서 메일을 고르면 파일이 자동으로 붙어요.
+                      </p>
+                      <p className="fineTip">
+                        패치한 수정본은 엑셀에서 한 번 열어 계산값·서식을 확인해 주세요. 피벗테이블·차트·매크로·외부 링크는 자동 패치하지 않아요.
+                      </p>
+                      <p className="shareWarn small" role="note">📢 다시 한 번: 공유창이 열려도 실제 메일/카톡에서 전송을 눌러야 발송이 완료됩니다.</p>
+                      <details className="mailPreview">
+                        <summary>메일 제목·본문 미리보기</summary>
+                        <p className="mailSubject">제목: {exportResult.mail.subject}</p>
+                        <pre className="mailBody">{exportResult.mail.body}</pre>
+                      </details>
+                    </div>
+                  )}
                 </>
               )}
             </section>
+            </>
+            )}
           </>
         )}
 
       </main>
 
       {toast && <div className="toast" role="status">{toast}</div>}
+      {voiceGate && (
+        <VoiceGateSheet
+          table={table}
+          text={voiceGate.text}
+          onText={(t) => setVoiceGate((g) => (g ? { ...g, text: t } : g))}
+          onCancel={cancelVoiceGate}
+          onRetry={retryVoiceGate}
+          onApply={applyVoiceGate}
+        />
+      )}
       {consentOpen && <ConsentModal onAnswer={answerConsent} />}
+      {pendingPreview && (
+        <DiffPreviewModal preview={pendingPreview} onCancel={cancelPreview} onApply={applyPendingPreview} />
+      )}
+      {pendingAsk && (
+        <AskModal
+          pending={pendingAsk}
+          text={askText}
+          error={askError}
+          busy={askBusy}
+          onText={setAskText}
+          onAnswer={answerAsk}
+          onCancel={cancelAsk}
+        />
+      )}
     </div>
   );
 }
@@ -1408,7 +2330,7 @@ export const QUICK_CHIPS = [
 export const MORE_CHIPS = ['불량률 계산해줘', '품번으로 단가 찾기', '이번 달 납품 금액 합계', '날짜 차이 구하기'];
 
 ================================================================================
-FILE: src/styles.css  (17,206 bytes)
+FILE: src/styles.css  (39,344 bytes)
 스타일 (라이트 테마 + 작업복 모드)
 ================================================================================
 
@@ -2050,6 +2972,669 @@ code {
 .modalActions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
 .modalActions .primary, .modalActions .ghost { flex: 1 1 0; }
 
+/* ---------- v3: 원본 양식 보존 · 변경 미리보기 · 되묻기 · 메일·공유 원스톱 ---------- */
+.app {
+  --ok-bg: #E7F7EE;
+  --ok-text: #0B5D34;
+  --ok-border: #A7DFC0;
+  --diff-del-bg: #FDECEC;
+  --diff-del-text: #9B1C1C;
+  --diff-add-bg: #E6F6EC;
+  --diff-add-text: #0A5A31;
+}
+.app.work {
+  --ok-bg: #123326;
+  --ok-text: #A8F0C8;
+  --ok-border: #2C5C45;
+  --diff-del-bg: #3A1A1A;
+  --diff-del-text: #FFB4B4;
+  --diff-add-bg: #113A26;
+  --diff-add-text: #9BF0C0;
+}
+
+.preserveCard {
+  margin-top: 12px;
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-border);
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+.preserveTitle { font-size: 15px; color: var(--ok-text); }
+.preserveFile {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.preserveSize { color: var(--sub); font-weight: 600; font-size: 12px; }
+
+.statChips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.statChip {
+  display: inline-flex;
+  align-items: center;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.sheetChips { margin-top: 6px; }
+
+.shareWarn {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  border: 1px solid var(--warn-border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+}
+.shareWarn.small { font-size: 12.5px; padding: 9px 11px; margin-top: 10px; }
+
+.exportPanel {
+  margin-top: 14px;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px 12px;
+}
+.exportPanel > strong, .exportPanel .row strong { font-size: 15.5px; }
+.exportFile {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.exportVia {
+  margin: 10px 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.exportVia.via-share { color: var(--ok-text); }
+.exportVia.via-cancel, .exportVia.via-failed { color: var(--danger); }
+.exportPanel .row { margin-top: 8px; }
+.mailBtn { text-decoration: none; }
+.mailPreview { margin-top: 10px; font-size: 13px; }
+.mailPreview summary { cursor: pointer; color: var(--accent); font-weight: 700; padding: 6px 0; min-height: 34px; }
+.mailSubject { margin: 6px 0 4px; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+.mailBody {
+  margin: 0;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 변경 미리보기 모달 */
+.diffCard { max-width: 430px; }
+.diffSummary { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: var(--text); }
+.diffTag {
+  display: inline-block;
+  margin-left: 6px;
+  background: var(--diff-add-bg);
+  color: var(--diff-add-text);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.diffTag.del { background: var(--diff-del-bg); color: var(--diff-del-text); }
+.diffList { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow-y: auto; margin: 8px 0 4px; }
+.diffRow {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 9px 10px;
+}
+.diffAddr { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 5px; }
+.diffCell {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--accent);
+  background: var(--accent-weak);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+.diffCol { font-size: 12.5px; font-weight: 700; color: var(--sub); }
+.diffKind {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--accent);
+  background: var(--accent-weak);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.diffKind.ins { color: var(--diff-add-text); background: var(--diff-add-bg); }
+.diffValues { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13.5px; line-height: 1.4; }
+.diffBefore {
+  background: var(--diff-del-bg);
+  color: var(--diff-del-text);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-weight: 700;
+  text-decoration: line-through;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.diffArrow { color: var(--sub); font-weight: 800; flex: none; }
+.diffAfter {
+  background: var(--diff-add-bg);
+  color: var(--diff-add-text);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+/* 되묻기 모달 */
+.askCard { max-width: 430px; }
+.askQuestion { margin: 0 0 12px; font-size: 14.5px; line-height: 1.55; color: var(--text); overflow-wrap: anywhere; }
+.askOptions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.askOption { min-height: 42px; font-size: 14px; }
+.askInputRow { display: flex; gap: 8px; align-items: stretch; margin-bottom: 4px; }
+.askInputRow input { margin: 0; flex: 1 1 auto; min-width: 0; }
+.askInputRow .primary { flex: none; }
+
+/* v3: 수식 셀은 계산값 + fx 배지로 표시(누르면 수식 편집) */
+.formulaCell {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 104px;
+  min-height: 42px;
+  width: 100%;
+  padding: 8px 9px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.formulaCell:active, .formulaCell:hover { background: var(--accent-weak); }
+.fxBadge {
+  flex: none;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--ai-text);
+  background: var(--ai-bg);
+  border-radius: 5px;
+  padding: 1px 4px;
+  line-height: 1.3;
+}
+.formulaVal { overflow-wrap: anywhere; }
+
+/* v3: 확인된 것 / 미지원·주의 구분 상자 */
+.verifyBox {
+  margin-top: 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.verifyLine { margin: 0; font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.verifyLine.ok { color: var(--ok-text); }
+.verifyLine.warn { color: var(--warn-text); }
+.verifyLine strong { font-weight: 800; }
+
+/* ============================================================
+   v4 — 상단 고정 3단계 스텝 바 · 작업복 모드 · 표 안전망(되돌리기/바뀐 셀만 보기) · 음성 확인 게이트
+   ============================================================ */
+.app {
+  --change-border: #F97316;
+  --change-bg: #FFF4E5;
+  --change-text: #8A3C00;
+  --change-row-bg: #FFF7EC;
+  --change-cell-bg: #FFE2B8;
+}
+
+/* ---------- 상단 고정 래퍼(헤더 + 스텝 바) ---------- */
+.topSticky {
+  position: sticky;
+  top: 0;
+  z-index: 16;
+  background: var(--bg);
+  margin: -10px -16px 0;
+  padding: 10px 16px 0;
+}
+.topSticky .top {
+  position: static;
+  padding: 4px 0 8px;
+  background: transparent;
+}
+.modeToggle.on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---------- 3단계 스텝 바 ---------- */
+.stepBar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0 0 8px;
+}
+.stepTab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 46px;
+  padding: 6px 4px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  color: var(--sub);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.stepTabNum { font-size: 15px; line-height: 1; }
+.stepTab.on { background: var(--accent-bg); color: var(--on-accent); border-color: var(--accent-bg); }
+.stepTab.done:not(.on) { border-color: var(--accent); color: var(--accent); }
+.stepTab:active { transform: scale(0.985); }
+
+/* ---------- 원본 파일 미니 요약(2단계) ---------- */
+.fileMini {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 9px 12px;
+  margin: 0 0 8px;
+}
+.fileMiniName { font-size: 13px; font-weight: 800; overflow-wrap: anywhere; line-height: 1.4; }
+.fileMiniMeta { font-size: 12px; color: var(--sub); font-weight: 600; line-height: 1.4; }
+
+/* ---------- 표 안전망: 되돌리기 · 바뀐 셀만 보기 ---------- */
+.tableSafetyBar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.safetyBtn {
+  min-height: 48px;
+  padding: 10px 6px;
+  font-size: 14px;
+  border-width: 1.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.safetyBtn.on { background: var(--accent-bg); color: var(--on-accent); border-color: var(--accent-bg); }
+.changedBanner {
+  margin: 0 0 10px;
+  background: var(--change-bg);
+  color: var(--change-text);
+  border: 1px solid var(--change-border);
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.grid tr.changedRow td {
+  background: var(--change-row-bg);
+  box-shadow: inset 0 2px 0 var(--change-border), inset 0 -2px 0 var(--change-border);
+}
+.grid tr.changedRow td:first-child {
+  box-shadow: inset 2px 0 0 var(--change-border), inset 0 2px 0 var(--change-border), inset 0 -2px 0 var(--change-border);
+}
+.grid tr.changedRow td:last-child {
+  box-shadow: inset -2px 0 0 var(--change-border), inset 0 2px 0 var(--change-border), inset 0 -2px 0 var(--change-border);
+}
+.grid tr.changedRow td.changedCell,
+.grid td.changedCell { background: var(--change-cell-bg); }
+.grid td.changedCell input { background: transparent; }
+.grid th.changedHead { box-shadow: inset 0 -2px 0 var(--change-border); }
+
+/* ---------- 큰 마이크 버튼 · 듣는 중 실시간 자막 ---------- */
+.micBig {
+  margin-top: 8px;
+  min-height: 54px;
+  font-size: 16.5px;
+  border-radius: 16px;
+}
+.micBig.listening { background: var(--danger); color: #FFFFFF; border-color: transparent; }
+.voiceLive {
+  margin-top: 10px;
+  background: var(--accent-weak);
+  border: 1.5px dashed var(--accent);
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+.voiceLiveHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.voiceLiveTitle { font-size: 16px; font-weight: 800; color: var(--accent); }
+.wave { display: inline-flex; align-items: flex-end; gap: 3px; height: 24px; }
+.wave i {
+  display: block;
+  width: 4px;
+  height: 22px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform-origin: bottom;
+  animation: waveBar 0.9s ease-in-out infinite;
+}
+.wave i:nth-child(1) { animation-delay: 0s; }
+.wave i:nth-child(2) { animation-delay: 0.12s; }
+.wave i:nth-child(3) { animation-delay: 0.24s; }
+.wave i:nth-child(4) { animation-delay: 0.36s; }
+.wave i:nth-child(5) { animation-delay: 0.48s; }
+@keyframes waveBar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+.voiceLiveText {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  min-height: 26px;
+}
+.voiceFallback {
+  margin-top: 10px;
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  border: 1.5px solid var(--warn-border);
+  border-radius: 14px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.voiceFallback strong { font-size: 14.5px; }
+
+/* ---------- 음성 인식 확인 게이트(하단 시트) ---------- */
+.voiceGate {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  max-height: 72vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  z-index: 45;
+  background: var(--card);
+  color: var(--text);
+  border-radius: 22px 22px 0 0;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.3);
+  padding: 8px 16px calc(14px + env(safe-area-inset-bottom));
+}
+.vgHandle { width: 42px; height: 5px; border-radius: 999px; background: var(--input-border); margin: 2px auto 8px; opacity: 0.7; }
+.vgHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.vgHead h2 { margin: 0; font-size: 18px; letter-spacing: -0.3px; line-height: 1.3; }
+.vgClose {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid var(--input-border);
+  background: var(--card);
+  color: var(--text);
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.vgLabel { display: block; font-size: 13px; font-weight: 800; color: var(--sub); margin: 4px 0 6px; line-height: 1.4; }
+.vgText { font-size: 16px; font-weight: 700; margin: 0 0 8px; min-height: 56px; }
+.vgNorm { margin: 0 0 8px; font-size: 13px; color: var(--accent); font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+.vgParsed { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 8px; }
+.vgTile {
+  background: var(--code-bg);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.vgTileLabel { font-size: 12px; font-weight: 800; color: var(--sub); }
+.vgTileValue { font-size: 18px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.vgChange {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 14px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  background: var(--code-bg);
+}
+.vgChange.ok { background: var(--change-bg); border-color: var(--change-border); }
+.vgChange.warn { background: var(--warn-bg); border-color: var(--warn-border); }
+.vgChangeLabel { font-size: 12px; font-weight: 800; color: var(--sub); }
+.vgChange.ok .vgChangeLabel { color: var(--change-text); }
+.vgChangeValue { font-size: 19px; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+.vgQuestion { margin: 8px 0 0; font-size: 13.5px; font-weight: 700; color: var(--warn-text); line-height: 1.45; overflow-wrap: anywhere; }
+.vgChangeList { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+.vgChangeRow { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 13px; line-height: 1.4; }
+.vgAddr { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 800; color: var(--accent); }
+.vgCol { color: var(--sub); font-weight: 700; }
+.vgBefore { background: var(--diff-del-bg); color: var(--diff-del-text); border-radius: 6px; padding: 1px 6px; text-decoration: line-through; font-weight: 700; }
+.vgAfter { background: var(--diff-add-bg); color: var(--diff-add-text); border-radius: 6px; padding: 1px 6px; font-weight: 800; }
+.vgStatus { margin: 8px 0 0; font-size: 13px; font-weight: 700; line-height: 1.45; color: var(--sub); overflow-wrap: anywhere; }
+.vgStatus.ok { color: var(--ok-text); }
+.vgStatus.ambiguous { color: var(--warn-text); }
+.vgActions { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 8px; margin-top: 10px; }
+.vgActions button { min-height: 50px; font-size: 15.5px; padding: 10px 6px; }
+
+/* ---------- 작업복 모드: 짙은 네이비 + 안전 오렌지 · 16px 이상 큰 글씨 ---------- */
+.app.work {
+  --bg: #0B1626;
+  --card: #14263D;
+  --text: #F5F8FC;
+  --sub: #C6D4E4;
+  --accent: #FFB25C;
+  --accent-bg: #FF8A1F;
+  --on-accent: #0E1319;
+  --accent-weak: #2E2416;
+  --border: #2C4664;
+  --input-border: #7391B5;
+  --code-bg: #0A1524;
+  --chip-subtle-bg: #0A1524;
+  --toast-bg: #F5F8FC;
+  --toast-text: #0B1626;
+  --ok-bg: #123326;
+  --ok-text: #A8F0C8;
+  --ok-border: #2C5C45;
+  --change-border: #FFA23A;
+  --change-bg: #3A2A12;
+  --change-text: #FFD9AD;
+  --change-row-bg: #2C2415;
+  --change-cell-bg: #5B3B12;
+  --focus-ring: rgba(255, 154, 77, 0.4);
+  font-size: 17px;
+}
+.app.work .brandName { font-size: 20px; }
+.app.work .brandSub { font-size: 16px; }
+.app.work .modeToggle { font-size: 16px; }
+.app.work .catBtn { font-size: 16px; }
+.app.work .catLabel { white-space: normal; word-break: keep-all; }
+.app.work .subTabs button { font-size: 16px; }
+.app.work .stepTab { font-size: 16px; }
+.app.work .stepTabNum { font-size: 16px; }
+.app.work .hero h1 { font-size: 28px; }
+.app.work .hero p,
+.app.work .tip,
+.app.work .stepGuide,
+.app.work .fineTip,
+.app.work .usageLine { font-size: 16px; }
+.app.work .card h2,
+.app.work .stepHead h2 { font-size: 21px; }
+.app.work .primary,
+.app.work .ghost { font-size: 17px; min-height: 52px; }
+.app.work .ghost.small { font-size: 16px; min-height: 44px; }
+.app.work .chip { font-size: 16px; min-height: 44px; }
+.app.work .badge,
+.app.work .aiBadge { font-size: 14px; }
+.app.work .statChip { font-size: 15px; }
+.app.work input,
+.app.work textarea,
+.app.work select { font-size: 17px; }
+.app.work .grid { font-size: 16px; }
+.app.work .grid input,
+.app.work .formulaCell { font-size: 16px; }
+.app.work .fxBadge { font-size: 13px; }
+.app.work .note { font-size: 17px; }
+.app.work .errorNote,
+.app.work .aiNote,
+.app.work .warnBox,
+.app.work .warnBox.small { font-size: 16px; }
+.app.work .fileMiniName { font-size: 16px; }
+.app.work .fileMiniMeta { font-size: 15px; }
+.app.work .tableSafetyBar { grid-template-columns: 1fr; }
+.app.work .safetyBtn { font-size: 17px; min-height: 54px; white-space: normal; }
+.app.work .changedBanner { font-size: 16px; }
+.app.work .micBig { font-size: 18px; min-height: 58px; }
+.app.work .voiceLiveTitle { font-size: 18px; }
+.app.work .voiceLiveText { font-size: 20px; }
+.app.work .voiceFallback { font-size: 16px; }
+.app.work .voiceFallback strong { font-size: 17px; }
+.app.work .vgHead h2 { font-size: 21px; }
+.app.work .vgLabel { font-size: 15px; }
+.app.work .vgText { font-size: 18px; }
+.app.work .vgNorm { font-size: 16px; }
+.app.work .vgTileLabel { font-size: 14px; }
+.app.work .vgTileValue { font-size: 21px; }
+.app.work .vgChangeLabel { font-size: 14px; }
+.app.work .vgChangeValue { font-size: 22px; }
+.app.work .vgQuestion,
+.app.work .vgStatus { font-size: 16px; }
+.app.work .vgActions button { font-size: 17px; min-height: 54px; }
+.app.work .vgChangeRow { font-size: 15px; }
+.app.work .mailPreview,
+.app.work .mailBody,
+.app.work .exportVia,
+.app.work .exportFile,
+.app.work .preserveFile,
+.app.work .verifyLine,
+.app.work .consentList,
+.app.work .askQuestion { font-size: 16px; }
+.app.work .diffSummary,
+.app.work .diffValues { font-size: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wave i { animation: none; }
+}
+
+/* =========================================================
+   v5 — 부제 2줄 허용 · AI 경고 위치 · 사진/예시 진입 · 고친 칸 비교
+   ========================================================= */
+.brandSub { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; word-break: keep-all; }
+
+.hero .quickStart { margin-top: 12px; }
+.hero .quickStart .btn, .hero .quickStart button { min-height: 44px; }
+
+.aiAssist .aiWarnTop { margin: 0 0 10px; }
+.aiFlowNote { font-weight: 600; }
+
+.sampleBtn { margin-top: 8px; }
+
+.compareCard {
+  margin-top: 12px;
+  padding: 12px 13px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+.compareCard > .row { align-items: center; gap: 8px; }
+.compareCard strong { font-size: 14px; }
+.changeCount {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-weak, #E8F3FF);
+  color: var(--accent, #1B64DA);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.origPhoto { margin-top: 8px; }
+.origPhoto summary { font-size: 12.5px; font-weight: 700; color: var(--sub); cursor: pointer; }
+.origPhoto img { display: block; width: 100%; max-height: 260px; object-fit: contain; margin-top: 8px; border-radius: 10px; border: 1px solid var(--border); background: #fff; }
+.diffList { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.diffList li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 7px; padding: 7px 9px; border-radius: 10px; background: var(--bg2, #F6F8FA); font-size: 12.5px; line-height: 1.45; }
+.diffAddr { flex: none; font-size: 12px; font-weight: 800; color: var(--accent, #3182F6); }
+.diffHead { flex: none; color: var(--sub); font-weight: 600; }
+.diffVal { min-width: 0; color: var(--sub); word-break: break-all; }
+.diffVal i { font-style: normal; margin: 0 6px; color: var(--sub); }
+.diffVal strong { color: var(--ink, #191F28); font-weight: 800; }
+.diffMore { justify-content: center; color: var(--sub); font-weight: 700; }
+.noChange { margin-top: 8px; }
+
+.stepNextRow { margin-top: 14px; align-items: center; gap: 8px; }
+.stepNextRow .primary { min-height: 48px; font-weight: 800; }
+.exportRow { align-items: center; gap: 8px; }
+.exportRow .primary { min-height: 52px; font-weight: 800; }
+.exportRow .changeCount { padding: 8px 11px; }
+
+.app.work .compareCard { background: #0F2238; border-color: #26456A; }
+.app.work .diffList li { background: #0B1B2E; color: #E8F0F8; }
+.app.work .diffVal strong { color: #FFFFFF; }
+.app.work .changeCount { background: var(--accent-weak); color: var(--accent); }
+
+/* v5 첫 화면 컴팩트 조정 — 경고·AI 버튼·전송 안내가 390x844 첫 화면에 들어오게 */
+.hero { padding: 4px 2px 8px; }
+.hero h1 { margin-bottom: 4px; line-height: 1.2; font-size: 25px; }
+.hero p { font-size: 13.5px; line-height: 1.45; }
+.hero .quickStart { margin-top: 8px; }
+.hero .quickStart button, .hero .quickStart .btn { min-height: 40px; padding-top: 8px; padding-bottom: 8px; }
+.card { padding: 15px 15px; }
+.card textarea { min-height: 58px; }
+.quickChips { margin-top: 8px; gap: 6px; }
+.quickChips .chip { min-height: 32px; padding: 5px 11px; font-size: 13px; }
+.aiAssist { margin-top: 8px; padding-top: 8px; }
+.aiAssist .aiWarnTop { margin: 0 0 8px; padding: 7px 10px; font-size: 12px; line-height: 1.45; }
+.aiAssist button { min-height: 44px; }
+.aiFlowNote { margin-top: 6px; }
+
 ================================================================================
 FILE: src/lib/ai.js  (1,413 bytes)
 Supabase Edge Function field-excel-ai 호출 클라이언트 (키·프로젝트 ref는 [REDACTED])
@@ -2506,6 +4091,129 @@ export function breakdown(formula) {
 }
 
 ================================================================================
+FILE: src/lib/formulaValue.js  (4,447 bytes)
+수식 셀 계산값 미리보기
+================================================================================
+
+// 수식 셀을 초보자도 읽기 쉽게 보여주기 위한 간단 계산기
+// - SUM/AVERAGE/MIN/MAX/COUNT 와 사칙연산(+ - * / 괄호) 수식을 표 값으로 계산해 미리보기 값을 만든다.
+// - 계산할 수 없는 복잡한 수식은 { computed:false }를 돌려 UI가 '수식' 배지로 표시한다.
+import { colToIndex } from './xlsxPatch.js';
+
+const FUNC_RE = /(SUM|AVERAGE|MIN|MAX|COUNT)\(([^()]*)\)/i;
+const CELL_RE = /(\$?)([A-Za-z]{1,2})(\$?)(\d+)/g;
+const SAFE_EXPR_RE = /^[0-9eE+\-*/().\s]+$/;
+
+function cellTextAt(table, ri, ci) {
+  if (!table) return null;
+  const headers = table.headers || [];
+  const rows = table.rows || [];
+  if (ci < 0 || ci >= headers.length) return null;
+  if (ri === 0) return String(headers[ci] ?? '');
+  if (ri < 1 || ri > rows.length) return null;
+  return String((rows[ri - 1] || [])[ci] ?? '');
+}
+
+function toNumber(text, table, depth) {
+  const s = String(text ?? '').trim();
+  if (s === '') return null;
+  if (s.startsWith('=')) return calcExpr(s.slice(1), table, depth + 1);
+  const n = Number(s.replace(/,/g, ''));
+  return Number.isFinite(n) ? n : null;
+}
+
+function rangeValues(arg, table, depth) {
+  const m = String(arg).trim().match(/^\$?([A-Za-z]{1,2})\$?(\d+)\s*:\s*\$?([A-Za-z]{1,2})\$?(\d+)$/);
+  if (m) {
+    const c1 = colToIndex(m[1]);
+    const r1 = Number(m[2]);
+    const c2 = colToIndex(m[3]);
+    const r2 = Number(m[4]);
+    const rowBase = Number(table.rowBase) || 1;
+    const colBase = Number(table.colBase) || 0;
+    const vals = [];
+    for (let r = Math.min(r1, r2); r <= Math.max(r1, r2); r++) {
+      for (let c = Math.min(c1, c2); c <= Math.max(c1, c2); c++) {
+        const txt = cellTextAt(table, r - rowBase, c - colBase);
+        const n = toNumber(txt, table, depth);
+        if (n != null) vals.push(n);
+      }
+    }
+    return vals;
+  }
+  const cell = String(arg).trim().match(/^\$?([A-Za-z]{1,2})\$?(\d+)$/);
+  if (cell) {
+    const rowBase = Number(table.rowBase) || 1;
+    const colBase = Number(table.colBase) || 0;
+    const txt = cellTextAt(table, Number(cell[2]) - rowBase, colToIndex(cell[1]) - colBase);
+    const n = toNumber(txt, table, depth);
+    return n == null ? [] : [n];
+  }
+  const n = Number(String(arg).trim());
+  return Number.isFinite(n) ? [n] : [];
+}
+
+function evalFunc(name, argsText, table, depth) {
+  const fname = name.toUpperCase();
+  const args = argsText.split(',').map((a) => a.trim()).filter((a) => a !== '');
+  const vals = [];
+  for (const a of args) vals.push(...rangeValues(a, table, depth));
+  if (fname === 'COUNT') return vals.length;
+  if (!vals.length) return null;
+  if (fname === 'SUM') return vals.reduce((s, v) => s + v, 0);
+  if (fname === 'AVERAGE') return vals.reduce((s, v) => s + v, 0) / vals.length;
+  if (fname === 'MIN') return Math.min(...vals);
+  if (fname === 'MAX') return Math.max(...vals);
+  return null;
+}
+
+function calcExpr(rawExpr, table, depth) {
+  if (depth > 6) return null;
+  let expr = String(rawExpr || '');
+  // 가장 안쪽 함수부터 풀기
+  let guard = 0;
+  while (FUNC_RE.test(expr) && guard < 40) {
+    guard += 1;
+    expr = expr.replace(FUNC_RE, (all, name, args) => {
+      const v = evalFunc(name, args, table, depth);
+      return v == null ? 'NaN' : String(v);
+    });
+  }
+  if (/NaN/.test(expr)) return null;
+  // 셀 참조를 숫자로 치환
+  let bad = false;
+  const rowBase = Number(table?.rowBase) || 1;
+  const colBase = Number(table?.colBase) || 0;
+  expr = expr.replace(CELL_RE, (all, d1, col, d2, row) => {
+    const txt = cellTextAt(table, Number(row) - rowBase, colToIndex(col) - colBase);
+    const n = toNumber(txt, table, depth);
+    if (n == null) { bad = true; return 'NaN'; }
+    return String(n);
+  });
+  if (bad || !SAFE_EXPR_RE.test(expr)) return null;
+  try {
+    // 정제된 숫자·연산자 문자열만 실행한다
+    // eslint-disable-next-line no-new-func
+    const v = Function(`"use strict"; return (${expr});`)();
+    return typeof v === 'number' && Number.isFinite(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function formulaDisplay(formula, table) {
+  const f = String(formula || '');
+  if (!f.startsWith('=') || f.length < 2) return null;
+  const val = calcExpr(f.slice(1), table, 0);
+  if (val == null) return { text: '수식', computed: false };
+  const rounded = Math.round(val * 100) / 100;
+  return {
+    text: rounded.toLocaleString('ko-KR', { maximumFractionDigits: 2 }),
+    computed: true,
+  };
+}
+
+================================================================================
 FILE: src/lib/image.js  (1,506 bytes)
 사진 리사이즈 (최대 1600px JPEG)
 ================================================================================
@@ -2553,8 +4261,8 @@ export function readFileAsDataUrl(file) {
 }
 
 ================================================================================
-FILE: src/lib/storage.js  (5,003 bytes)
-토스 Storage · Clipboard · Share · 앨범 래퍼 + 폴백
+FILE: src/lib/storage.js  (7,401 bytes)
+토스 Storage · Clipboard · Share · 앨범 래퍼 + 폴백 + 음성 세션
 ================================================================================
 
 // 토스 미니앱 저장소·클립보드·공유·앨범 래퍼 (토스 밖 브라우저에서는 자동 폴백)
@@ -2698,6 +4406,70 @@ export async function pickPhotoFromAlbum() {
   return null;
 }
 
+// v4: 실시간 자막(interimResults) 지원 음성 인식 세션
+// - onInterim(liveText, {final, interim}) : 듣는 동안 계속 호출
+// - onError({code, message}) : 미지원/오류 → 호출부에서 키보드 마이크 폴백
+// - onEnd(text, {errored}) : 인식 종료(확정 문장 또는 빈 문자열)
+export function startSpeechSession({ onInterim, onFinal, onError, onEnd } = {}) {
+  const w = window;
+  const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
+  if (!SR) {
+    onError?.({ code: 'unsupported', message: '이 환경에서는 음성 인식이 안 돼요.' });
+    return null;
+  }
+  let rec;
+  try {
+    rec = new SR();
+    rec.lang = 'ko-KR';
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.maxAlternatives = 1;
+    let finalText = '';
+    let interimText = '';
+    let errored = null;
+    let ended = false;
+    rec.onresult = (ev) => {
+      try {
+        let fin = '';
+        let intr = '';
+        const start = (ev && typeof ev.resultIndex === 'number') ? ev.resultIndex : 0;
+        const results = (ev && ev.results) || [];
+        for (let i = start; i < results.length; i++) {
+          const res = results[i];
+          const txt = (res && res[0] && res[0].transcript) || '';
+          if (res && res.isFinal) fin += txt;
+          else intr += txt;
+        }
+        if (fin.trim()) {
+          finalText = (finalText ? `${finalText} ` : '') + fin.trim();
+        }
+        interimText = intr.trim();
+        const live = `${finalText}${finalText && interimText ? ' ' : ''}${interimText}`.trim();
+        if (live) onInterim?.(live, { final: finalText, interim: interimText });
+      } catch { /* ignore */ }
+    };
+    rec.onerror = (ev) => {
+      errored = (ev && ev.error) || 'error';
+      onError?.({ code: errored, message: '음성 인식에 문제가 생겼어요.' });
+    };
+    rec.onend = () => {
+      if (ended) return;
+      ended = true;
+      const text = (finalText || interimText || '').trim();
+      if (text) onFinal?.(text);
+      onEnd?.(text, { errored, final: finalText, interim: interimText });
+    };
+    rec.start();
+    return {
+      stop: () => { try { rec.stop(); } catch { /* ignore */ } },
+      abort: () => { try { rec.abort(); } catch { /* ignore */ } },
+    };
+  } catch {
+    onError?.({ code: 'start_failed', message: '음성 인식을 시작할 수 없어요.' });
+    return null;
+  }
+}
+
 // SpeechRecognition (없으면 안내 메시지)
 export function startSpeech(onResult, onError, onEnd) {
   const w = window;
@@ -2726,7 +4498,7 @@ export function startSpeech(onResult, onError, onEnd) {
 }
 
 ================================================================================
-FILE: src/lib/table.js  (19,549 bytes)
+FILE: src/lib/table.js  (20,093 bytes)
 표 붙여넣기 파싱 · TSV · 규칙 기반 말로 고치기 엔진
 ================================================================================
 
@@ -2895,7 +4667,7 @@ function parseItemPayload(payload) {
     .replace(/^(?:을|를)\s*/, '')
     .trim();
   let qty = null;
-  const mEnd = p.match(/(\d+(?:\.\d+)?)\s*(박스|개|봉|팩|포|장|건|kg|킬로|KG|ea|EA)?\s*$/);
+  const mEnd = p.match(/(\d+(?:\.\d+)?)\s*(박스|상자|케이스|개|봉지|봉|팩|포|장|건|판|단|줄|kg|킬로|KG|ea|EA)?\s*$/);
   if (mEnd) {
     const before = p.slice(0, mEnd.index).trim();
     if (before) {
@@ -2903,7 +4675,7 @@ function parseItemPayload(payload) {
       p = before;
     }
   } else {
-    const mAny = p.match(/(\d+(?:\.\d+)?)\s*(박스|개|봉|팩|포|장|건|kg|킬로|ea|EA)/);
+    const mAny = p.match(/(\d+(?:\.\d+)?)\s*(박스|상자|케이스|개|봉지|봉|팩|포|장|건|판|단|줄|kg|킬로|ea|EA)/);
     if (mAny) {
       qty = mAny[1];
       p = (p.slice(0, mAny.index) + ' ' + p.slice(mAny.index + mAny[0].length)).trim();
@@ -2964,7 +4736,10 @@ function addRowByInstruction(table, ins) {
   }
   const insertAt = anchorIdx >= 0 ? anchorIdx + 1 : rows.length;
 
-  const excelRow = insertAt + 2;
+  // 원본 .xlsx에서 불러온 표는 헤더 행 위치(rowBase)·시작 열(colBase)이 1이 아닐 수 있다
+  const base = Number(table.rowBase) || 1;
+  const cbase = Number(table.colBase) || 0;
+  const excelRow = base + insertAt + 1;
   // 기존 행들의 수식 참조를 새 행 위치만큼 아래로 민다
   for (let i = insertAt; i < rows.length; i++) {
     rows[i] = rows[i].map((c) => (typeof c === 'string' && c.startsWith('=') ? shiftCellRows(c, excelRow) : c));
@@ -3010,7 +4785,7 @@ function addRowByInstruction(table, ins) {
   // 금액: 수량·단가가 있으면 엑셀 수식(행 번호는 헤더가 1행이므로 insertAt + 2)
   let formulaSet = false;
   if (amountCol >= 0 && qtyCol >= 0 && priceCol >= 0 && isNum(newRow[qtyCol]) && isNum(newRow[priceCol])) {
-    newRow[amountCol] = `=${colLetter(qtyCol)}${excelRow}*${colLetter(priceCol)}${excelRow}`;
+    newRow[amountCol] = `=${colLetter(qtyCol + cbase)}${excelRow}*${colLetter(priceCol + cbase)}${excelRow}`;
     formulaSet = true;
   }
 
@@ -3098,11 +4873,13 @@ export function applyRuleEdit(table, instruction) {
 
   // 5) 합계 행 추가: "합계 행 추가해줘"
   if (/합계\s*행|맨\s*아래.*합계/.test(t)) {
-    const excelLast = rows.length + 1; // 데이터 마지막 행 번호 (헤더=1행)
+    const base = Number(table.rowBase) || 1;
+    const cbase = Number(table.colBase) || 0;
+    const excelLast = base + rows.length; // 데이터 마지막 행 번호 (헤더는 base행)
     const sumRow = headers.map((_, i) => {
       if (i === 0) return '합계';
       return rows.every((r) => r[i] === '' || isNum(r[i])) && rows.some((r) => isNum(r[i]))
-        ? `=SUM(${colLetter(i)}2:${colLetter(i)}${excelLast})`
+        ? `=SUM(${colLetter(i + cbase)}${base + 1}:${colLetter(i + cbase)}${excelLast})`
         : '';
     });
     rows = [...rows, sumRow];
@@ -3117,11 +4894,13 @@ export function applyRuleEdit(table, instruction) {
       return { table: { ...table, headers: [...headers], rows, ai: false }, note: `‘${name}’ 열은 이미 있어요.` };
     }
     const newIdx = headers.length;
+    const base = Number(table.rowBase) || 1;
+    const cbase = Number(table.colBase) || 0;
     const qtyCol = findHeader(headers, ['수량', '개수']);
     const priceCol = findHeader(headers, ['단가', '가격']);
     const withFormula = /금액|총액|합계/.test(name) && qtyCol >= 0 && priceCol >= 0;
     const nextHeaders = [...headers, name];
-    const nextRows = rows.map((r, ri) => [...r, withFormula ? `=${colLetter(qtyCol)}${ri + 2}*${colLetter(priceCol)}${ri + 2}` : '']);
+    const nextRows = rows.map((r, ri) => [...r, withFormula ? `=${colLetter(qtyCol + cbase)}${base + ri + 1}*${colLetter(priceCol + cbase)}${base + ri + 1}` : '']);
     return {
       table: { ...table, headers: nextHeaders, rows: nextRows, ai: false },
       note: `‘${name}’ 열을 추가했어요${withFormula ? ' (수식 포함)' : ''}.`,
@@ -3209,13 +4988,1149 @@ export function applyRuleEdit(table, instruction) {
 export { pushUndo, parseAddInstruction, parseItemPayload, findAnchorRow };
 
 ================================================================================
-FILE: src/lib/xlsxExport.js  (4,033 bytes)
-SheetJS .xlsx 생성 · 공유/저장/다운로드
+FILE: src/lib/editPlanner.js  (12,680 bytes)
+모호한 명령 되묻기 계획기
 ================================================================================
 
-// SheetJS(.xlsx) 생성 + 공유 시트/토스 파일 저장/다운로드 폴백
+// 말·글로 표 고치기 계획기
+// - 규칙(table.js)으로 처리하되, 품목·수량·셀 위치가 모호하면 임의로 덮어쓰지 않고 되묻는다.
+// - 결과: { status:'ok', table, note } | { status:'ambiguous', ask, resolve } | { status:'invalid', message } | null
+import {
+  applyRuleEdit, parseAddInstruction, parseItemPayload, findAnchorRow, cloneTable, colLetter,
+} from './table.js';
+
+const toIndex = (letters) => {
+  let n = 0;
+  for (const ch of String(letters).toUpperCase()) {
+    const c = ch.charCodeAt(0);
+    if (c < 65 || c > 90) return -1;
+    n = n * 26 + (c - 64);
+  }
+  return n - 1;
+};
+
+function parseCellCommand(text) {
+  const t = String(text || '').trim();
+  let m = t.match(/^([A-Za-z]{1,3}\d+)\s*(?:칸|셀)?\s*(?:의|을|를)?\s*(?:값|내용|값을|내용을)?\s*(?:은|는)?\s*(.+?)\s*(?:으로|로)?\s*(?:바꿔|고쳐|수정|변경|넣어|입력|적어)(?:해|줘|주세요|\s*줘|\s*주세요)?\s*$/);
+  if (m) {
+    const addr = m[1].toUpperCase();
+    let value = m[2].trim().replace(/^['"“”‘’]|['"“”‘’]$/g, '');
+    let clear = false;
+    if (/^(?:지워|삭제|비워|빈칸|빼)/.test(value)) { value = ''; clear = true; }
+    return { addr, value, hasValue: clear || value !== '', clear };
+  }
+  m = t.match(/^([A-Za-z]{1,3}\d+)\s*(?:칸|셀)?\s*(?:에|에다)\s*(.+?)\s*(?:넣어|입력|적어|쓰)(?:해|줘|주세요|\s*줘|\s*주세요)?\s*$/);
+  if (m) {
+    const addr = m[1].toUpperCase();
+    const value = m[2].trim().replace(/^['"“”‘’]|['"“”‘’]$/g, '');
+    return { addr, value, hasValue: value !== '', clear: false };
+  }
+  // "B5 50" 처럼 주소와 값만 짧게
+  m = t.match(/^([A-Za-z]{1,3}\d+)\s+([A-Za-z0-9=+\-*/().,'"%\s]+)$/);
+  if (m) return { addr: m[1].toUpperCase(), value: m[2].trim(), hasValue: true, clear: false };
+  return null;
+}
+
+function findHeaderCol(headers, words) {
+  for (const w of words) {
+    for (let i = 0; i < headers.length; i++) {
+      if (String(headers[i] || '').includes(w)) return i;
+    }
+  }
+  return -1;
+}
+
+function isNumericCell(v) {
+  const s = String(v ?? '').replace(/,/g, '').trim();
+  return s !== '' && !Number.isNaN(Number(s)) && !s.startsWith('=');
+}
+
+function itemColIndex(table) {
+  const headers = table.headers || [];
+  let ci = findHeaderCol(headers, ['품목', '품명', '제품', '상품', '내역', '메뉴', '자재', '항목', '거래처']);
+  if (ci >= 0) return ci;
+  const dCol = findHeaderCol(headers, ['날짜', '일자', '납기일', '출고일', '일시']);
+  ci = headers.findIndex((_, i) => i !== dCol && !(table.rows || []).some((r) => isNumericCell(r[i])));
+  return ci >= 0 ? ci : 0;
+}
+
+function qtyColIndex(table) {
+  return findHeaderCol(table.headers || [], ['수량', '개수', '박스', '입수']);
+}
+
+function collectItemOptions(table) {
+  const ci = itemColIndex(table);
+  const out = [];
+  for (const r of table.rows || []) {
+    const v = String(r[ci] ?? '').trim();
+    if (v && !isNumericCell(v) && !/^=/.test(v) && !out.includes(v) && !/^합계$/.test(v)) out.push(v);
+    if (out.length >= 6) break;
+  }
+  return out;
+}
+
+function collectQtyOptions(table) {
+  const ci = qtyColIndex(table);
+  if (ci < 0) return [];
+  const out = [];
+  for (const r of table.rows || []) {
+    const v = String(r[ci] ?? '').replace(/,/g, '').trim();
+    if (isNumericCell(v) && !out.includes(v)) out.push(v);
+    if (out.length >= 5) break;
+  }
+  return out;
+}
+
+function buildAddInstruction(anchor, payload) {
+  if (anchor === '__END__') return `맨 아래에 ${payload} 추가해줘`;
+  if (anchor) return `${anchor} 뒤에 ${payload} 추가해줘`;
+  return `${payload} 추가해줘`;
+}
+
+function pickAnchorValueForRow(table, rowIdx) {
+  const row = table.rows[rowIdx] || [];
+  // 품목처럼 잘 겹치지 않는 글자를 먼저 시도
+  const order = row.map((_, i) => i).sort((a, b) => {
+    const ai = a === itemColIndex(table) ? -1 : 0;
+    const bi = b === itemColIndex(table) ? -1 : 0;
+    return ai - bi;
+  });
+  for (const i of order) {
+    const v = String(row[i] ?? '').trim();
+    if (!v || isNumericCell(v) || v.startsWith('=')) continue;
+    if (findAnchorRow(table, v) === rowIdx) return v;
+  }
+  return null;
+}
+
+function anchorAsk(table, anchor, addIns, opts) {
+  const options = [{ label: '맨 아래에 추가', value: '__END__' }];
+  const maxRows = Math.min(table.rows.length, 6);
+  const itemCi = itemColIndex(table);
+  const dateCi = findHeaderCol(table.headers || [], ['날짜', '일자', '납기일', '출고일', '일시']);
+  for (let i = 0; i < maxRows; i++) {
+    const r = table.rows[i];
+    if (r.some((v) => String(v ?? '').trim() === '합계')) continue;
+    const dateVal = dateCi >= 0 ? String(r[dateCi] ?? '').trim() : '';
+    const itemVal = itemCi >= 0 ? String(r[itemCi] ?? '').trim() : '';
+    const parts = [dateVal, itemVal].filter((v) => v && v !== '합계');
+    if (!parts.length) continue;
+    const value = pickAnchorValueForRow(table, i);
+    if (!value) continue;
+    options.push({ label: parts.slice(0, 2).join(' · '), value });
+  }
+  return {
+    status: 'ambiguous',
+    ask: {
+      kind: 'anchor',
+      title: '기준 위치를 찾지 못했어요',
+      question: `‘${anchor}’ 위치를 표에서 찾지 못했어요. 어느 행 뒤에 추가할까요?`,
+      options,
+      allowInput: true,
+      inputPlaceholder: '예: 12월 17일 또는 품목 이름',
+      inputLabel: '기준 행',
+    },
+    resolve: (ans) => {
+      const v = String(ans || '').trim();
+      if (!v) return { status: 'invalid', message: '기준 행을 골라 주세요.' };
+      if (v !== '__END__' && findAnchorRow(table, v) < 0) {
+        return { status: 'invalid', message: `‘${v}’ 행을 표에서 찾지 못했어요. 다른 기준을 골라 주세요.` };
+      }
+      return planRuleEdit(table, buildAddInstruction(v, addIns.payload), opts);
+    },
+  };
+}
+
+function planCellCommand(table, cmd, ctx) {
+  const m = String(cmd.addr).match(/^([A-Z]+)(\d+)$/);
+  if (!m) return null;
+  const { rowBase, colBase, merges } = ctx;
+  const colAbs = toIndex(m[1]);
+  const rowAbs = Number(m[2]);
+  const ci = colAbs - colBase;
+  const ri = rowAbs - rowBase; // 0 = 헤더 행
+  const maxRi = table.rows.length;
+  const firstAddr = `${colLetter(colBase)}${rowBase}`;
+  const lastAddr = `${colLetter(colBase + Math.max(table.headers.length, 1) - 1)}${rowBase + maxRi}`;
+  const inRange = ci >= 0 && ci < table.headers.length && ri >= 0 && ri <= maxRi;
+
+  if (!inRange) {
+    return {
+      status: 'ambiguous',
+      ask: {
+        kind: 'cell_range',
+        title: '표 범위 밖 칸이에요',
+        question: `${cmd.addr} 칸은 지금 표 범위(${firstAddr}~${lastAddr}) 밖이에요. 어느 칸을 바꿀까요?`,
+        options: [],
+        allowInput: true,
+        inputPlaceholder: `예: ${colLetter(colBase)}${rowBase + 1}`,
+        inputLabel: '바꿀 칸 주소',
+      },
+      resolve: (ans) => {
+        const a = String(ans || '').trim().toUpperCase();
+        if (!/^[A-Z]{1,3}\d+$/.test(a)) return { status: 'invalid', message: '칸 주소를 B2처럼 적어 주세요.' };
+        const value = cmd.hasValue ? cmd.value : '';
+        return planRuleEdit(table, `${a}를 ${value}으로 바꿔줘`, {});
+      },
+    };
+  }
+
+  // 병합 영역 안이면 대표 칸에 쓸지 되묻는다
+  const merge = merges.find((mg) => rowAbs >= mg.r1 && rowAbs <= mg.r2 && colAbs >= mg.c1 && colAbs <= mg.c2);
+  if (merge) {
+    const anchorAddr = `${colLetter(merge.c1)}${merge.r1}`;
+    if (anchorAddr !== cmd.addr) {
+      const mergeRef = `${colLetter(merge.c1)}${merge.r1}:${colLetter(merge.c2)}${merge.r2}`;
+      return {
+        status: 'ambiguous',
+        ask: {
+          kind: 'merged',
+          title: '병합된 칸이에요',
+          question: `${cmd.addr} 칸은 ${mergeRef} 병합 영역의 일부예요. 병합 대표 칸(${anchorAddr})에 값을 쓸까요?`,
+          options: [{ label: `대표 칸 ${anchorAddr}에 쓰기`, value: anchorAddr }],
+          allowInput: false,
+        },
+        resolve: (ans) => {
+          const a = String(ans || '').trim().toUpperCase();
+          if (!/^[A-Z]{1,3}\d+$/.test(a)) return { status: 'invalid', message: '대표 칸을 골라 주세요.' };
+          return planRuleEdit(table, `${a}를 ${cmd.value}으로 바꿔줘`, {});
+        },
+      };
+    }
+  }
+
+  if (!cmd.hasValue) {
+    return {
+      status: 'ambiguous',
+      ask: {
+        kind: 'cell_value',
+        title: '무엇으로 바꿀까요?',
+        question: `${cmd.addr} 칸을 어떤 값으로 바꿀까요?`,
+        options: [],
+        allowInput: true,
+        inputPlaceholder: '바꿀 값 (예: 50)',
+        inputLabel: '값',
+      },
+      resolve: (ans) => {
+        const v = String(ans || '').trim();
+        if (!v) return { status: 'invalid', message: '바꿀 값을 입력해 주세요.' };
+        return planCellCommand(table, { ...cmd, value: v, hasValue: true, clear: false }, ctx);
+      },
+    };
+  }
+
+  const next = cloneTable(table);
+  const val = cmd.clear ? '' : cmd.value;
+  if (ri === 0) next.headers[ci] = val;
+  else next.rows[ri - 1][ci] = val;
+  const colName = (table.headers[ci] || `${m[1]}열`).trim();
+  return {
+    status: 'ok',
+    table: next,
+    note: `${cmd.addr} 칸(${colName})을(를) ${cmd.clear ? '비웠어요' : `‘${val}’(으)로 바꿨어요`}.`,
+  };
+}
+
+export function planRuleEdit(table, instruction, opts = {}) {
+  if (!table) return null;
+  const raw = String(instruction ?? '').trim();
+  if (!raw) return null;
+  const rowBase = Number(table.rowBase) || 1;
+  const colBase = Number(table.colBase) || 0;
+  const merges = Array.isArray(table.merges) ? table.merges : [];
+
+  // A) "B5를 50으로 바꿔줘" 같은 셀 주소 명령
+  const cellCmd = parseCellCommand(raw);
+  if (cellCmd) return planCellCommand(table, cellCmd, { rowBase, colBase, merges });
+
+  // B) 행 추가 명령: 품목·수량·기준 위치가 모호하면 되묻는다
+  const addIns = parseAddInstruction(raw);
+  const looksLikeColumnOrRowOp = /(?:열|행)\s*(?:을|를)?\s*(?:추가|삭제|지워)|합계\s*행|정렬|필터/.test(raw);
+  if (addIns && !looksLikeColumnOrRowOp) {
+    const { item, qty } = parseItemPayload(addIns.payload);
+    const anchor = addIns.anchor;
+    const explicitRowAdd = Boolean(anchor) || qty != null || /추가/.test(raw);
+
+    if (explicitRowAdd) {
+      if (anchor && anchor !== '__END__' && findAnchorRow(table, anchor) < 0) {
+        return anchorAsk(table, anchor, addIns, opts);
+      }
+      if (!item) {
+        const items = collectItemOptions(table);
+        if (items.length > 0) {
+          return {
+            status: 'ambiguous',
+            ask: {
+              kind: 'item',
+              title: '품목이 빠졌어요',
+              question: qty != null ? `수량 ${qty}만 적혀 있어요. 어떤 품목을 추가할까요?` : '어떤 품목을 추가할까요?',
+              options: items.map((v) => ({ label: v, value: v })),
+              allowInput: true,
+              inputPlaceholder: '품목 이름 직접 입력',
+              inputLabel: '품목',
+            },
+            resolve: (ans) => {
+              const v = String(ans || '').trim().replace(/^['"“”]|['"“”]$/g, '');
+              if (!v) return { status: 'invalid', message: '품목 이름을 적어 주세요.' };
+              return planRuleEdit(table, buildAddInstruction(anchor, `${v} ${addIns.payload}`), { ...opts, skipItemAsk: true });
+            },
+          };
+        }
+      }
+      if (item && qty == null) {
+        const qtyOpts = collectQtyOptions(table);
+        return {
+          status: 'ambiguous',
+          ask: {
+            kind: 'qty',
+            title: '수량이 빠졌어요',
+            question: `‘${item}’을(를) 몇 개(박스)로 추가할까요?`,
+            options: qtyOpts.map((v) => ({ label: v, value: v })),
+            allowInput: true,
+            inputMode: 'decimal',
+            inputPlaceholder: '숫자 직접 입력 (예: 50)',
+            inputLabel: '수량',
+          },
+          resolve: (ans) => {
+            const v = String(ans || '').replace(/[^0-9.]/g, '').trim();
+            if (!v || !/^\d+(\.\d+)?$/.test(v)) return { status: 'invalid', message: '숫자로 입력해 주세요. 예: 50' };
+            return planRuleEdit(table, buildAddInstruction(anchor, `${addIns.payload} ${v}박스`), { ...opts, skipQtyAsk: true });
+          },
+        };
+      }
+    }
+  }
+
+  // C) 나머지는 기존 규칙 엔진
+  const res = applyRuleEdit(table, raw);
+  if (!res) return null;
+  return { status: 'ok', table: res.table, note: res.note };
+}
+
+export { parseCellCommand };
+
+================================================================================
+FILE: src/lib/tableDiff.js  (6,685 bytes)
+표 비교(변경 목록) + 원본 .xlsx 패치 계획
+================================================================================
+
+// 표 두 벌을 비교해 바뀐 칸 목록(미리보기용)과 원본 .xlsx 패치 계획을 만든다.
+// - 행이 늘면(행 추가) DP 정렬로 '새 행'을 찾아 insertRows로, 셀 값 변경은 cellPatches로 분리한다.
+import { colLetter } from './table.js';
+
+const norm = (v) => String(v ?? '');
+const isBlank = (v) => norm(v).trim() === '';
+
+function specFor(value) {
+  const s = norm(value).trim();
+  if (s === '') return { kind: 'empty', value: '' };
+  if (s.startsWith('=') && s.length > 1) return { kind: 'formula', value: s };
+  if (/^-?(0|[1-9]\d*)(\.\d+)?$/.test(s)) return { kind: 'number', value: s };
+  // 표에 보이는 쉼표 숫자(8,800)는 엑셀 숫자로 저장해 서식(숫자 형식)이 그대로 살게 한다
+  if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) return { kind: 'number', value: s.replace(/,/g, '') };
+  return { kind: 'string', value: s };
+}
+
+export function diffTables(oldTable, newTable) {
+  const rowBase = Number(oldTable?.rowBase) || Number(newTable?.rowBase) || 1;
+  const colBase = Number(oldTable?.colBase) || Number(newTable?.colBase) || 0;
+  const oldHeaders = (oldTable?.headers || []).map(norm);
+  const newHeaders = (newTable?.headers || []).map(norm);
+  const oldRows = (oldTable?.rows || []).map((r) => r.map(norm));
+  const newRows = (newTable?.rows || []).map((r) => r.map(norm));
+  const width = Math.max(
+    oldHeaders.length, newHeaders.length,
+    ...oldRows.map((r) => r.length), ...newRows.map((r) => r.length), 1,
+  );
+
+  const changes = [];
+  const cellPatches = [];
+  const insertRows = [];
+  const deleteRows = [];
+
+  const headerText = (ci) => {
+    const h = (newHeaders[ci] || oldHeaders[ci] || '').trim();
+    return h || `${colLetter(colBase + ci)}열`;
+  };
+  const pushChange = (o) => {
+    const excelRow = o.excelRow;
+    changes.push({ ...o, excelRow, addr: `${colLetter(colBase + o.ci)}${excelRow}`, header: headerText(o.ci) });
+  };
+
+  // 헤더(열 이름) 변경
+  for (let ci = 0; ci < width; ci++) {
+    const before = oldHeaders[ci] ?? '';
+    const after = newHeaders[ci] ?? '';
+    if (before !== after) {
+      pushChange({ kind: 'header', ci, excelRow: rowBase, before, after });
+      cellPatches.push({ row: rowBase, col: colBase + ci, ...specFor(after) });
+    }
+  }
+
+  // 행 정렬(Needleman-Wunsch)
+  const n = oldRows.length;
+  const m = newRows.length;
+  const rowCost = (i, j) => {
+    let equal = 0;
+    let nonA = 0;
+    let nonB = 0;
+    for (let c = 0; c < width; c++) {
+      const av = oldRows[i][c] ?? '';
+      const bv = newRows[j][c] ?? '';
+      if (!isBlank(av)) nonA++;
+      if (!isBlank(bv)) nonB++;
+      if (!isBlank(av) && av === bv) equal++;
+    }
+    const total = Math.max(nonA, nonB, 1);
+    if (nonA === nonB && equal === total) return 0;
+    if (equal >= 2 || equal / total >= 0.5) return 0.45;
+    if (equal >= 1) return 0.85;
+    return 1.5;
+  };
+  const GAP = 1.0;
+  const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = 0; i <= n; i++) dp[i][0] = i * GAP;
+  for (let j = 0; j <= m; j++) dp[0][j] = j * GAP;
+  for (let i = 1; i <= n; i++) {
+    for (let j = 1; j <= m; j++) {
+      const sub = dp[i - 1][j - 1] + rowCost(i - 1, j - 1);
+      const del = dp[i - 1][j] + GAP;
+      const ins = dp[i][j - 1] + GAP;
+      dp[i][j] = Math.min(sub, del, ins);
+    }
+  }
+  const steps = [];
+  let i = n;
+  let j = m;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0) {
+      const sub = dp[i - 1][j - 1] + rowCost(i - 1, j - 1);
+      if (dp[i][j] === sub) { steps.push({ type: 'pair', oi: i - 1, ni: j - 1 }); i--; j--; continue; }
+    }
+    if (i > 0 && dp[i][j] === dp[i - 1][j] + GAP) { steps.push({ type: 'del', oi: i - 1 }); i--; continue; }
+    steps.push({ type: 'ins', ni: j - 1 });
+    j--;
+  }
+  steps.reverse();
+
+  let oldConsumed = 0;
+  for (const st of steps) {
+    if (st.type === 'del') {
+      deleteRows.push({ at: rowBase + 1 + st.oi });
+      oldConsumed++;
+    } else if (st.type === 'ins') {
+      const newExcelRow = rowBase + 1 + st.ni;
+      const origAt = rowBase + 1 + oldConsumed;
+      insertRows.push({ at: origAt, styleFrom: origAt - 1 >= rowBase + 1 ? origAt - 1 : (origAt - 1 >= 1 ? origAt - 1 : origAt) });
+      for (let ci = 0; ci < width; ci++) {
+        const after = newRows[st.ni][ci] ?? '';
+        if (isBlank(after)) continue;
+        pushChange({ kind: 'insert', ci, excelRow: newExcelRow, before: '', after });
+        cellPatches.push({ row: newExcelRow, col: colBase + ci, ...specFor(after) });
+      }
+    } else {
+      const oi = st.oi;
+      const ni = st.ni;
+      const newExcelRow = rowBase + 1 + ni;
+      for (let ci = 0; ci < width; ci++) {
+        const before = oldRows[oi][ci] ?? '';
+        const after = newRows[ni][ci] ?? '';
+        if (before === after) continue;
+        const kind = isBlank(after) ? 'clear' : isBlank(before) ? 'add' : 'change';
+        pushChange({ kind, ci, excelRow: newExcelRow, before, after });
+        cellPatches.push({ row: newExcelRow, col: colBase + ci, ...specFor(after) });
+      }
+      oldConsumed++;
+    }
+  }
+
+  return {
+    changes,
+    insertRows,
+    deleteRows,
+    cellPatches,
+    plan: { insertRows, deleteRows, cellPatches },
+    hasStructural: insertRows.length > 0 || deleteRows.length > 0,
+    hasChanges: changes.length > 0 || insertRows.length > 0 || deleteRows.length > 0,
+  };
+}
+
+// 행 삽입·삭제가 표에 반영된 뒤, 모델의 병합 셀 좌표도 같은 규칙으로 옮긴다.
+export function shiftMerges(merges, { insertRows = [], deleteRows = [] } = {}) {
+  if (!Array.isArray(merges) || !merges.length) return merges;
+  let out = merges.map((m) => ({ ...m }));
+  const ops = [
+    ...deleteRows.map((d) => ({ type: 'delete', at: Number(d.at) })),
+    ...insertRows.map((i) => ({ type: 'insert', at: Number(i.at) })),
+  ].filter((o) => Number.isFinite(o.at)).sort((a, b) => (b.at - a.at) || (a.type === 'delete' ? -1 : 1));
+  const toRef = (m) => {
+    const a = `${colLetter(m.c1)}${m.r1}`;
+    const b = `${colLetter(m.c2)}${m.r2}`;
+    return { ...m, ref: m.c1 === m.c2 && m.r1 === m.r2 ? a : `${a}:${b}` };
+  };
+  for (const op of ops) {
+    if (op.type === 'insert') {
+      out = out.map((m) => {
+        if (m.r1 >= op.at) return toRef({ ...m, r1: m.r1 + 1, r2: m.r2 + 1 });
+        if (m.r2 >= op.at) return toRef({ ...m, r2: m.r2 + 1 });
+        return m;
+      });
+    } else {
+      out = out.map((m) => {
+        if (m.r1 > op.at) return toRef({ ...m, r1: m.r1 - 1, r2: m.r2 - 1 });
+        if (m.r2 >= op.at) {
+          const r2 = m.r2 - 1;
+          return r2 < m.r1 ? null : toRef({ ...m, r2 });
+        }
+        return m;
+      }).filter(Boolean);
+    }
+  }
+  return out;
+}
+
+================================================================================
+FILE: src/lib/xlsxPatch.js  (23,493 bytes)
+원본 .xlsx zip/XML 양식 보존 패치 엔진
+================================================================================
+
+// 원본 .xlsx 양식 보존 패치 엔진
+// - SheetJS로 표 내용을 읽고, 실제 파일 수정은 zip 내부의 xl/worksheets/sheet*.xml 셀만 정밀 패치한다.
+// - 병합 셀·수식·서식(s=스타일)·숨김 행·다른 시트는 그대로 보존된다.
+// - 원본 바이트는 절대 변경하지 않고, 패치된 새 zip 바이트를 돌려준다.
+import * as XLSX from 'xlsx';
+import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate';
+
+const SHEET_NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+const REL_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const XML_NS = 'http://www.w3.org/XML/1998/namespace';
+
+export function colLetter(i) {
+  let s = '';
+  let n = i + 1;
+  while (n > 0) {
+    const r = (n - 1) % 26;
+    s = String.fromCharCode(65 + r) + s;
+    n = Math.floor((n - 1) / 26);
+  }
+  return s;
+}
+
+export function colToIndex(letters) {
+  let n = 0;
+  for (const ch of String(letters).toUpperCase()) {
+    const c = ch.charCodeAt(0);
+    if (c < 65 || c > 90) return -1;
+    n = n * 26 + (c - 64);
+  }
+  return n - 1;
+}
+
+export function splitAddress(addr) {
+  const m = String(addr || '').match(/^([A-Za-z]+)(\d+)$/);
+  if (!m) return null;
+  return { col: colToIndex(m[1]), row: Number(m[2]) };
+}
+
+function parseRangeRef(ref) {
+  const s = String(ref || '').trim();
+  if (!s) return null;
+  const parts = s.split(':');
+  const a = splitAddress(parts[0]);
+  const b = parts[1] ? splitAddress(parts[1]) : a;
+  if (!a || !b) return null;
+  return {
+    r1: Math.min(a.row, b.row), c1: Math.min(a.col, b.col),
+    r2: Math.max(a.row, b.row), c2: Math.max(a.col, b.col),
+  };
+}
+
+function rangeToRef(r) {
+  const a = `${colLetter(r.c1)}${r.r1}`;
+  const b = `${colLetter(r.c2)}${r.r2}`;
+  return r.c1 === r.c2 && r.r1 === r.r2 ? a : `${a}:${b}`;
+}
+
+function normalizeZipPath(base, target) {
+  const t = String(target || '');
+  if (t.startsWith('/')) return t.slice(1);
+  const parts = `${base}/${t}`.split('/');
+  const out = [];
+  for (const p of parts) {
+    if (!p || p === '.') continue;
+    if (p === '..') out.pop();
+    else out.push(p);
+  }
+  return out.join('/');
+}
+
+function el(doc, tag) {
+  return doc.createElementNS(SHEET_NS, tag);
+}
+
+function readWorkbookSheetMap(files) {
+  const wbBytes = files['xl/workbook.xml'];
+  const relsBytes = files['xl/_rels/workbook.xml.rels'];
+  if (!wbBytes) return [];
+  const parser = new DOMParser();
+  const wbDoc = parser.parseFromString(strFromU8(wbBytes), 'application/xml');
+  const rels = {};
+  if (relsBytes) {
+    const relsDoc = parser.parseFromString(strFromU8(relsBytes), 'application/xml');
+    const list = relsDoc.getElementsByTagName('Relationship');
+    for (let i = 0; i < list.length; i++) {
+      rels[list[i].getAttribute('Id')] = list[i].getAttribute('Target');
+    }
+  }
+  const out = [];
+  const sheetEls = wbDoc.getElementsByTagName('sheet');
+  for (let i = 0; i < sheetEls.length; i++) {
+    const s = sheetEls[i];
+    const name = s.getAttribute('name') || `Sheet${i + 1}`;
+    const rid = s.getAttribute('r:id') || s.getAttributeNS(REL_NS, 'id') || '';
+    const target = rels[rid] || `worksheets/sheet${i + 1}.xml`;
+    out.push({
+      name,
+      sheetId: s.getAttribute('sheetId'),
+      state: s.getAttribute('state') || 'visible',
+      path: normalizeZipPath('xl', target),
+    });
+  }
+  return out;
+}
+
+function extractSheetGrid(ws) {
+  if (!ws || !ws['!ref']) return { grid: [], startRow: 0, startCol: 0 };
+  const range = XLSX.utils.decode_range(ws['!ref']);
+  const sR = Math.max(0, range.s.r);
+  const sC = Math.max(0, range.s.c);
+  const eR = Math.min(Math.max(range.e.r, sR), sR + 999);
+  const eC = Math.min(Math.max(range.e.c, sC), sC + 59);
+  const grid = [];
+  for (let r = sR; r <= eR; r++) {
+    const row = [];
+    for (let c = sC; c <= eC; c++) {
+      const cell = ws[XLSX.utils.encode_cell({ r, c })];
+      if (!cell) { row.push(''); continue; }
+      if (cell.f) { row.push(`=${cell.f}`); continue; }
+      if (cell.w != null && cell.w !== '') { row.push(String(cell.w)); continue; }
+      if (cell.v == null) { row.push(''); continue; }
+      if (cell.t === 'b') row.push(cell.v ? 'TRUE' : 'FALSE');
+      else if (cell.t === 'd') row.push(cell.v instanceof Date ? cell.v.toISOString().slice(0, 10) : String(cell.v));
+      else row.push(String(cell.v));
+    }
+    grid.push(row);
+  }
+  while (grid.length && grid[grid.length - 1].every((v) => String(v).trim() === '')) grid.pop();
+  let lastCol = -1;
+  for (const row of grid) {
+    for (let i = 0; i < row.length; i++) {
+      if (String(row[i]).trim() !== '') lastCol = Math.max(lastCol, i);
+    }
+  }
+  if (lastCol >= 0) for (const row of grid) row.length = lastCol + 1;
+  else for (const row of grid) row.length = 0;
+  return { grid, startRow: sR, startCol: sC };
+}
+
+function parseSheetStats(xml) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xml, 'application/xml');
+  const root = doc.documentElement;
+  const empty = { merges: [], formulas: 0, hiddenRows: [], styledCells: 0 };
+  if (!root || doc.getElementsByTagName('parsererror').length) return empty;
+  const merges = [];
+  const mergeEls = root.getElementsByTagName('mergeCell');
+  for (let i = 0; i < mergeEls.length; i++) {
+    const rg = parseRangeRef(mergeEls[i].getAttribute('ref'));
+    if (rg) merges.push({ ...rg, ref: rangeToRef(rg) });
+  }
+  const formulas = root.getElementsByTagName('f').length;
+  const hiddenRows = [];
+  const rows = root.getElementsByTagName('row');
+  for (let i = 0; i < rows.length; i++) {
+    const h = rows[i].getAttribute('hidden');
+    if (h === '1' || h === 'true') hiddenRows.push(Number(rows[i].getAttribute('r')));
+  }
+  const cells = root.getElementsByTagName('c');
+  let styledCells = 0;
+  for (let i = 0; i < cells.length; i++) if (cells[i].hasAttribute('s')) styledCells++;
+  return { merges, formulas, hiddenRows, styledCells };
+}
+
+function countWorkbookStyles(files) {
+  if (!files['xl/styles.xml']) return { fills: 0, borders: 0, numFmts: 0 };
+  const doc = new DOMParser().parseFromString(strFromU8(files['xl/styles.xml']), 'application/xml');
+  if (!doc.documentElement || doc.getElementsByTagName('parsererror').length) return { fills: 0, borders: 0, numFmts: 0 };
+  const fills = Math.max(0, doc.getElementsByTagName('fill').length - 2);
+  const borders = Math.max(0, doc.getElementsByTagName('border').length - 1);
+  const numFmts = doc.getElementsByTagName('numFmt').length;
+  return { fills, borders, numFmts };
+}
+
+function buildTableFromSheet(sheetName, ex, xmlStats) {
+  const { grid, startRow, startCol } = ex;
+  const nonEmptyCount = (row) => (row || []).filter((v) => String(v).trim() !== '').length;
+  if (!grid.length) {
+    return {
+      title: sheetName, headers: [''], rows: [], source: 'xlsx', ai: false,
+      sheetName, rowBase: startRow + 1, colBase: startCol, merges: xmlStats.merges,
+    };
+  }
+  const isTitleRow = (ri) => {
+    const row = grid[ri] || [];
+    const nonEmptyIdx = [];
+    for (let i = 0; i < row.length; i++) if (String(row[i]).trim() !== '') nonEmptyIdx.push(i);
+    if (nonEmptyIdx.length !== 1) return false;
+    const rNum = startRow + ri + 1;
+    const cNum = startCol + nonEmptyIdx[0];
+    return xmlStats.merges.some((m) => m.r1 <= rNum && rNum <= m.r2 && m.c1 <= cNum && cNum <= m.c2 && (m.r1 !== m.r2 || m.c1 !== m.c2));
+  };
+  let headerIdx = -1;
+  for (let i = 0; i < grid.length; i++) {
+    if (isTitleRow(i)) continue;
+    if (nonEmptyCount(grid[i]) >= 2) { headerIdx = i; break; }
+  }
+  if (headerIdx < 0) headerIdx = 0;
+  let titleText = sheetName;
+  for (let i = 0; i < headerIdx; i++) {
+    const v = (grid[i] || []).find((x) => String(x).trim() !== '');
+    if (v) { titleText = String(v).trim(); break; }
+  }
+  const headers = (grid[headerIdx] || []).map((h) => String(h ?? ''));
+  const rows = grid.slice(headerIdx + 1).map((r) => r.map((v) => String(v ?? '')));
+  while (rows.length && rows[rows.length - 1].every((v) => String(v).trim() === '')) rows.pop();
+  const width = Math.max(headers.length, ...rows.map((r) => r.length), 0);
+  while (headers.length < width) headers.push('');
+  for (const r of rows) while (r.length < width) r.push('');
+  return {
+    title: titleText,
+    headers,
+    rows,
+    source: 'xlsx',
+    ai: false,
+    sheetName,
+    rowBase: startRow + headerIdx + 1,
+    colBase: startCol,
+    merges: xmlStats.merges,
+  };
+}
+
+// 원본 .xlsx 바이트를 분석해 시트별 표와 보존 통계를 돌려준다.
+export function analyzeXlsx(bytes, fileName = '') {
+  const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const wb = XLSX.read(u8, { type: 'array', cellFormula: true, cellValues: true, cellHTML: false, cellStyles: false });
+  const files = unzipSync(u8);
+  const map = readWorkbookSheetMap(files);
+  const sheets = [];
+  for (const ms of map) {
+    const ws = wb.Sheets[ms.name];
+    const ex = extractSheetGrid(ws);
+    let stats = { merges: [], formulas: 0, hiddenRows: [], styledCells: 0 };
+    const fileBytes = files[ms.path];
+    if (fileBytes) stats = parseSheetStats(strFromU8(fileBytes));
+    const state = ms.state === 'hidden' || ms.state === 'veryHidden' ? ms.state : 'visible';
+    sheets.push({
+      name: ms.name,
+      sheetId: ms.sheetId,
+      state,
+      hidden: state !== 'visible',
+      path: ms.path,
+      stats,
+      table: buildTableFromSheet(ms.name, ex, stats),
+    });
+  }
+  const total = sheets.reduce((acc, s) => {
+    acc.merges += s.stats.merges.length;
+    acc.formulas += s.stats.formulas;
+    acc.hiddenRows += s.stats.hiddenRows.length;
+    acc.styledCells += s.stats.styledCells;
+    if (s.hidden) acc.hiddenSheets += 1;
+    return acc;
+  }, { merges: 0, formulas: 0, hiddenRows: 0, styledCells: 0, hiddenSheets: 0 });
+  const styles = countWorkbookStyles(files);
+  return {
+    fileName,
+    bytes: u8,
+    size: u8.length,
+    sheets,
+    stats: { ...total, fills: styles.fills, borders: styles.borders, numFmts: styles.numFmts },
+  };
+}
+
+/* ---------------- 시트 XML 패치 ---------------- */
+
+const FORMULA_REF_RE = /(\$?)([A-Za-z]{1,2})(\$?)(\d+)(?::(\$?)([A-Za-z]{1,2})(\$?)(\d+))?/g;
+
+function shiftFormulaInsert(f, atRow) {
+  return String(f).replace(FORMULA_REF_RE, (all, d1, c1, d2, r1s, d3, c2, d4, r2s) => {
+    let r1 = Number(r1s);
+    if (r2s !== undefined) {
+      let r2 = Number(r2s);
+      if (r1 >= atRow) r1 += 1;
+      if (r2 >= atRow) r2 += 1;
+      return `${d1}${c1}${d2}${r1}:${d3}${c2}${d4}${r2}`;
+    }
+    if (r1 >= atRow) r1 += 1;
+    return `${d1}${c1}${d2}${r1}`;
+  });
+}
+
+function shiftFormulaDelete(f, atRow) {
+  return String(f).replace(FORMULA_REF_RE, (all, d1, c1, d2, r1s, d3, c2, d4, r2s) => {
+    let r1 = Number(r1s);
+    if (r2s !== undefined) {
+      let r2 = Number(r2s);
+      if (r1 > atRow) r1 -= 1;
+      if (r2 >= atRow) r2 -= 1;
+      if (r2 < r1) r2 = r1;
+      return `${d1}${c1}${d2}${r1}:${d3}${c2}${d4}${r2}`;
+    }
+    if (r1 > atRow) r1 -= 1;
+    return `${d1}${c1}${d2}${r1}`;
+  });
+}
+
+function adjustAllFormulas(root, fn) {
+  const fEls = root.getElementsByTagName('f');
+  for (let i = 0; i < fEls.length; i++) {
+    const f = fEls[i];
+    if (f.textContent) f.textContent = fn(f.textContent);
+    if (f.hasAttribute('ref')) {
+      const rg = parseRangeRef(f.getAttribute('ref'));
+      if (rg) f.setAttribute('ref', rangeToRef(rg));
+    }
+  }
+}
+
+function adjustMergesInsert(root, atRow) {
+  const els = root.getElementsByTagName('mergeCell');
+  for (let i = 0; i < els.length; i++) {
+    const rg = parseRangeRef(els[i].getAttribute('ref'));
+    if (!rg) continue;
+    if (rg.r1 >= atRow) { rg.r1 += 1; rg.r2 += 1; }
+    else if (rg.r2 >= atRow) { rg.r2 += 1; }
+    else continue;
+    els[i].setAttribute('ref', rangeToRef(rg));
+  }
+}
+
+function adjustMergesDelete(root, atRow) {
+  const els = Array.from(root.getElementsByTagName('mergeCell'));
+  for (const mc of els) {
+    const rg = parseRangeRef(mc.getAttribute('ref'));
+    if (!rg) continue;
+    if (rg.r1 > atRow) { rg.r1 -= 1; rg.r2 -= 1; }
+    else if (rg.r2 >= atRow) {
+      rg.r2 -= 1;
+      if (rg.r2 < rg.r1) { mc.parentNode?.removeChild(mc); continue; }
+    } else continue;
+    mc.setAttribute('ref', rangeToRef(rg));
+  }
+}
+
+function adjustSqrefAttrs(root, fnRef) {
+  const tags = ['conditionalFormatting', 'dataValidation', 'autoFilter', 'printArea'];
+  for (const tag of tags) {
+    const els = root.getElementsByTagName(tag);
+    for (let i = 0; i < els.length; i++) {
+      const node = els[i];
+      const attrs = tag === 'conditionalFormatting' ? ['sqref'] : ['ref', 'sqref'];
+      for (const a of attrs) {
+        if (!node.hasAttribute(a)) continue;
+        const val = node.getAttribute(a);
+        const parts = String(val).split(/\s+/).filter(Boolean);
+        const next = parts.map((p) => {
+          const rg = parseRangeRef(p);
+          if (!rg) return p;
+          const out = fnRef(rg);
+          return out ? rangeToRef(out) : p;
+        });
+        node.setAttribute(a, next.join(' '));
+      }
+    }
+  }
+}
+
+function shiftRefInsert(rg, atRow) {
+  const o = { ...rg };
+  if (o.r1 >= atRow) { o.r1 += 1; o.r2 += 1; } else if (o.r2 >= atRow) { o.r2 += 1; }
+  return o;
+}
+
+function shiftRefDelete(rg, atRow) {
+  const o = { ...rg };
+  if (o.r1 > atRow) { o.r1 -= 1; o.r2 -= 1; }
+  else if (o.r2 >= atRow) { o.r2 = Math.max(o.r1, o.r2 - 1); }
+  return o;
+}
+
+function getRows(sheetData) {
+  return Array.from(sheetData.getElementsByTagName('row'));
+}
+
+function setRowNumber(row, n) {
+  row.setAttribute('r', String(n));
+  const cells = row.getElementsByTagName('c');
+  for (let i = 0; i < cells.length; i++) {
+    const cell = cells[i];
+    const a = splitAddress(cell.getAttribute('r'));
+    if (!a) continue;
+    cell.setAttribute('r', `${colLetter(a.col)}${n}`);
+  }
+}
+
+function shiftRows(sheetData, atRow, delta) {
+  const rows = getRows(sheetData);
+  if (delta > 0) {
+    for (let i = rows.length - 1; i >= 0; i--) {
+      const r = Number(rows[i].getAttribute('r'));
+      if (Number.isFinite(r) && r >= atRow) setRowNumber(rows[i], r + delta);
+    }
+  } else {
+    for (const row of rows) {
+      const r = Number(row.getAttribute('r'));
+      if (Number.isFinite(r) && r >= atRow) setRowNumber(row, r + delta);
+    }
+  }
+}
+
+function bumpDimensionInsert(root, atRow) {
+  const dim = root.getElementsByTagName('dimension')[0];
+  if (!dim) return;
+  const rg = parseRangeRef(dim.getAttribute('ref'));
+  if (!rg) return;
+  if (rg.r2 >= atRow) rg.r2 += 1;
+  dim.setAttribute('ref', rangeToRef(rg));
+}
+
+function bumpDimensionDelete(root, atRow) {
+  const dim = root.getElementsByTagName('dimension')[0];
+  if (!dim) return;
+  const rg = parseRangeRef(dim.getAttribute('ref'));
+  if (!rg) return;
+  if (rg.r2 >= atRow) rg.r2 = Math.max(rg.r1, rg.r2 - 1);
+  dim.setAttribute('ref', rangeToRef(rg));
+}
+
+function insertExcelRow(doc, root, sheetData, atRow, styleFrom) {
+  const rows = getRows(sheetData);
+  const wantRow = styleFrom != null ? Number(styleFrom) : atRow - 1;
+  let srcRow = rows.find((r) => Number(r.getAttribute('r')) === wantRow);
+  if (!srcRow) srcRow = [...rows].reverse().find((r) => Number(r.getAttribute('r')) < atRow) || null;
+  if (!srcRow) srcRow = rows.find((r) => Number(r.getAttribute('r')) > atRow) || null;
+
+  const copiedRowAttrs = {};
+  const cellStyles = [];
+  if (srcRow) {
+    for (const a of ['s', 'customFormat', 'ht', 'customHeight', 'spans']) {
+      if (srcRow.hasAttribute(a)) copiedRowAttrs[a] = srcRow.getAttribute(a);
+    }
+    const cells = srcRow.getElementsByTagName('c');
+    for (let i = 0; i < cells.length; i++) {
+      const a = splitAddress(cells[i].getAttribute('r'));
+      if (!a) continue;
+      cellStyles.push({ col: a.col, s: cells[i].getAttribute('s') });
+    }
+  }
+
+  shiftRows(sheetData, atRow, +1);
+
+  const newRow = el(doc, 'row');
+  newRow.setAttribute('r', String(atRow));
+  for (const [k, v] of Object.entries(copiedRowAttrs)) newRow.setAttribute(k, v);
+  if (cellStyles.length) {
+    const minCol = Math.min(...cellStyles.map((c) => c.col));
+    const maxCol = Math.max(...cellStyles.map((c) => c.col));
+    newRow.setAttribute('spans', `${minCol + 1}:${maxCol + 1}`);
+  }
+  for (const cs of cellStyles) {
+    const c = el(doc, 'c');
+    c.setAttribute('r', `${colLetter(cs.col)}${atRow}`);
+    if (cs.s != null) c.setAttribute('s', cs.s);
+    newRow.appendChild(c);
+  }
+  const after = getRows(sheetData).find((r) => Number(r.getAttribute('r')) > atRow);
+  if (after) sheetData.insertBefore(newRow, after);
+  else sheetData.appendChild(newRow);
+
+  bumpDimensionInsert(root, atRow);
+  adjustMergesInsert(root, atRow);
+  adjustAllFormulas(root, (f) => shiftFormulaInsert(f, atRow));
+  adjustSqrefAttrs(root, (rg) => shiftRefInsert(rg, atRow));
+}
+
+function deleteExcelRow(doc, root, sheetData, atRow) {
+  const row = getRows(sheetData).find((r) => Number(r.getAttribute('r')) === atRow);
+  if (row) row.parentNode?.removeChild(row);
+  shiftRows(sheetData, atRow + 1, -1);
+  bumpDimensionDelete(root, atRow);
+  adjustMergesDelete(root, atRow);
+  adjustAllFormulas(root, (f) => shiftFormulaDelete(f, atRow));
+  adjustSqrefAttrs(root, (rg) => shiftRefDelete(rg, atRow));
+}
+
+function isPlainNumberStr(s) {
+  return /^-?(0|[1-9]\d*)(\.\d+)?$/.test(String(s).trim());
+}
+
+function setCellValue(doc, sheetData, patch) {
+  const rowNum = patch.row;
+  const colNum = patch.col;
+  const addr = `${colLetter(colNum)}${rowNum}`;
+  let row = getRows(sheetData).find((r) => Number(r.getAttribute('r')) === rowNum);
+  if (!row) {
+    row = el(doc, 'row');
+    row.setAttribute('r', String(rowNum));
+    const after = getRows(sheetData).find((r) => Number(r.getAttribute('r')) > rowNum);
+    if (after) sheetData.insertBefore(row, after);
+    else sheetData.appendChild(row);
+  }
+  let cell = Array.from(row.getElementsByTagName('c')).find((c) => c.getAttribute('r') === addr);
+  if (!cell) {
+    cell = el(doc, 'c');
+    cell.setAttribute('r', addr);
+    const after = Array.from(row.getElementsByTagName('c')).find((c) => {
+      const a = splitAddress(c.getAttribute('r'));
+      return a && a.col > colNum;
+    });
+    if (after) row.insertBefore(cell, after);
+    else row.appendChild(cell);
+  }
+  while (cell.firstChild) cell.removeChild(cell.firstChild);
+  cell.removeAttribute('t');
+
+  const raw = String(patch.value ?? '');
+  const kind = patch.kind || (raw === '' ? 'empty' : raw.startsWith('=') ? 'formula' : isPlainNumberStr(raw) ? 'number' : 'string');
+
+  if (kind === 'empty' || (raw === '' && kind !== 'formula')) {
+    return false;
+  }
+  if (kind === 'formula' || (raw.startsWith('=') && raw.length > 1)) {
+    const f = el(doc, 'f');
+    f.textContent = raw.startsWith('=') ? raw.slice(1) : raw;
+    cell.appendChild(f);
+    return true;
+  }
+  if (kind === 'number') {
+    const v = el(doc, 'v');
+    v.textContent = String(raw).trim();
+    cell.appendChild(v);
+    return false;
+  }
+  cell.setAttribute('t', 'inlineStr');
+  const is = el(doc, 'is');
+  const t = el(doc, 't');
+  t.textContent = raw;
+  if (/^\s|\s$|\n/.test(raw)) t.setAttributeNS(XML_NS, 'xml:space', 'preserve');
+  is.appendChild(t);
+  cell.appendChild(is);
+  return false;
+}
+
+// sheet XML 한 장에 plan(insertRows/deleteRows/cellPatches)을 적용해 새 XML 문자열을 돌려준다.
+export function patchSheetXml(xml, plan) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xml, 'application/xml');
+  const root = doc.documentElement;
+  if (!root || doc.getElementsByTagName('parsererror').length) throw new Error('sheet_xml_parse_failed');
+  const sheetData = root.getElementsByTagName('sheetData')[0];
+  if (!sheetData) throw new Error('sheet_no_data');
+
+  const insertRows = [...(plan.insertRows || [])];
+  const deleteRows = [...(plan.deleteRows || [])];
+  const ops = [
+    ...deleteRows.map((d) => ({ type: 'delete', at: Number(d.at) })),
+    ...insertRows.map((i) => ({ type: 'insert', at: Number(i.at), styleFrom: i.styleFrom })),
+  ].filter((o) => Number.isFinite(o.at) && o.at >= 1);
+  ops.sort((a, b) => (b.at - a.at) || (a.type === 'delete' ? -1 : 1));
+
+  let formulaTouched = false;
+  for (const op of ops) {
+    if (op.type === 'delete') deleteExcelRow(doc, root, sheetData, op.at);
+    else insertExcelRow(doc, root, sheetData, op.at, op.styleFrom);
+    formulaTouched = true;
+  }
+  for (const p of (plan.cellPatches || [])) {
+    if (!p || !Number.isFinite(Number(p.row)) || !Number.isFinite(Number(p.col))) continue;
+    const isFormula = setCellValue(doc, sheetData, p);
+    if (isFormula) formulaTouched = true;
+  }
+  const out = new XMLSerializer().serializeToString(doc);
+  return { xml: out, formulaTouched };
+}
+
+function prepareRecalc(files) {
+  // 수식이 바뀌었거나 새 수식이 생기면 엑셀을 열 때 전체 재계산하도록 하고,
+  // 오래된 calcChain은 지워 엑셀의 복구 경고를 막는다.
+  if (files['xl/calcChain.xml']) {
+    delete files['xl/calcChain.xml'];
+    if (files['[Content_Types].xml']) {
+      let ct = strFromU8(files['[Content_Types].xml']);
+      ct = ct.replace(/<Override[^>]*PartName="\/xl\/calcChain\.xml"[^>]*\/>/g, '');
+      files['[Content_Types].xml'] = strToU8(ct);
+    }
+    if (files['xl/_rels/workbook.xml.rels']) {
+      let rels = strFromU8(files['xl/_rels/workbook.xml.rels']);
+      rels = rels.replace(/<Relationship[^>]*Target="[^"]*calcChain\.xml"[^>]*\/>/g, '');
+      files['xl/_rels/workbook.xml.rels'] = strToU8(rels);
+    }
+  }
+  const wbBytes = files['xl/workbook.xml'];
+  if (!wbBytes) return;
+  const doc = new DOMParser().parseFromString(strFromU8(wbBytes), 'application/xml');
+  if (!doc.documentElement || doc.getElementsByTagName('parsererror').length) return;
+  let calcPr = doc.getElementsByTagName('calcPr')[0];
+  if (!calcPr) {
+    calcPr = el(doc, 'calcPr');
+    const ext = doc.getElementsByTagName('extLst')[0];
+    if (ext) doc.documentElement.insertBefore(calcPr, ext);
+    else doc.documentElement.appendChild(calcPr);
+  }
+  calcPr.setAttribute('fullCalcOnLoad', '1');
+  files['xl/workbook.xml'] = strToU8(new XMLSerializer().serializeToString(doc));
+}
+
+// 원본 바이트 → 패치된 새 .xlsx 바이트. 원본은 건드리지 않는다.
+export function buildPatchedXlsx(originalBytes, sheetMap, planBySheet) {
+  const original = originalBytes instanceof Uint8Array ? originalBytes : new Uint8Array(originalBytes);
+  const hasAny = Object.values(planBySheet || {}).some((p) => p && ((p.cellPatches || []).length || (p.insertRows || []).length || (p.deleteRows || []).length));
+  const stats = { patchedSheets: 0, patchedCells: 0, insertedRows: 0, deletedRows: 0, formulaTouched: false };
+  if (!hasAny) return { bytes: original.slice(), stats };
+
+  const files = unzipSync(original);
+  for (const [sheetName, plan] of Object.entries(planBySheet || {})) {
+    const info = sheetMap?.[sheetName];
+    if (!info || !info.path || !files[info.path] || !plan) continue;
+    const count = (plan.cellPatches || []).length + (plan.insertRows || []).length + (plan.deleteRows || []).length;
+    if (!count) continue;
+    const xml = strFromU8(files[info.path]);
+    const res = patchSheetXml(xml, plan);
+    files[info.path] = strToU8(res.xml);
+    stats.patchedSheets += 1;
+    stats.patchedCells += (plan.cellPatches || []).length;
+    stats.insertedRows += (plan.insertRows || []).length;
+    stats.deletedRows += (plan.deleteRows || []).length;
+    if (res.formulaTouched) stats.formulaTouched = true;
+  }
+  if (stats.formulaTouched) prepareRecalc(files);
+  const bytes = zipSync(files, { level: 6 });
+  return { bytes, stats };
+}
+
+================================================================================
+FILE: src/lib/xlsxExport.js  (7,819 bytes)
+SheetJS .xlsx 생성 · 공유/저장/다운로드 · mailto
+================================================================================
+
+// .xlsx 내보내기 v3
+// - 원본 엑셀 파일이 있으면: 원본은 그대로 두고 바뀐 셀만 패치한 새 수정본을 만든다(양식 보존).
+// - 원본이 없으면(사진·붙여넣기·예시): SheetJS로 새 표 파일을 만든다.
+// - 모바일 공유 시트(navigator.share({files})) → 토스 파일 저장 → 다운로드 폴백.
 import * as XLSX from 'xlsx';
 import { getAit } from './storage.js';
+import { buildPatchedXlsx } from './xlsxPatch.js';
+import { diffTables } from './tableDiff.js';
 
 export const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -3239,7 +6154,7 @@ export function buildWorkbookArray(table) {
     for (let c = 0; c < width; c++) {
       const raw = aoa[r][c];
       const addr = XLSX.utils.encode_cell({ r, c });
-      if (raw.startsWith('=') && raw.length > 1 && /^=[A-Za-z0-9\$\(\)\.\+\-\*\/,"']+$/.test(raw)) {
+      if (raw.startsWith('=') && raw.length > 1 && /^=[A-Za-z0-9\$\\(\\)\.\+\-\*\/,"']+$/.test(raw)) {
         ws[addr] = { t: 'n', f: raw.slice(1) };
       } else if (isPlainNumber(raw)) {
         ws[addr] = { t: 'n', v: Number(raw) };
@@ -3266,12 +6181,46 @@ export function buildWorkbookArray(table) {
   return new Uint8Array(out);
 }
 
-export function makeFileName(table) {
+function stamp() {
   const now = new Date();
   const p = (n) => String(n).padStart(2, '0');
-  const stamp = `${String(now.getFullYear()).slice(2)}${p(now.getMonth() + 1)}${p(now.getDate())}-${p(now.getHours())}${p(now.getMinutes())}`;
-  const title = String(table.title || '표').replace(/[\\\/\?\*<>:"|]/g, ' ').trim().slice(0, 24) || '표';
-  return `현장엑셀_${title}_${stamp}.xlsx`;
+  return `${String(now.getFullYear()).slice(2)}${p(now.getMonth() + 1)}${p(now.getDate())}-${p(now.getHours())}${p(now.getMinutes())}`;
+}
+
+const safeName = (s, max = 40) => String(s || '').replace(/[\\\/\?\\\|<>:"\r\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) || '표';
+
+export function makeFileName(table) {
+  return `현장엑셀_${safeName(table.title || '표', 24)}_${stamp()}.xlsx`;
+}
+
+export function makePatchedFileName(originalName) {
+  const base = safeName(String(originalName || '원본').replace(/\.xlsx$/i, ''), 32);
+  return `현장엑셀_수정_${base}_${stamp()}.xlsx`;
+}
+
+// 메일 앱(mailto:)에 자동으로 채울 제목·본문
+export function buildMailMeta(table, fileName, stats) {
+  const title = String(table?.title || '표').trim() || '표';
+  const subject = `[현장엑셀] ${title} 수정본`;
+  const lines = [
+    `안녕하세요. 현장엑셀로 고친 ‘${title}’ 수정본입니다.`,
+    '',
+    `- 파일: ${fileName}`,
+  ];
+  if (stats?.mode === 'patch') {
+    const bits = [];
+    if (stats.patchedCells) bits.push(`${stats.patchedCells}칸 값 패치`);
+    if (stats.insertedRows) bits.push(`행 ${stats.insertedRows}개 추가`);
+    if (stats.deletedRows) bits.push(`행 ${stats.deletedRows}개 삭제`);
+    lines.push(`- 변경 내용: ${bits.length ? bits.join(', ') : '바뀐 칸 없음 (원본 복사본)'}`);
+    lines.push('- 원본 양식(병합 셀·수식·서식·숨김 행)을 유지한 수정본입니다.');
+  } else {
+    lines.push(`- 표 크기: ${stats?.rows ?? table?.rows?.length ?? 0}행 × ${stats?.cols ?? table?.headers?.length ?? 0}열`);
+  }
+  lines.push('', '※ 메일 앱의 mailto 링크에는 파일이 자동 첨부되지 않습니다. 만들어 둔 엑셀 파일을 메일 앱에서 직접 첨부해 주세요.');
+  const body = lines.join('\n');
+  const href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return { subject, body, href };
 }
 
 function blobToBase64(blob) {
@@ -3286,16 +6235,56 @@ function blobToBase64(blob) {
   });
 }
 
-export async function exportXlsx(table) {
+// 원본 파일 + 현재 표 → 내보낼 blob/파일명/패치 통계. 원본 바이트는 변경하지 않는다.
+export function buildExportPayload(table, originalFile, originalSnapshot) {
+  const canPatch = Boolean(
+    originalFile && originalFile.bytes && table.source === 'xlsx' && table.sheetName
+    && originalFile.sheetMap && originalFile.sheetMap[table.sheetName] && originalSnapshot,
+  );
+  if (canPatch) {
+    const diff = diffTables(originalSnapshot, table);
+    const patched = buildPatchedXlsx(originalFile.bytes, originalFile.sheetMap, { [table.sheetName]: diff.plan });
+    const blob = new Blob([patched.bytes], { type: XLSX_MIME });
+    const fileName = makePatchedFileName(originalFile.fileName);
+    const sheetInfo = originalFile.sheetMap[table.sheetName];
+    return {
+      blob,
+      fileName,
+      kind: 'patch',
+      diff,
+      stats: {
+        mode: 'patch',
+        ...patched.stats,
+        changes: diff.changes.length,
+        sheetName: table.sheetName,
+        keptMerges: sheetInfo.stats?.merges?.length || 0,
+        keptFormulas: sheetInfo.stats?.formulas || 0,
+        keptHiddenRows: sheetInfo.stats?.hiddenRows?.length || 0,
+      },
+    };
+  }
   const data = buildWorkbookArray(table);
   const blob = new Blob([data], { type: XLSX_MIME });
-  const fileName = makeFileName(table);
+  return {
+    blob,
+    fileName: makeFileName(table),
+    kind: 'new',
+    diff: null,
+    stats: { mode: 'new', rows: table.rows.length, cols: table.headers.length },
+  };
+}
 
+// 공유 시트 → 토스 파일 저장 → 다운로드 순서로 시도
+export async function shareOrSaveBlob(blob, fileName, shareMeta) {
   // 1) 브라우저/WebView 공유 시트(파일 지원 시) → 카톡·메일앱 등으로 바로 공유
   try {
     const file = new File([blob], fileName, { type: XLSX_MIME });
     if (typeof navigator !== 'undefined' && navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: fileName, text: '현장엑셀 표' });
+      await navigator.share({
+        files: [file],
+        title: shareMeta?.subject || fileName,
+        text: shareMeta?.text || '현장엑셀로 고친 수정본입니다.',
+      });
       return { via: 'share', fileName };
     }
   } catch (e) {
@@ -3331,14 +6320,562 @@ export async function exportXlsx(table) {
   }
 }
 
+export async function exportXlsx(table) {
+  const payload = buildExportPayload(table, null, null);
+  const r = await shareOrSaveBlob(payload.blob, payload.fileName);
+  return { ...r, stats: payload.stats, kind: payload.kind };
+}
+
 ================================================================================
-FILE: supabase/functions/field-excel-ai/index.ts  (19,170 bytes)
-서버 측 Edge Function (Google Gemini 중계 · 무료 한도 · 키는 Deno.env.GEMINI_API_KEY)
+FILE: src/lib/voiceNormalize.js  (14,189 bytes)
+음성 보정(수사·단위·셀 좌표·품목 퍼지 매칭)
+================================================================================
+
+// 현장엑셀 v4 — 음성 인식(한국어 STT) 결과 보정기
+// 1) 셀 좌표 발음 보정: "씨포"→C4, "에이삼"→A3, "디 오"→D5
+// 2) 한국어 수사 → 숫자: "스물다섯"→25, "십오"→15, "쉰"→50, "한/두/세…"→1/2/3…
+// 3) 현장 단위 정리: "박쓰"→"박스", "킬로/키로/케이지"→"kg"
+// 4) 현재 불러온 표의 품목명과 퍼지 매칭(띄어쓰기·오타 보정): "연탄 불구기"→"연탄불고기"
+// 모두 순수 함수이며 개인정보·회사명과 무관하게 동작합니다.
+
+/* ---------------- 한국어 수사 ---------------- */
+
+const NATIVE_TENS = [
+  ['스물', 20], ['스무', 20], ['서른', 30], ['마흔', 40], ['쉰', 50],
+  ['예순', 60], ['일흔', 70], ['여든', 80], ['아흔', 90], ['열', 10],
+];
+const NATIVE_ONES = [
+  ['하나', 1], ['한', 1], ['둘', 2], ['두', 2], ['셋', 3], ['세', 3], ['넷', 4], ['네', 4],
+  ['다섯', 5], ['여섯', 6], ['일곱', 7], ['여덟', 8], ['아홉', 9],
+];
+const SINO_DIGIT = { 영: 0, 공: 0, 일: 1, 이: 2, 삼: 3, 사: 4, 오: 5, 육: 6, 륙: 6, 칠: 7, 팔: 8, 구: 9 };
+const SINO_UNIT = { 십: 10, 백: 100, 천: 1000, 만: 10000 };
+// 셀 좌표 뒤에만 쓰는 숫자 발음(영어식 포함): "씨포"→C4
+const CELL_EXTRA_NUM = { 포: 4, 투: 2, 쓰리: 3, 원: 1 };
+
+// 현장 단위·조사 (숫자 뒤에 붙으면 수사로 인정)
+const UNIT_PREFIX_RE = /^(?:박스|박쓰|상자|케이스|봉지|봉|팩|포장|포|장|건|판|단|줄|줌|개|kg|킬로|키로|그램|g|톤|ea)/i;
+const PARTICLE_EXACT_RE = /^(?:으로|로|을|를|이|가|은|는|만|씩|쯤|요|입니다|이에요|예요)$/;
+const PARTICLE_PREFIX_RE = /^(?:으로|로|을|를|이|가|은|는|만|씩|쯤)/;
+
+function startsWithUnitOrParticle(token) {
+  const s = String(token || '');
+  if (!s) return false;
+  return UNIT_PREFIX_RE.test(s) || PARTICLE_EXACT_RE.test(s) || PARTICLE_PREFIX_RE.test(s);
+}
+
+export function parseNativeWord(word) {
+  const w = String(word || '');
+  if (!w) return null;
+  for (const [t, tv] of NATIVE_TENS) if (w === t) return tv;
+  for (const [o, ov] of NATIVE_ONES) if (w === o) return ov;
+  for (const [t, tv] of NATIVE_TENS) {
+    if (w.startsWith(t) && w.length > t.length) {
+      const rest = w.slice(t.length);
+      for (const [o, ov] of NATIVE_ONES) if (rest === o) return tv + ov;
+    }
+  }
+  return null;
+}
+
+export function parseSinoWord(word, { allowSingle = false } = {}) {
+  const w = String(word || '');
+  if (!w) return null;
+  for (const ch of w) {
+    if (!(ch in SINO_DIGIT) && !(ch in SINO_UNIT)) return null;
+  }
+  if (w.length === 1 && w in SINO_DIGIT && !allowSingle) return null;
+  let total = 0;
+  let cur = 0;
+  let lastUnit = Infinity;
+  for (const ch of w) {
+    if (ch in SINO_DIGIT) {
+      cur = SINO_DIGIT[ch];
+    } else {
+      const unit = SINO_UNIT[ch];
+      if (unit >= lastUnit) return null; // "백천" 같은 잘못된 순서 방지
+      const mul = cur === 0 ? 1 : cur;
+      total += mul * unit;
+      cur = 0;
+      lastUnit = unit;
+    }
+  }
+  return total + cur;
+}
+
+// 한글 토큰의 앞부분에서 가장 긴 수사 접두사를 잘라낸다.
+// 예: "스물다섯박스" → { value: 25, rest: "박스" }, "오십" → { value: 50, rest: "" }
+function parseNumberPrefix(token, { allowSingleSino = false, allowCellExtra = false } = {}) {
+  const t = String(token || '');
+  if (!t) return null;
+  for (let len = t.length; len >= 1; len--) {
+    const prefix = t.slice(0, len);
+    const rest = t.slice(len);
+    let value = parseNativeWord(prefix);
+    let kind = 'native';
+    if (value == null) {
+      value = parseSinoWord(prefix, { allowSingle: allowSingleSino });
+      kind = 'sino';
+    }
+    if (value == null && allowCellExtra && (prefix in CELL_EXTRA_NUM)) {
+      value = CELL_EXTRA_NUM[prefix];
+      kind = 'extra';
+    }
+    if (value != null) return { value, rest, kind };
+  }
+  return null;
+}
+
+function normalizeKoreanNumbers(text) {
+  const parts = String(text).split(/(\s+)/);
+  const tokens = parts.map((p) => p);
+  const isSpace = (s) => /^\s+$/.test(s);
+  const nextIdx = (idx) => {
+    for (let i = idx + 1; i < tokens.length; i++) if (!isSpace(tokens[i])) return i;
+    return -1;
+  };
+  const prevNonSpace = (idx) => {
+    for (let i = idx - 1; i >= 0; i--) if (!isSpace(tokens[i])) return tokens[i];
+    return '';
+  };
+  for (let i = 0; i < tokens.length; i++) {
+    const tok = tokens[i];
+    if (isSpace(tok) || !/^[가-힣]+$/.test(tok)) continue;
+    const info = parseNumberPrefix(tok, { allowSingleSino: false });
+    if (!info) {
+      // "사 박스" "오 박스"처럼 한 글자 시노 숫자 + 단위(단, '이'는 '이 박스'와 헷갈려 제외)
+      if (/^[가-힣]$/.test(tok) && tok !== '이' && tok in SINO_DIGIT) {
+        const ni = nextIdx(i);
+        if (ni >= 0 && UNIT_PREFIX_RE.test(tokens[ni])) tokens[i] = String(SINO_DIGIT[tok]);
+      }
+      continue;
+    }
+    const { value, rest } = info;
+    if (rest) {
+      // "스물다섯으로", "오십박스", "한박스" 처럼 단위·조사가 붙은 경우
+      if (startsWithUnitOrParticle(rest)) tokens[i] = `${value}${rest}`;
+      continue;
+    }
+    // 띄어 쓴 두 자리 수: "스물 다섯" "이십 오" "스물 다섯으로" → 25(으로)
+    if (value >= 10 && value < 100 && value % 10 === 0) {
+      const ni = nextIdx(i);
+      if (ni >= 0 && /^[가-힣]+$/.test(tokens[ni])) {
+        const nextInfo = parseNumberPrefix(tokens[ni], { allowSingleSino: true });
+        if (nextInfo && nextInfo.value >= 1 && nextInfo.value <= 9
+          && (!nextInfo.rest || PARTICLE_PREFIX_RE.test(nextInfo.rest))) {
+          tokens[i] = String(value + nextInfo.value) + nextInfo.rest;
+          tokens[ni] = '';
+          continue;
+        }
+      }
+    }
+    // 낱개 토큰: 두 글자 이상 수사(스물다섯·십오·다섯 등)는 바로 숫자로
+    if (tok.length >= 2) { tokens[i] = String(value); continue; }
+    // 한 글자 수사(한/두/세/네/쉰/열…)는 단위·조사가 바로 뒤에 올 때만
+    const ni = nextIdx(i);
+    const next = ni >= 0 ? tokens[ni] : '';
+    const prev = prevNonSpace(i);
+    if ((next && startsWithUnitOrParticle(next)) || /^(?:수량|값|개수|으로|로)$/.test(prev)) {
+      tokens[i] = String(value);
+    }
+  }
+  return tokens.join('');
+}
+
+/* ---------------- 셀 좌표 발음 ---------------- */
+
+const LETTER_KO = [
+  ['에이치', 'H'], ['더블유', 'W'], ['제트', 'Z'], ['에이', 'A'], ['에프', 'F'], ['에스', 'S'],
+  ['브이', 'V'], ['엑스', 'X'], ['와이', 'Y'], ['아이', 'I'], ['제이', 'J'], ['케이', 'K'],
+  ['엘', 'L'], ['엠', 'M'], ['엔', 'N'], ['큐', 'Q'], ['알', 'R'], ['티', 'T'], ['유', 'U'], ['피', 'P'],
+  ['비', 'B'], ['씨', 'C'], ['디', 'D'], ['이', 'E'], ['지', 'G'], ['오', 'O'],
+];
+const LETTER_KO_MAP = Object.fromEntries(LETTER_KO);
+const LETTER_ALT = [...LETTER_KO].sort((a, b) => b[0].length - a[0].length).map(([k]) => k).join('|');
+
+function wholeTokenLooksLikeNumber(s) {
+  const w = String(s || '');
+  if (w.length < 2) return false;
+  if (parseNativeWord(w) != null) return true;
+  for (const ch of w) if (!(ch in SINO_DIGIT) && !(ch in SINO_UNIT)) return false;
+  return parseSinoWord(w, { allowSingle: true }) != null;
+}
+
+function normalizeCellRefs(text) {
+  const re = new RegExp(`(^|[\\s,(])((?:${LETTER_ALT}))(\\s*)(\\d{1,3}|[가-힣]+)`, 'g');
+  return String(text).replace(re, (m, pre, lname, gap, tail) => {
+    const col = LETTER_KO_MAP[lname];
+    if (!col) return m;
+    let num = null;
+    let rest = '';
+    if (/^\d+$/.test(tail)) {
+      num = Number(tail);
+    } else {
+      const info = parseNumberPrefix(tail, { allowSingleSino: true, allowCellExtra: true });
+      if (!info) return m;
+      num = info.value;
+      rest = info.rest;
+    }
+    if (!num || num < 1 || num > 1048576) return m;
+    if (rest && !PARTICLE_PREFIX_RE.test(rest) && !/^(?:칸|셀|값|열|행)/.test(rest)) return m;
+    // 한 글자 이름(이·오·비·지…)이 공백 없이 붙어서 그 자체가 수사(이십·이삼 등)면 숫자로 남긴다
+    if (!gap && lname.length === 1 && wholeTokenLooksLikeNumber(lname + tail)) return m;
+    return `${pre}${col}${num}${rest}`;
+  });
+}
+
+/* ---------------- 단위 정리 ---------------- */
+
+export function normalizeUnits(text) {
+  let t = String(text ?? '');
+  t = t.replace(/(\d(?:[\d,.]*\d)?)\s*(?:킬로그램|키로그램|킬로그램|킬로|키로|케이지|kilos?|kgs?)/gi, (m, n) => `${n}kg`);
+  t = t.replace(/박쓰|복스/g, '박스');
+  return t;
+}
+
+/* ---------------- 품목명 퍼지 매칭 ---------------- */
+
+const ITEM_HEAD_RE = /품목|품명|제품|상품|내역|메뉴|자재|항목/;
+const DATE_HEAD_RE = /날짜|일자|납기일|출고일|일시/;
+const isNumericCell = (v) => String(v ?? '').replace(/,/g, '').trim() !== ''
+  && !Number.isNaN(Number(String(v ?? '').replace(/,/g, '').trim()));
+
+export function buildItemVocabulary(table) {
+  if (!table) return [];
+  const headers = (table.headers || []).map((h) => String(h || '').trim());
+  const rows = table.rows || [];
+  let ci = headers.findIndex((h) => ITEM_HEAD_RE.test(h));
+  if (ci < 0) {
+    const dCol = headers.findIndex((h) => DATE_HEAD_RE.test(h));
+    ci = headers.findIndex((_, i) => i !== dCol && rows.some((r) => {
+      const v = String(r[i] ?? '').trim();
+      return v && !isNumericCell(v) && !v.startsWith('=');
+    }));
+  }
+  const out = [];
+  const add = (v) => {
+    const s = String(v ?? '').trim();
+    if (s.length < 2 || s.startsWith('=') || isNumericCell(s) || s === '합계') return;
+    if (!out.includes(s)) out.push(s);
+  };
+  if (ci >= 0 && ci < headers.length) rows.forEach((r) => add(r[ci]));
+  else rows.forEach((r) => (r || []).forEach(add));
+  return out;
+}
+
+function levenshtein(a, b) {
+  const s = String(a);
+  const t = String(b);
+  if (s === t) return 0;
+  if (!s.length) return t.length;
+  if (!t.length) return s.length;
+  let prev = new Array(t.length + 1);
+  let cur = new Array(t.length + 1);
+  for (let j = 0; j <= t.length; j++) prev[j] = j;
+  for (let i = 1; i <= s.length; i++) {
+    cur[0] = i;
+    for (let j = 1; j <= t.length; j++) {
+      const cost = s[i - 1] === t[j - 1] ? 0 : 1;
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+    }
+    [prev, cur] = [cur, prev];
+  }
+  return prev[t.length];
+}
+
+function flattenText(text) {
+  let flat = '';
+  const map = [];
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (/\s/.test(ch)) continue;
+    flat += ch;
+    map.push(i);
+  }
+  return { flat, map };
+}
+
+export function fuzzyMatchItems(text, items = []) {
+  const src = String(text ?? '');
+  if (!src.trim() || !items || !items.length) return src;
+  const { flat, map } = flattenText(src);
+  if (!flat) return src;
+  const candidates = [];
+  for (const item of items) {
+    const canonical = String(item || '').trim();
+    const target = canonical.replace(/\s+/g, '');
+    const L = target.length;
+    if (!L) continue;
+    // 1) 띄어쓰기만 다른 정확 일치
+    let from = 0;
+    let exactFound = false;
+    while (true) {
+      const idx = flat.indexOf(target, from);
+      if (idx < 0) break;
+      candidates.push({ start: idx, end: idx + L, item: canonical, dist: 0, len: L });
+      exactFound = true;
+      from = idx + 1;
+    }
+    if (exactFound) continue;
+    // 2) 오타 보정(편집 거리)
+    const maxDist = L <= 2 ? 0 : L <= 5 ? 1 : L <= 8 ? 2 : Math.max(2, Math.floor(L * 0.25));
+    if (maxDist === 0) continue;
+    let best = null;
+    for (let len = Math.max(1, L - 1); len <= L + 1; len++) {
+      for (let i = 0; i + len <= flat.length; i++) {
+        const w = flat.slice(i, i + len);
+        if (/\d/.test(w)) continue;
+        const d = levenshtein(w, target);
+        if (d <= maxDist) {
+          const score = d / Math.max(L, 1) + Math.abs(len - L) * 0.15;
+          if (!best || score < best.score) best = { start: i, end: i + len, item: canonical, dist: d, len, score };
+        }
+      }
+    }
+    if (best) candidates.push(best);
+  }
+  if (!candidates.length) return src;
+  candidates.sort((a, b) => (a.dist - b.dist) || (b.len - a.len) || (a.start - b.start));
+  const used = new Array(flat.length).fill(false);
+  const picked = [];
+  for (const c of candidates) {
+    let ok = true;
+    for (let k = c.start; k < c.end; k++) if (used[k]) { ok = false; break; }
+    if (!ok) continue;
+    // 다른 낱말 중간을 잘라 바꾸지 않는다 (예: "소불고기" 안의 "불고기")
+    const origStart = map[c.start];
+    const origEnd = map[c.end - 1] + 1;
+    const beforeCh = origStart > 0 ? src[origStart - 1] : '';
+    const firstCh = src[origStart];
+    const lastCh = src[origEnd - 1];
+    const afterCh = origEnd < src.length ? src[origEnd] : '';
+    if (/[가-힣]/.test(beforeCh) && /[가-힣]/.test(firstCh)) continue;
+    if (/[가-힣]/.test(afterCh) && /[가-힣]/.test(lastCh)) continue;
+    for (let k = c.start; k < c.end; k++) used[k] = true;
+    picked.push(c);
+  }
+  let out = src;
+  picked.sort((a, b) => b.start - a.start);
+  for (const c of picked) {
+    const origStart = map[c.start];
+    const origEnd = map[c.end - 1] + 1;
+    out = out.slice(0, origStart) + c.item + out.slice(origEnd);
+  }
+  return out;
+}
+
+/* ---------------- 전체 파이프라인 ---------------- */
+
+export function normalizeVoiceText(raw, opts = {}) {
+  const items = opts.items || [];
+  let t = String(raw ?? '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  // 앞머리 군말(음…, 어…) 제거
+  t = t.replace(/^(?:음+|어+|아+|어어+)[,\s]+/u, '').trim();
+  t = normalizeCellRefs(t);
+  t = normalizeKoreanNumbers(t);
+  t = normalizeUnits(t);
+  t = fuzzyMatchItems(t, items);
+  // 주소·숫자 뒤에 띄어 쓴 조사를 붙이고, 문장 끝 구두점을 정리
+  t = t.replace(/([A-Z]{1,2}\d+|\d+)\s+(으로|로|를|을|에|은|는|이|가)/g, '$1$2');
+  t = t.replace(/[.?!。！？]+$/u, '').replace(/\s+/g, ' ').trim();
+  return t;
+}
+
+export const __test__ = {
+  parseNativeWord, parseSinoWord, normalizeCellRefs, normalizeKoreanNumbers, normalizeUnits,
+  fuzzyMatchItems, levenshtein, buildItemVocabulary,
+};
+
+================================================================================
+FILE: src/lib/voiceCommand.js  (6,749 bytes)
+음성 지시 파싱 요약(확인 게이트용)
+================================================================================
+
+// 현장엑셀 v4 — 음성 지시 보정 + 파싱 요약(확인 게이트용)
+// normalizeVoiceText로 보정한 문장을 기존 규칙 계획기(planRuleEdit)에 넘겨
+// 품목 / 수량 / 셀 / 변경 전→후 를 분리해 돌려준다.
+import { normalizeVoiceText, buildItemVocabulary } from './voiceNormalize.js';
+import { planRuleEdit } from './editPlanner.js';
+import { diffTables } from './tableDiff.js';
+import { colLetter } from './table.js';
+
+const QTY_HEAD_RE = /수량|개수|박스|입수/;
+const ITEM_HEAD_RE = /품목|품명|제품|상품|내역|메뉴|자재|항목/;
+const UNIT_RE = /(박스|상자|개|봉지|봉|팩|포|장|건|판|단|줄|kg|ea)/i;
+
+function findCol(headers, re) {
+  for (let i = 0; i < (headers || []).length; i++) if (re.test(String(headers[i] || ''))) return i;
+  return -1;
+}
+
+function itemColIndex(table) {
+  const headers = table?.headers || [];
+  let ci = findCol(headers, ITEM_HEAD_RE);
+  if (ci >= 0) return ci;
+  const dCol = findCol(headers, /날짜|일자|납기일|출고일|일시/);
+  ci = headers.findIndex((_, i) => i !== dCol && (table.rows || []).some((r) => {
+    const v = String(r[i] ?? '').trim();
+    return v && !/^[\d,.\-]+$/.test(v) && !v.startsWith('=');
+  }));
+  return ci >= 0 ? ci : 0;
+}
+
+function extractUnit(text) {
+  const m = String(text || '').match(new RegExp(`(\\d+(?:\\.\\d+)?)\\s*${UNIT_RE.source}`));
+  return m ? { qty: m[1], unit: m[2] } : null;
+}
+
+function addrInText(text) {
+  const m = String(text || '').toUpperCase().match(/\b([A-Z]{1,2}\d{1,4})\b/);
+  return m ? m[1] : '';
+}
+
+function guessItem(table, text) {
+  const norm = String(text || '').replace(/\s+/g, '');
+  const items = buildItemVocabulary(table);
+  const hit = items.find((it) => norm.includes(String(it).replace(/\s+/g, '')));
+  return hit || '';
+}
+
+function cellChangeText(before, after) {
+  const b = before === '' ? '(빈칸)' : before;
+  const a = after === '' ? '(지움)' : after;
+  return `${b} → ${a}`;
+}
+
+export function buildVoiceSummary(table, text, plan) {
+  const unitInfo = extractUnit(text);
+  const unitSuffix = unitInfo ? unitInfo.unit : '';
+  const guess = {
+    item: guessItem(table, text) || '—',
+    qty: unitInfo ? `${unitInfo.qty}${unitInfo.unit}` : '—',
+    cell: addrInText(text) || '—',
+  };
+
+  if (!plan) {
+    return {
+      status: 'unrecognized', kind: 'ai', ...guess,
+      change: '규칙으로 못 알아챌 때 · 적용하면 무료 AI로 시도',
+      changes: [], note: '', question: '',
+    };
+  }
+
+  if (plan.status === 'ambiguous') {
+    const ask = plan.ask || {};
+    let qty = guess.qty;
+    if (ask.kind === 'qty') qty = '확인 필요';
+    let cell = guess.cell;
+    if (ask.kind === 'cell_value' || ask.kind === 'cell_range' || ask.kind === 'merged') cell = cell !== '—' ? cell : '확인 필요';
+    return {
+      status: 'ambiguous', kind: 'ask',
+      item: guess.item,
+      qty,
+      cell,
+      change: '확인 필요 — 적용하면 물어보는 창이 열려요',
+      changes: [], note: '', question: ask.question || '',
+      askTitle: ask.title || '',
+    };
+  }
+
+  if (plan.status === 'ok') {
+    const diff = diffTables(table, plan.table);
+    const rowBase = Number(table?.rowBase) || 1;
+    const colBase = Number(table?.colBase) || 0;
+    const headers = table?.headers || [];
+    const qtyCi = findCol(headers, QTY_HEAD_RE);
+    const itemCi = itemColIndex(table);
+
+    if (diff.insertRows.length > 0 && diff.changes.length > 0) {
+      const first = diff.changes[0];
+      const excelRow = first.excelRow;
+      const ri = excelRow - rowBase - 1;
+      const newRow = (plan.table.rows || [])[ri] || [];
+      const item = itemCi >= 0 ? String(newRow[itemCi] ?? '') : '';
+      const qtyVal = qtyCi >= 0 ? String(newRow[qtyCi] ?? '') : '';
+      const qty = qtyVal !== ''
+        ? `${qtyVal}${unitSuffix && qtyVal === (unitInfo?.qty || '') ? unitSuffix : ''}`
+        : (unitInfo ? `${unitInfo.qty}${unitInfo.unit}` : '—');
+      const itemAddr = `${colLetter(colBase + (itemCi >= 0 ? itemCi : 0))}${excelRow}`;
+      return {
+        status: 'ok', kind: 'add',
+        item: item || '—',
+        qty: qty || '—',
+        cell: itemAddr,
+        change: `새 행 추가 → ${item || '새 항목'}${qtyVal !== '' ? ` · ${qtyVal}${unitSuffix || ''}` : ''}`,
+        changes: diff.changes.slice(0, 8), note: plan.note || '', question: '',
+      };
+    }
+
+    if (diff.changes.length > 0) {
+      const c = diff.changes[0];
+      if (c.kind === 'header') {
+        return {
+          status: 'ok', kind: 'header',
+          item: '—', qty: '—', cell: c.addr,
+          change: `열 이름 ${c.before || '(빈칸)'} → ${c.after || '(지움)'}`,
+          changes: diff.changes.slice(0, 8), note: plan.note || '', question: '',
+        };
+      }
+      const ri = c.excelRow - rowBase - 1;
+      const row = ri >= 0 ? ((plan.table.rows || [])[ri] || []) : [];
+      let item = itemCi >= 0 ? String(row[itemCi] ?? '') : '';
+      if (c.ci === itemCi && c.after) item = c.after;
+      let qty = '';
+      if (c.ci === qtyCi) qty = `${c.after}${unitSuffix || ''}`;
+      else if (qtyCi >= 0 && ri >= 0) qty = String(row[qtyCi] ?? '');
+      const extra = diff.changes.length > 1 ? ` 외 ${diff.changes.length - 1}칸` : '';
+      return {
+        status: 'ok', kind: diff.changes.length > 1 ? 'multi' : 'cell',
+        item: item || '—',
+        qty: qty || '—',
+        cell: c.addr,
+        change: cellChangeText(c.before, c.after) + extra,
+        changes: diff.changes.slice(0, 8), note: plan.note || '', question: '',
+      };
+    }
+
+    if (diff.deleteRows.length > 0) {
+      return {
+        status: 'ok', kind: 'delete',
+        item: '—', qty: '—', cell: `${diff.deleteRows[0].at}행`,
+        change: `행 ${diff.deleteRows.length}개 삭제`,
+        changes: [], note: plan.note || '', question: '',
+      };
+    }
+
+    return {
+      status: 'ok', kind: 'noop',
+      item: '—', qty: '—', cell: '—',
+      change: plan.note || '바뀐 칸이 없어요',
+      changes: [], note: plan.note || '', question: '',
+    };
+  }
+
+  return { status: 'unrecognized', kind: 'ai', ...guess, change: '규칙으로 못 알아챘어요', changes: [], note: '', question: '' };
+}
+
+export function parseVoiceCommand(table, rawText) {
+  const raw = String(rawText ?? '').trim();
+  const items = buildItemVocabulary(table);
+  const normalized = normalizeVoiceText(raw, { items });
+  let plan = null;
+  if (table && normalized) {
+    try { plan = planRuleEdit(table, normalized); } catch { plan = null; }
+  }
+  const summary = buildVoiceSummary(table, normalized, plan);
+  const corrected = normalized !== raw.replace(/\s+/g, ' ').trim();
+  return { raw, normalized, corrected, plan, summary };
+}
+
+================================================================================
+FILE: supabase/functions/field-excel-ai/index.ts  (19,188 bytes)
+서버 측 Edge Function (AI 중계 · 무료 한도 · 키는 환경변수, 이름은 [REDACTED])
 ================================================================================
 
 // 현장엑셀 v2 · field-excel-ai
 // 무료 AI 중계 함수: 사진 표 OCR / 표 자연어 수정 / 수식 보조
-// - Gemini 무료 티어 호출 (키는 Edge Function Secret GEMINI_API_KEY)
+// - Gemini 무료 티어 호출 (키는 Edge Function Secret [REDACTED_ENV_KEY_NAME])
 // - 무료 한도 하드캡: 하루 전체 100건 / 기기별 10건 (Asia/Seoul, public.field_excel_usage_events)
 // - CORS 허용, 입력 크기 검증
 // Deno.serve 기반 (Supabase Edge Functions)
@@ -3523,7 +7060,7 @@ function parseGeminiJson(data: any): any {
 type Part = Record<string, unknown>;
 
 async function callGemini(parts: Part[], schema: Record<string, unknown>) {
-  const key = Deno.env.get("GEMINI_API_KEY") ?? "";
+  const key = Deno.env.get("[REDACTED_ENV_KEY_NAME]") ?? "";
   if (!key) throw new Error("missing key");
   let lastStatus = 0;
   let lastDetail = "";

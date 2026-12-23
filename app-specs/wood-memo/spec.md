@@ -139,7 +139,7 @@
 - **`[REDACTED]` 처리 1곳** — `src/app.html`의 첫 실행 샘플 할 일에 가족 이름이 포함되어 있어 공개 사본 `source.txt`·`demo.html` 모두 `[REDACTED] 감기약 챙기기`로 가렸습니다(원문 대비 유일한 변경 · 67,578 → 67,582 bytes).
 - **내부 협업방 키·연동 0건**: v1.3.1에서 단톡방 연동 자체가 삭제되었으며, 공개 사본에도 관련 키·주소·전송 코드가 **0건**입니다.
 - **API 키 · 토큰 · 비밀번호 · 개인정보 · 회사 실명 0건** — 이메일·전화번호·주소·실명 없음. `source.txt`에는 앱 소스(`app.html`·`App.tsx`)와 `app.json`·자동 열기 플러그인·Kotlin 6파일만 담았습니다.
-- **외부 요청 코드 0건** — `demo.html`(=`app.html` 원문 + 1곳 `[REDACTED]`)에 `https://`·`http://`·`fetch(`·`XMLHttpRequest`·`sendBeacon`·`window.open`·`geolocation`·`pickle://`·`@apps-in-toss` 0건.
+- **외부 요청 코드 0건** — `demo.html`(=`app.html` 원문 + 1곳 `[REDACTED]`)에 `https://`·`http://`·`fetch(`·`XMLHttpRequest`·`sendBeacon`·`window.open`·`geolocation`·`@apps-in-toss` 0건.
 - **안전 웹 데모(`demo.html`)**: `app.html`과 같은 화면에 ① `<meta name="robots" content="noindex, nofollow, noarchive">` ② `<link rel="icon" href="data:,">` ③ 상단 `[안전 데모 · 서버 전송 없음]` 배너와 배너 높이만큼 `.app`을 줄이는 스타일만 추가했습니다. 원래 외부 통신이 없어 서버 스텁은 필요 없고, 공유하기는 브라우저 폴백(클립보드 복사 → 토스트 `메모를 복사했어요`)으로 동작합니다. 자동 열기 토글은 `Android 앱에서만 쓸 수 있어요` 토스트로 안내합니다.
 - 검색 차단: `/app-specs/` 전체 `noindex` + 루트 `robots.txt`의 `Disallow: /urdu-worker-helper/app-specs/` · `Disallow: /app-specs/` 유지.
 

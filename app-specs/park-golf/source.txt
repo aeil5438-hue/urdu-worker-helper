@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- park-golf-allinone · v20261219-9 · 2026-12-19 (위치정보 기능 없음 · 구장 출처·확인일 · 야외 스코어 자동저장 복원 · 커뮤니티 안전장치 · 결과표 PNG 공유 폴백) -->
+<!-- park-golf-allinone · v20261223-10 · 2026-12-23 (단말 내 내 주변 가까운 구장 찾기 · 첫 화면 검색+스코어 시작 · 도장 한 줄 띠 · 커뮤니티 서버 저장 안내 · 810곳 출처·확인일 · 야외 스코어 자동저장 · 커뮤니티 안전장치) -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d3b26">
@@ -1495,6 +1495,38 @@ body{
 .is-link{display:block;text-align:center;text-decoration:none;margin-top:7px;padding:11px 8px;border-radius:7px;background:var(--surface-2);border:1px solid var(--line-2);color:var(--accent);font-size:13px;font-weight:800;line-height:1.4}
 .cm-mod{font-size:10.5px;color:var(--muted);line-height:1.5;margin-top:6px}
 
+/* =========================================================
+   v20261223-10 · 첫 화면 정리 · 단말 내 내 주변 찾기
+   ========================================================= */
+.top-actions{display:flex;gap:8px;align-items:stretch;margin:0 0 10px}
+.top-actions .search-wrap{flex:1;min-width:0;margin-bottom:0}
+.top-actions .search-wrap input{padding:12px 32px 12px 36px !important;font-size:13.5px !important}
+.top-actions .search-wrap > svg{left:10px;width:16px;height:16px}
+.top-actions .clear-q{right:8px}
+.score-start-top{flex:none;border:0;border-radius:16px;background:var(--green);color:#fff;font-family:inherit;font-weight:800;font-size:13px;padding:0 12px;letter-spacing:-.02em;cursor:pointer;white-space:nowrap;box-shadow:0 4px 12px rgba(0,168,107,.22)}
+.score-start-top:active{transform:scale(.97)}
+.mystrip{margin:0 0 10px}
+.ms-strip-btn{display:flex;align-items:center;gap:7px;width:100%;margin:0;padding:9px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:-.02em;text-align:left;cursor:pointer;box-shadow:0 1px 4px rgba(18,33,26,.04)}
+.ms-strip-ico{flex:none;font-size:13px;line-height:1}
+.ms-strip-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-strip-t b{font-family:var(--font-num);font-weight:700;color:var(--green-2)}
+.ms-strip-t i{font-style:normal;color:var(--muted);font-weight:600}
+.ms-strip-more{flex:none;font-size:10.5px;font-weight:700;color:var(--muted)}
+.mystrip .mystamp{margin-top:8px;margin-bottom:0}
+.nearby-row{display:flex;gap:8px;align-items:center;margin:0 0 10px}
+.nearby-btn{flex:1;border:1px solid var(--line-2);border-radius:14px;background:var(--surface);color:var(--green-2);font-family:inherit;font-size:12.5px;font-weight:800;padding:11px 12px;cursor:pointer;letter-spacing:-.02em}
+.nearby-btn:active{background:var(--surface-2)}
+.geoline{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:#EAF4EE;border:1px solid #BFDCC9;color:#0B3B26;font-size:11.5px;line-height:1.5}
+.geoline .gl-t{display:block;font-size:12px;font-weight:800}
+.geoline .gl-s{display:block;color:#2F5B47;margin-top:2px}
+.geoline .geo-again{margin-top:6px;border:1px solid #9FC8AF;border-radius:8px;background:#fff;color:#0B5D38;font-family:inherit;font-size:11px;font-weight:800;padding:5px 9px;cursor:pointer}
+.geonote{margin:0 0 10px;padding:9px 11px;border-radius:12px;background:#FDF7E8;border:1px solid #E8D8AC;color:#7A5300;font-size:11.5px;font-weight:600;line-height:1.5}
+.pill.dist{background:#EAF4EC;color:#14603B;border-color:#C8E0CD;font-family:var(--font-num);font-weight:700}
+#chips{flex-wrap:wrap;overflow-x:visible;padding-bottom:6px;row-gap:6px}
+.cm-server-note{margin:0 0 10px;padding:8px 10px;border-radius:8px;background:#FDF7E8;border:1px solid #E8D8AC;font-size:11.5px;font-weight:700;color:#7A5300;line-height:1.5}
+.pg-cm-actions{flex-wrap:wrap;align-items:center}
+.pg-cm-repnote{flex:0 0 100%;font-size:9.5px;color:#8B95A1;line-height:1.35}
+
 body.toss-mode .appbar{ display:none !important; }
 body.toss-mode main{ padding-top:10px !important; }
 </style>
@@ -1543,29 +1575,46 @@ window.__aitTrackEvent = function(name, params){
   <section class="panel active" id="panel-course" aria-label="구장·예약 찾기">
     <div class="section-title"><span class="sec-no">01</span><h2>구장 찾기</h2><small id="courseTotal">전국 810곳</small></div>
 
-    <!-- 내 구장 도장 · 즐겨찾기 -->
-    <div class="mystamp" id="stampCard">
-      <div class="ms-top">
-        <div>
-          <div class="ms-title">내 구장 도장</div>
-          <div class="ms-count"><b id="stampCount">0</b><em>/ <i id="stampTotal">810</i>곳</em></div>
-        </div>
-        <div class="ms-pct"><b id="stampPct">0%</b>완주</div>
+    <!-- 검색 + 스코어카드 시작 (첫 화면에서 바로) -->
+    <div class="top-actions">
+      <div class="search-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.3-4.3"/></svg>
+        <input id="q" type="search" placeholder="구장 이름·지역으로 찾기" autocomplete="off" aria-label="구장 검색">
+        <button class="clear-q" id="clearQ" aria-label="검색어 지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
-      <div class="ms-bar"><i id="stampBar" style="width:0%"></i></div>
-      <div class="ms-regions" id="stampRegions"></div>
-      <div class="ms-fav" id="favBox"></div>
+      <button type="button" class="score-start-top" id="startScoreTop">스코어카드 시작</button>
     </div>
+
+    <!-- 내 구장 한 줄 띠 (누르면 도장·즐겨찾기 자세히) -->
+    <div class="mystrip" id="stampStrip">
+      <button type="button" class="ms-strip-btn" id="stampToggle" aria-expanded="false" aria-controls="stampDetail">
+        <span class="ms-strip-ico" aria-hidden="true">🏅</span>
+        <span class="ms-strip-t">내 구장 <b id="stampCount">0</b>/<i id="stampTotal">810</i>곳 · 즐겨찾기 <b id="favCount">0</b></span>
+        <span class="ms-strip-more">자세히 ▾</span>
+      </button>
+      <div class="mystamp" id="stampDetail" hidden>
+        <div class="ms-top">
+          <div>
+            <div class="ms-title">내 구장 도장</div>
+            <div class="ms-count"><b id="stampCountBig">0</b><em>/ <i id="stampTotalBig">810</i>곳</em></div>
+          </div>
+          <div class="ms-pct"><b id="stampPct">0%</b>완주</div>
+        </div>
+        <div class="ms-bar"><i id="stampBar" style="width:0%"></i></div>
+        <div class="ms-regions" id="stampRegions"></div>
+        <div class="ms-fav" id="favBox"></div>
+      </div>
+    </div>
+
+    <!-- 내 주변 가까운 구장 (버튼을 탭할 때만 위치 요청) -->
+    <div class="nearby-row">
+      <button type="button" class="nearby-btn" id="nearbyBtn">📍 내 주변 가까운 구장 찾기</button>
+    </div>
+    <div id="nearbyNote" aria-live="polite"></div>
 
     <div class="region-tip">
       <span class="rt-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.4M12 7.8h.01"/></svg></span>
-      <div class="rt-txt"><b>시·도 칩과 검색으로 찾아보세요</b>아래에서 시·도를 고르거나 구장 이름·지역으로 검색하면 전국 810곳에서 바로 찾아드려요. 지도는 구장의 공개된 시설 좌표로 표시합니다.</div>
-    </div>
-
-    <div class="search-wrap">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.3-4.3"/></svg>
-      <input id="q" type="search" placeholder="구장 이름·지역으로 찾기" autocomplete="off" aria-label="구장 검색">
-      <button class="clear-q" id="clearQ" aria-label="검색어 지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="rt-txt"><b>시·도 칩·검색·내 주변으로 찾아보세요</b>시·도를 고르거나 구장 이름·지역으로 검색하고, ‘내 주변 가까운 구장 찾기’ 버튼을 누르면 내 위치에서 가까운 순으로 정렬해요. 위치는 기기 안에서만 계산하고 어디로도 보내지 않아요.</div>
     </div>
 
     <div class="chips" id="chips" role="group" aria-label="지역 선택"></div>
@@ -2023,6 +2072,7 @@ window.__aitTrackEvent = function(name, params){
     <div class="cm-offline" id="cmOffline" style="display:none">지금은 네트워크 연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요.</div>
 
     <div class="cm-form" id="cmForm" style="display:none">
+      <p class="cm-server-note">📝 글·닉네임은 서버에 저장되어 다른 사용자에게 보여요. 실명·연락처는 쓰지 마세요.</p>
       <label for="cmfNick">닉네임</label>
       <input id="cmfNick" type="text" maxlength="12" placeholder="예) 창원초보" autocomplete="off">
       <div class="two">
@@ -2355,7 +2405,69 @@ function closeMap(box){ box.innerHTML=''; syncMapBtn(box,false); }
 /* =========================================================
    1. 구장 찾기
    ========================================================= */
-var courseState={region:'전체', q:'', freeOnly:false, sort:'holes', shown:0, arr:[]};
+var courseState={region:'전체', q:'', freeOnly:false, sort:'holes', shown:0, arr:[], origin:null, geoBusy:false, geoErr:''};
+
+/* 단말기 안에서만 계산하는 직선거리(하버사인) — 좌표는 메모리에만 두고 저장·전송하지 않습니다 */
+function havKm(la1, lo1, la2, lo2){
+  var R=6371, toR=Math.PI/180;
+  var dLa=(la2-la1)*toR, dLo=(lo2-lo1)*toR;
+  var a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(la1*toR)*Math.cos(la2*toR)*Math.sin(dLo/2)*Math.sin(dLo/2);
+  return 2*R*Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+function kmText(km){ return (Math.round(km*10)/10).toFixed(1); }
+
+function paintNearby(){
+  var host=$('nearbyNote'); if(!host) return;
+  if(courseState.geoBusy){
+    host.innerHTML='<div class="geoline"><span class="gl-t">위치를 확인하는 중…</span><span class="gl-s">허용한 한 번만 확인해요.</span></div>';
+    return;
+  }
+  if(courseState.origin){
+    host.innerHTML='<div class="geoline"><span class="gl-t">내 위치에서 계산 · 기기 밖으로 전송 안 함</span><span class="gl-s">직선거리 순으로 정렬했어요. 실내에서는 위치가 흔들려 순서가 바뀔 수 있어요.</span><button type="button" class="geo-again" id="nearbyAgain">위치 정확도 낮음 · 다시 찾기</button></div>';
+    var a=$('nearbyAgain'); if(a) a.addEventListener('click', startNearby);
+    return;
+  }
+  if(courseState.geoErr==='unsupported'){
+    host.innerHTML='<div class="geonote">📍 이 기기에서는 위치를 지원하지 않아요. 위 시·도 칩과 검색으로 계속 찾을 수 있어요.</div>';
+    return;
+  }
+  if(courseState.geoErr){
+    host.innerHTML='<div class="geonote">📍 위치를 확인하지 못했어요. 위치 권한을 허용하지 않았거나 위치를 쓸 수 없어요. 위 시·도 칩과 검색으로 계속 찾을 수 있어요.</div>';
+    return;
+  }
+  host.innerHTML='';
+}
+
+/* 위치 권한은 이 버튼을 탭할 때만 요청합니다. 좌표는 메모리에만 쓰고 저장·전송하지 않아요. */
+function startNearby(){
+  if(courseState.geoBusy) return;
+  if(!navigator.geolocation || !navigator.geolocation.getCurrentPosition){
+    courseState.geoErr='unsupported'; courseState.origin=null; if(courseState.sort==='dist') courseState.sort='holes';
+    updateSortBtn(); renderCourses(); paintNearby(); return;
+  }
+  courseState.geoBusy=true; courseState.geoErr=''; paintNearby();
+  navigator.geolocation.getCurrentPosition(function(pos){
+    courseState.geoBusy=false;
+    var la=Number(pos&&pos.coords&&pos.coords.latitude), lo=Number(pos&&pos.coords&&pos.coords.longitude);
+    if(!isFinite(la)||!isFinite(lo)){ courseState.geoErr='unavailable'; courseState.origin=null; paintNearby(); return; }
+    courseState.origin={lat:la, lng:lo};
+    courseState.sort='dist';
+    courseState.region='전체'; courseState.q=''; courseState.freeOnly=false;
+    var qi=$('q'); if(qi) qi.value='';
+    var cq=$('clearQ'); if(cq) cq.classList.remove('on');
+    var fo=$('freeOnly'); if(fo){ fo.classList.remove('on'); fo.setAttribute('aria-pressed','false'); }
+    var chipAll=document.querySelector('#chips .chip[data-region="전체"]');
+    if(chipAll){ document.querySelectorAll('#chips .chip').forEach(function(c){ c.classList.remove('on'); }); chipAll.classList.add('on'); }
+    updateSortBtn(); renderCourses(); paintNearby();
+    toast('내 위치에서 가까운 순으로 정렬했어요');
+  }, function(err){
+    courseState.geoBusy=false; courseState.origin=null;
+    if(courseState.sort==='dist') courseState.sort='holes';
+    courseState.geoErr=(err&&err.code===1)?'denied':'unavailable';
+    updateSortBtn(); renderCourses(); paintNearby();
+    toast('위치를 확인하지 못했어요 · 시·도 칩과 검색으로 찾을 수 있어요');
+  }, {enableHighAccuracy:false, timeout:8000, maximumAge:60000});
+}
 
 function buildChips(){
   var box=$('chips');
@@ -2376,7 +2488,7 @@ function buildChips(){
 
 function updateSortBtn(){
   var b=$('sortBtn');
-  var t={holes:'홀 많은 순', name:'이름 순'}[courseState.sort]||'홀 많은 순';
+  var t={dist:'가까운 순', holes:'홀 많은 순', name:'이름 순'}[courseState.sort]||'홀 많은 순';
   b.textContent=t;
   b.classList.toggle('on', courseState.sort!=='name');
 }
@@ -2400,9 +2512,16 @@ function filterCourses(){
     }
     return true;
   });
-  var s=courseState.sort;
+  var s=courseState.sort, o=courseState.origin;
+  for(var k=0;k<arr.length;k++){
+    var cc=arr[k];
+    cc.km = (o && cc.lat!=null && cc.lng!=null && isFinite(cc.lat) && isFinite(cc.lng)) ? havKm(o.lat, o.lng, cc.lat, cc.lng) : null;
+  }
   arr.sort(function(a,b){
-    if(s==='holes'){
+    if(s==='dist' && o){
+      var da=(a.km==null?Infinity:a.km), db=(b.km==null?Infinity:b.km);
+      if(da!==db) return da-db;
+    } else if(s==='holes'){
       var h=holesNum(b)-holesNum(a);
       if(h) return h;
     }
@@ -2432,6 +2551,7 @@ function courseCard(c){
       '<span class="pill '+k.c+'">'+k.t+'</span>'+
       '<span class="pill money">'+esc(feeShort(c))+'</span>'+
       '<span class="pill geo'+(c.prec==='area'?' area':'')+'">'+esc(geoOf(c).label)+'</span>'+
+      (c.km!=null?'<span class="pill dist">📍 직선거리 약 '+kmText(c.km)+'km</span>':'')+
     '</div>'+
     (c.hours?'<div class="course-sub"><b>'+esc(c.hours.split(' / ')[0])+'</b></div>':'')+
     '<div class="course-sub closed"><b>휴장</b> '+esc(c.closed||'방문 전 확인')+'</div>'+
@@ -2544,7 +2664,7 @@ function renderCourses(){
   courseState.shown=0;
   var list=$('courseList');
   list.innerHTML='';
-  $('count').textContent=arr.length.toLocaleString('ko-KR')+'곳';
+  $('count').textContent=arr.length.toLocaleString('ko-KR')+'곳'+((courseState.sort==='dist'&&courseState.origin)?' · 가까운 순':'');
   if(arr.length===0){
     list.appendChild(el('div','empty','찾는 구장이 없어요.<br>지역을 “전체”로 바꾸거나 다른 이름으로 검색해 보세요.'));
     $('loadMoreWrap').style.display='none';
@@ -2569,13 +2689,37 @@ $('freeOnly').addEventListener('click', function(){
   renderCourses();
 });
 $('sortBtn').addEventListener('click', function(){
-  var cycle=['holes','name'];
+  var cycle=courseState.origin?['dist','holes','name']:['holes','name'];
   var i=cycle.indexOf(courseState.sort);
   courseState.sort=cycle[(i+1)%cycle.length];
   updateSortBtn();
   renderCourses();
 });
 $('loadMore').addEventListener('click', appendCourses);
+$('nearbyBtn').addEventListener('click', startNearby);
+
+/* 내 구장 한 줄 띠 → 누르면 도장·즐겨찾기 자세히 펼침 */
+(function(){
+  var t=$('stampToggle'), d=$('stampDetail');
+  if(!t || !d) return;
+  t.addEventListener('click', function(){
+    var open=d.hasAttribute('hidden');
+    if(open) d.removeAttribute('hidden'); else d.setAttribute('hidden','');
+    t.setAttribute('aria-expanded', open?'true':'false');
+    var m=t.querySelector('.ms-strip-more'); if(m) m.textContent=open?'접기 ▴':'자세히 ▾';
+  });
+})();
+
+/* 첫 화면 '스코어카드 시작' 버튼 → 스코어 탭에서 바로 라운드 시작 */
+(function(){
+  var b=$('startScoreTop'); if(!b) return;
+  b.addEventListener('click', function(){
+    var tab=document.querySelector('.tab[data-tab="score"]');
+    if(tab) tab.click();
+    if(typeof game!=='undefined' && game){ window.scrollTo({top:0,behavior:'smooth'}); return; }
+    startGame();
+  });
+})();
 
 /* =========================================================
    2. 스코어카드
@@ -4905,6 +5049,8 @@ function renderStampCard(){
   var pct = total ? Math.round(n/total*1000)/10 : 0;
   $('stampCount').textContent = n.toLocaleString('ko-KR');
   $('stampTotal').textContent = total.toLocaleString('ko-KR');
+  if($('stampCountBig')) $('stampCountBig').textContent = n.toLocaleString('ko-KR');
+  if($('stampTotalBig')) $('stampTotalBig').textContent = total.toLocaleString('ko-KR');
   $('stampPct').textContent = (pct>=10 ? Math.round(pct) : pct) + '%';
   $('stampBar').style.width = Math.max(n?2:0, Math.min(100, pct)) + '%';
 
@@ -4926,6 +5072,7 @@ function renderStampCard(){
   box.innerHTML = parts.join('');
 
   var fav = favIds();
+  var fc = $('favCount'); if(fc) fc.textContent = fav.length.toLocaleString('ko-KR');
   var fb = $('favBox');
   if(!fav.length){
     fb.innerHTML = '<div class="ms-fav-h">⭐ 즐겨찾는 구장<span>0</span></div>'+
@@ -6366,7 +6513,7 @@ else boot();
             const rep = LS_ARR(REPORTED_KEY).includes(pid);
             const acts = document.createElement('span');
             acts.className = 'pg-cm-actions';
-            acts.innerHTML = `<button type="button" class="pg-cm-act" data-act="report"${rep?' disabled':''}>${rep?'✓ 신고 접수됨':'🚨 신고'}</button><button type="button" class="pg-cm-act" data-act="block">🚫 차단</button>` + (mine?`<button type="button" class="pg-cm-act" data-act="del">🗑 내 글 숨김</button>`:'');
+            acts.innerHTML = `<button type="button" class="pg-cm-act" data-act="report"${rep?' disabled':''}>${rep?'✓ 신고 접수됨':'🚨 신고'}</button><button type="button" class="pg-cm-act" data-act="block">🚫 차단</button>` + (mine?`<button type="button" class="pg-cm-act" data-act="del">🗑 내 글 숨김</button>`:'') + `<span class="pg-cm-repnote">신고 기록은 서버에 저장돼요</span>`;
             acts.querySelector('[data-act="report"]').addEventListener('click', async (ev)=>{
               ev.stopPropagation();
               ev.target.disabled = true;

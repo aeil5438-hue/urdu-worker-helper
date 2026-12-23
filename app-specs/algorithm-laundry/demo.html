@@ -689,6 +689,24 @@ main{
 }
 .toast.is-show{opacity:1;transform:translate(-50%,0)}
 
+/* ---------- v5: 첫 화면 CTA·예시 카드, 공유 전 개인정보 미리보기 확인 ---------- */
+.hero__cta{margin-top:14px}
+.hero__ctaNote{position:relative;text-align:center;font-size:11.5px;font-weight:600;color:#475569;margin-top:7px}
+.hero__example{position:relative;display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.95);box-shadow:0 6px 16px rgba(14,165,233,.08)}
+.hero__examplePic{position:relative;flex:none;width:64px}
+.hero__examplePic img{display:block;width:64px;height:auto;border-radius:8px;border:1px solid #CFE8F3;background:#fff;box-shadow:0 4px 10px rgba(14,165,233,.14)}
+.hero__exampleTag{position:absolute;top:-6px;left:-6px;font-size:10px;font-weight:800;color:#fff;background:#0EA5E9;padding:2px 6px;border-radius:999px;line-height:1.3}
+.hero__exampleTx{min-width:0;display:flex;flex-direction:column;gap:3px}
+.hero__exampleTx b{font-size:13.5px;font-weight:800;color:#0F172A;letter-spacing:-.02em}
+.hero__exampleTx span{font-size:11.5px;font-weight:600;color:#475569;line-height:1.45;word-break:keep-all}
+
+.privacy-check{margin-top:11px;padding:11px 12px;border-radius:13px;border:1px solid #CDE8F5;background:#F2FAFE}
+.privacy-check.is-need{border-color:#F59E0B;background:#FFF7E6;box-shadow:0 0 0 3px rgba(245,158,11,.18)}
+.privacy-check__row{display:flex;align-items:flex-start;gap:9px;cursor:pointer;font-size:12px;font-weight:600;color:#334155;line-height:1.5;word-break:keep-all}
+.privacy-check__row input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:#0EA5E9}
+.privacy-check__row b{display:block;font-size:12.5px;font-weight:800;color:#0F172A;margin-bottom:1px}
+.privacy-check__note{margin:6px 0 0 29px;font-size:10.5px;font-weight:600;color:#64748B;line-height:1.45}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
 }
@@ -736,6 +754,18 @@ window.__aitTrackEvent = function(name, params){
             <span>🖼 유형 카드 PNG</span>
             <span>⏱ 숏폼 참기 타이머</span>
           </div>
+          <button class="btn btn--primary btn--xl hero__cta" id="startBtn" type="button">🫧 9문항 진단 시작</button>
+          <p class="hero__ctaNote">로그인 없이 바로 시작 · 질문 9개 · 약 1분</p>
+          <div class="hero__example" id="heroExample">
+            <div class="hero__examplePic">
+              <img id="exampleCardImg" alt="유형 판정 카드 예시 (가상 데이터)" width="64" height="117">
+              <span class="hero__exampleTag">예시</span>
+            </div>
+            <div class="hero__exampleTx">
+              <b>예시 결과예요</b>
+              <span>진단하면 오염도·유형·처방이 담긴 내 유형 카드가 이렇게 나와요.</span>
+            </div>
+          </div>
         </div>
 
         <div class="card steps-preview">
@@ -760,14 +790,13 @@ window.__aitTrackEvent = function(name, params){
           </ul>
         </div>
 
-        <button class="btn btn--primary btn--xl" id="startBtn">🫧 세탁 코스 시작하기</button>
         <p id="lastDone" class="status-pill" style="display:block;text-align:center;font-size:11.5px" hidden></p>
         <button class="btn btn--ghost btn--sm" id="reopenResult" hidden>📄 지난 진단 결과 다시 보기</button>
 
         <aside class="notice" role="note">
           <strong>꼭 알아두세요</strong>
           <p>이 앱은 계정에 직접 접근해 기록을 삭제하지 않으며, 각 플랫폼의 공식 설정 위치 안내와 관심사 검색 도우미를 제공합니다.</p>
-          <p class="notice__fine">각 플랫폼 명칭은 안내를 위해 사용한 것으로, 해당 서비스와 제휴·제공 관계가 없습니다.</p>
+          <p class="notice__fine">진단·체크 기록은 기기 안에만 저장돼요. 각 플랫폼 명칭은 안내를 위해 사용한 것으로, 해당 서비스와 제휴·제공 관계가 없습니다.</p>
         </aside>
       </div>
 
@@ -831,6 +860,13 @@ window.__aitTrackEvent = function(name, params){
             </div>
           </div>
           <p class="cardgen__note" id="cardgenNote">카드에는 개인정보가 담기지 않아요. 오염도·유형·처방만 들어갑니다.</p>
+          <div class="privacy-check" id="privacyCheck">
+            <label class="privacy-check__row" for="privacyConfirm">
+              <input type="checkbox" id="privacyConfirm">
+              <span><b>공유·저장 전 미리보기 확인</b> 카드와 결과 문구에 이름·계정·연락처 같은 개인정보가 없는지 확인했어요.</span>
+            </label>
+            <p class="privacy-check__note">미리보기는 위 카드 이미지와 결과 문구예요. 기록은 기기 안에만 저장돼요.</p>
+          </div>
         </div>
 
         <div class="card rx-card">
@@ -863,7 +899,7 @@ window.__aitTrackEvent = function(name, params){
         <aside class="notice" role="note">
           <strong>꼭 알아두세요</strong>
           <p>이 앱은 계정에 직접 접근해 기록을 삭제하지 않으며, 각 플랫폼의 공식 설정 위치 안내와 관심사 검색 도우미를 제공합니다.</p>
-          <p class="notice__fine">진단 결과는 답변을 바탕으로 한 참고용 안내예요. 각 플랫폼 명칭은 안내를 위해 사용했으며, 해당 서비스와 제휴·제공 관계가 없습니다.</p>
+          <p class="notice__fine">기록은 기기 안에만 저장돼요. 진단 결과는 답변을 바탕으로 한 참고용 안내예요. 각 플랫폼 명칭은 안내를 위해 사용했으며, 해당 서비스와 제휴·제공 관계가 없습니다.</p>
         </aside>
       </div>
     </section>
@@ -886,7 +922,7 @@ window.__aitTrackEvent = function(name, params){
         <div class="bar bar--lg"><i id="overallBar"></i></div>
         <div class="prog-list" id="platGauges"></div>
         <div class="prog-foot">
-          <small>체크는 이 기기에만 저장돼요</small>
+          <small>체크는 기기 안에만 저장돼요</small>
           <button type="button" class="reset-steps" id="resetSteps">체크 초기화</button>
         </div>
       </div>
@@ -1021,7 +1057,7 @@ window.__aitTrackEvent = function(name, params){
 
       <aside class="notice" role="note">
         <strong>꼭 알아두세요</strong>
-        <p>진단·체크·세탁 기록은 이 기기 브라우저에만 저장되고 서버로 보내지 않아요. 앱을 지우면 기록도 함께 사라져요.</p>
+        <p>진단·체크·세탁 기록은 기기 안에만 저장돼요. 서버로 보내지 않으며, 앱을 지우면 기록도 함께 사라져요.</p>
         <p class="notice__fine">진단 결과와 오염도는 답변을 바탕으로 한 참고용 수치예요.</p>
       </aside>
     </section>
@@ -1590,6 +1626,9 @@ window.__aitTrackEvent = function(name, params){
     }
     saveStore();
     renderResult(currentResult);
+    // v5: 새 결과마다 공유·저장 전 개인정보 미리보기 확인을 폐기 상태로 시작
+    if($('#privacyConfirm')) $('#privacyConfirm').checked = false;
+    if($('#privacyCheck')) $('#privacyCheck').classList.remove('is-need');
     showCheckupView('result');
     renderIntroMeta();
   }
@@ -1710,8 +1749,26 @@ window.__aitTrackEvent = function(name, params){
     ].join('\n');
   }
 
+  // v5: 공유·저장 전 미리보기에서 개인정보가 없는지 확인 체크
+  function ensurePrivacyChecked(){
+    var cb = $('#privacyConfirm');
+    if(cb && cb.checked) return true;
+    var box = $('#privacyCheck');
+    if(box){
+      box.classList.add('is-need');
+      setTimeout(function(){ box.classList.remove('is-need'); }, 1800);
+    }
+    if(cb){ try{ cb.focus(); }catch(e){} }
+    toast('공유·저장 전 미리보기 확인 체크를 먼저 눌러 주세요');
+    return false;
+  }
+  if($('#privacyConfirm')) $('#privacyConfirm').addEventListener('change', function(){
+    if(this.checked && $('#privacyCheck')) $('#privacyCheck').classList.remove('is-need');
+  });
+
   $('#copyResult').addEventListener('click', function(){
     if(!currentResult) return;
+    if(!ensurePrivacyChecked()) return;
     copyText(resultText(currentResult), '진단 결과를 복사했어요!');
   });
 
@@ -1919,6 +1976,23 @@ window.__aitTrackEvent = function(name, params){
     }
   }
 
+  /* v5: 첫 화면 예시 결과 카드 (가상 데이터 · 개인정보 없음) */
+  var EXAMPLE_RESULT = {
+    date: '2026-12-23',
+    pollution: 58,
+    grade: GRADES[2],
+    type: TYPES.tangle,
+    axes: [2, 3, 1, 1, 2],
+    rx: TYPES.tangle.rx
+  };
+  function renderExampleCard(){
+    var img = $('#exampleCardImg');
+    if(!img) return;
+    var url = drawTypeCard(EXAMPLE_RESULT);
+    if(url) img.src = url;
+    else { var box = $('#heroExample'); if(box) box.hidden = true; }
+  }
+
   $('#cardPreview').addEventListener('click', function(){
     var btn = $('#cardPreview');
     btn.classList.toggle('is-full');
@@ -1927,6 +2001,7 @@ window.__aitTrackEvent = function(name, params){
 
   $('#savePng').addEventListener('click', function(){
     if(!cardDataUrl || !currentResult) return;
+    if(!ensurePrivacyChecked()) return;
     var name = '알고리즘세탁소_' + currentResult.type.name.replace(/\s+/g, '') + '_' + currentResult.pollution + 'pct.png';
     try {
       var a = document.createElement('a');
@@ -1944,6 +2019,7 @@ window.__aitTrackEvent = function(name, params){
 
   $('#copyVersus').addEventListener('click', function(){
     if(!currentResult) return;
+    if(!ensurePrivacyChecked()) return;
     copyText(versusText(currentResult), '대결 문구를 복사했어요!');
   });
 
@@ -2805,6 +2881,7 @@ window.__aitTrackEvent = function(name, params){
   renderPlatforms();
   renderRefresh();
   renderRecord();
+  renderExampleCard();
   syncTimer();
   showCheckupView('intro');
 })();
