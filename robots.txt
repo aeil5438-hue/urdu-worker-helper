@@ -1,3 +1,4 @@
 User-agent: *
 Disallow: /urdu-worker-helper/app-specs/
 Disallow: /app-specs/
+Disallow: /team-room/geumeogi-review-20261224/
