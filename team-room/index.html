@@ -573,7 +573,7 @@
 
   function updatePlaceholder(){
     const send = SENDERS[state.sender].name;
-    msgInput.placeholder = TYPE_PLACEHOLDER[state.type].replace('{}', send + withParticle(send, '으로', '로'));
+    msgInput.placeholder = TYPE_PLACEHOLDER[state.type].replace('{}', withParticle(send, '으로', '로'));
   }
 
   // ── 렌더 ────────────────────────────────────────────────
