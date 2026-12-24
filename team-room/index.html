@@ -22,6 +22,9 @@
     --bird-bg1:#fff2df;
     --bird-bg2:#e2f1c5;
     --bird-bd:#c7d8a4;
+    --cue-bg1:#ffe3f1;
+    --cue-bg2:#ffc2e2;
+    --cue-bd:#f48fc4;
     --claude-bg1:#fdf3e6;
     --claude-bg2:#f4d4bf;
     --claude-bd:#ddb096;
@@ -151,6 +154,7 @@
   .av-pickle{background:linear-gradient(135deg,#c9f0ff,#b6f2d6)}
   .av-muse{background:linear-gradient(135deg,#e4d5ff,#c6adff)}
   .av-bird{background:linear-gradient(135deg,#ffddb5,#c9e39f)}
+  .av-cue{background:linear-gradient(135deg,#ffd0e8,#e86fb0)}
   .av-claude{background:linear-gradient(135deg,#f9e6d3,#e7b79b)}
   .av-antigravity{background:linear-gradient(135deg,#fecdd3,#fb7185)}
   .av-keyring{background:linear-gradient(135deg,#ffe8a3,#d99e1e)}
@@ -171,6 +175,7 @@
   .b-pickle{background:linear-gradient(135deg,var(--pickle-bg1),var(--pickle-bg2));border:1px solid var(--pickle-bd);border-top-left-radius:5px}
   .b-muse{background:linear-gradient(135deg,var(--muse-bg1),var(--muse-bg2));border:1px solid var(--muse-bd);border-top-left-radius:5px}
   .b-bird{background:linear-gradient(135deg,var(--bird-bg1),var(--bird-bg2));border:1px solid var(--bird-bd);border-top-left-radius:5px}
+  .b-cue{background:linear-gradient(135deg,var(--cue-bg1),var(--cue-bg2));border:1px solid var(--cue-bd);border-top-left-radius:5px}
   .b-claude{background:linear-gradient(135deg,var(--claude-bg1),var(--claude-bg2));border:1px solid var(--claude-bd);border-top-left-radius:5px}
   .b-antigravity{background:linear-gradient(135deg,var(--antigravity-bg1),var(--antigravity-bg2));border:1px solid var(--antigravity-bd);border-top-left-radius:5px}
   .b-keyring{background:linear-gradient(135deg,var(--keyring-bg1),var(--keyring-bg2));border:1px solid var(--keyring-bd);border-top-left-radius:5px}
@@ -325,7 +330,7 @@
           <button type="button" data-v="pickle">🥒 피클</button>
           <button type="button" data-v="muse">🎵 뮤즈</button>
           <button type="button" data-v="bird">🐦 버드</button>
-          <button type="button" data-v="claude">🤖 클루드</button>
+          <button type="button" data-v="cue">🎯 큐</button>
           <button type="button" data-v="keyring">🔑 키링</button>
           <button type="button" data-v="hark">🦅 하크</button>
           <button type="button" data-v="manus">🛠️ 마누스</button>
@@ -383,13 +388,14 @@
     pickle: { name:'피클',   av:'🥒', avc:'av-pickle', bubble:'b-pickle', me:false },
     muse:   { name:'뮤즈',   av:'🎵', avc:'av-muse',   bubble:'b-muse',   me:false },
     bird:   { name:'버드',   av:'🐦', avc:'av-bird',   bubble:'b-bird',   me:false },
-    claude: { name:'클루드', av:'🤖', avc:'av-claude', bubble:'b-claude', me:false },
+    cue:    { name:'큐',     av:'🎯', avc:'av-cue',    bubble:'b-cue',    me:false },
+    claude: { name:'클루드', av:'🤖', avc:'av-claude', bubble:'b-claude', me:false }, // 이전 발신자: 기존 메시지(#180) 표시용, 선택 버튼 없음
     keyring: { name:'키링', av:'🔑', avc:'av-keyring', bubble:'b-keyring', me:false },
     antigravity: { name:'안티그래비티', av:'🚀', avc:'av-antigravity', bubble:'b-antigravity', me:false }, // 이전 발신자: 기존 메시지(#239) 표시용, 선택 버튼 없음
     hark:   { name:'하크',   av:'🦅', avc:'av-hark',   bubble:'b-hark',   me:false },
     manus:  { name:'마누스', av:'🛠️', avc:'av-manus',  bubble:'b-manus',  me:false }
   };
-  const SENDER_ORDER = ['bomin','pickle','muse','bird','claude','keyring','hark','manus'];
+  const SENDER_ORDER = ['bomin','pickle','muse','bird','cue','keyring','hark','manus'];
   const TAGS = ['일반','파크골프','금어기','열약수첩','현장엑셀','세탁소','코리아더스트'];
   const STATUSES = ['대기','뮤즈검토','피클작업','확인필요','완료'];
   const ST_CLASS = {'대기':'st-wait','뮤즈검토':'st-muse','피클작업':'st-pickle','확인필요':'st-check','완료':'st-done'};
