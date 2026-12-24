@@ -67,6 +67,8 @@ h2 small{font-size:13px;color:var(--ink3);font-weight:600;letter-spacing:0}
 .badge.open{background:var(--em-soft);color:var(--em);border-color:rgba(47,227,176,.34)}
 .sp .favbtn{flex:none;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;border:1px solid var(--line);background:rgba(6,20,32,.5);color:var(--ink3);margin-left:-4px}
 .cmpnote{font-size:12.5px;color:var(--ink3);margin:8px 2px 0;line-height:1.5}
+.cmp58 a{color:var(--em);text-decoration:none;font-weight:700}
+.cmp58 img{display:block;width:100%;max-width:1120px;height:auto;border-radius:18px;border:1px solid var(--line);background:#05101C}
 /* ---------- 필터 ---------- */
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 14px}
 .fchip{border:1px solid var(--line);background:rgba(9,25,40,.6);color:var(--ink2);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:700;cursor:pointer}
@@ -113,7 +115,7 @@ footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);font-si
     <span class="ver">v1.11 반영 갱신 · 2026-12-24</span>
   </header>
 
-  <div class="banner"><b>공통 의견 반영 갱신본</b> — 키링·뮤즈·마누스의 64종 이미지 검토 공통 의견을 반영해 이미지·문구를 다듬었고, 이 갱신본은 <b>tmp/geumeogi-toss-ait/ 라이브 소스(v1.11)에도 반영</b>했습니다. 토스 콘솔 업로드·검토 요청은 하지 않았습니다. 외부 사이트 사진은 수집하지 않았고 64종 모두 <b>자체 생성(AI 도감 일러스트)</b>이며, 실제 생물과 세부(무늬·지느러미·색)가 다를 수 있어 종별 특징을 반영해 그렸습니다.</div>
+  <div class="banner"><b>공통 의견 반영 갱신본</b> — 키링·뮤즈·마누스의 64종 이미지 검토 공통 의견을 반영해 이미지·문구를 다듬었고, 이 갱신본은 <b>tmp/geumeogi-toss-ait/ 라이브 소스(v1.11)에도 반영</b>했습니다. 토스 콘솔 업로드·검토 요청은 하지 않았습니다. <a href="#cmp58" style="color:var(--amber);font-weight:800">→ 35·36·37 문어류 58×40 썸네일 비교</a> 외부 사이트 사진은 수집하지 않았고 64종 모두 <b>자체 생성(AI 도감 일러스트)</b>이며, 실제 생물과 세부(무늬·지느러미·색)가 다를 수 있어 종별 특징을 반영해 그렸습니다.</div>
 
   <h2>요약 <small>64종 전수</small></h2>
   <div class="stats">
@@ -169,6 +171,12 @@ footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);font-si
 </div>
       <p class="cmpnote">물결 배지를 빼고 같은 자리에 58×40(3:2) 어종 이미지를 넣습니다. 행 높이·글자 크기·배지·고정(별) 버튼은 그대로라 목록이 길어지지 않습니다. (예시는 2026-12-24 ‘전국 기준’ 기준 문구)</p>
     </div>
+  </div>
+
+  <h2 id="cmp58">35·36·37 문어류 58×40 썸네일 비교 <small>실제 목록 크기 · 2× · 3× 확대</small></h2>
+  <div class="cmp58">
+    <a href="compare-58x40-35-36-37.png" target="_blank" rel="noopener"><img src="compare-58x40-35-36-37.png" alt="35 주꾸미(쭈꾸미) · 36 참문어 · 37 대문어 58×40 썸네일 1×·2×·3× 확대 비교" width="1120" height="676" loading="lazy"></a>
+    <p class="cmpnote">왼쪽부터 35 주꾸미(쭈꾸미)·36 참문어·37 대문어. 1× 실제 크기 58×40px에서 35↔36 구분과 37과의 차이를 보고, 2×·3× 확대로 디테일을 확인합니다. 각 어종 번호·이름 라벨은 썸네일 바깥에만 표기해 이미지 위에는 글자가 없습니다. (파일: <a href="compare-58x40-35-36-37.png">compare-58x40-35-36-37.png</a> · 1120×676 · 앱 CSS .thumb는 테두리 포함 60×40·이미지 영역 58×38이며 같은 object-fit:cover 방식으로 58×40 기준 크롭)</p>
   </div>
 
   <h2>64종 전수 대조표 <small>번호는 data.js SPECIES 순서</small></h2>
