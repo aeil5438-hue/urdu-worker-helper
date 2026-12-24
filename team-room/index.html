@@ -402,7 +402,7 @@
   const ST_COLOR = {'대기':'#64748b','뮤즈검토':'#7c3aed','피클작업':'#0284c7','확인필요':'#d97706','완료':'#16a34a'};
   const TYPE_BADGE = { task:{label:'📋 작업 등록', cls:'b-task'}, review:{label:'🔍 검토 요청', cls:'b-review'} };
   const TYPE_PLACEHOLDER = {
-    chat:'{}으로 메시지 입력',
+    chat:'{} 메시지 입력',
     task:'할 일 내용 입력 · {} 등록',
     review:'검토받을 내용 · {} 요청'
   };
@@ -573,7 +573,7 @@
 
   function updatePlaceholder(){
     const send = SENDERS[state.sender].name;
-    msgInput.placeholder = TYPE_PLACEHOLDER[state.type].replace('{}', send);
+    msgInput.placeholder = TYPE_PLACEHOLDER[state.type].replace('{}', send + withParticle(send, '으로', '로'));
   }
 
   // ── 렌더 ────────────────────────────────────────────────
