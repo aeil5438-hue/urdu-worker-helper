@@ -73,6 +73,29 @@ function withAutoOpenManifest(config) {
   });
 }
 
+// v1.3.3: MainActivity.kt 에 화면 표시 여부(isActivityVisible)를 추가한다.
+// AutoOpenLauncher 가 이미 화면에 보이는지 판정할 때 쓴다(prebuild 로 android 가 다시 만들어져도 유지).
+function patchMainActivity(src) {
+  let out = src;
+  if (!out.includes('isActivityVisible')) {
+    const classAnchor = /(class MainActivity\s*:\s*ReactActivity\(\)\s*\{\n)/;
+    if (classAnchor.test(out)) {
+      out = out.replace(
+        classAnchor,
+        `$1\n  override fun onResume() {\n    super.onResume()\n    isActivityVisible = true\n  }\n\n  override fun onPause() {\n    isActivityVisible = false\n    super.onPause()\n  }\n`
+      );
+    }
+    if (!out.includes('companion object')) {
+      const idx = out.lastIndexOf('}');
+      if (idx >= 0) {
+        const companion = `\n  companion object {\n    /** 현재 우드 메모 화면이 화면에 보이고 있는지. 자동 열기 중복 실행 판정에 쓴다 (v1.3.3). */\n    @Volatile\n    var isActivityVisible: Boolean = false\n  }\n`;
+        out = out.slice(0, idx) + companion + out.slice(idx);
+      }
+    }
+  }
+  return out;
+}
+
 function withAutoOpenSources(config) {
   return withDangerousMod(config, [
     'android',
@@ -85,6 +108,16 @@ function withAutoOpenSources(config) {
       fs.mkdirSync(autoOpenDir, { recursive: true });
       for (const name of KT_FILES) {
         fs.copyFileSync(path.join(SRC_DIR, name), path.join(autoOpenDir, name));
+      }
+
+      // MainActivity.kt 에 isActivityVisible (onResume/onPause) 추가
+      const mainActivity = path.join(pkgDir, 'MainActivity.kt');
+      try {
+        const ma = fs.readFileSync(mainActivity, 'utf8');
+        const patched = patchMainActivity(ma);
+        if (patched !== ma) fs.writeFileSync(mainActivity, patched);
+      } catch (e) {
+        throw new Error('withAutoOpenOnUnlock: could not patch MainActivity.kt: ' + (e && e.message ? e.message : e));
       }
 
       // MainApplication.kt 에 네이티브 패키지 등록
@@ -116,3 +149,4 @@ module.exports = function withAutoOpenOnUnlock(config) {
   config = withAutoOpenSources(config);
   return config;
 };
+module.exports.patchMainActivity = patchMainActivity;
