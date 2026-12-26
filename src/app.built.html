@@ -232,7 +232,10 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
 .switch.on{background:var(--green-2);border-color:var(--green-1)}
 .switch.on .knob{transform:translateX(20px)}
 .autoopen-help{margin:2px 0 10px;padding:12px 14px;border-radius:14px;background:#f4ebd4;border:1px solid #e8dcc0;font-size:calc(11.5px*var(--fs));line-height:1.6;color:#6e7e70;word-break:keep-all}
+.autoopen-state{margin-top:7px;font-size:calc(11.5px*var(--fs));font-weight:700;color:#2d6a4f}
 .link-btn{margin-top:8px;min-height:38px;padding:0 14px;border-radius:12px;background:var(--green-1);color:var(--cream);font-size:calc(12px*var(--fs));font-weight:700}
+.link-btn.alt{background:#f1e5cb;color:#5d6b5d;border:1px solid #e0d2b4}
+.autoopen-help .link-btn+.link-btn{margin-left:6px}
 .ghost-danger{margin-top:12px;width:100%;min-height:44px;border-radius:14px;border:1px solid #e3c1b0;color:#9c4a32;font-size:calc(12.5px*var(--fs));font-weight:700;background:#fbf0e4}
 .share-opt{width:100%;display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:16px;border:1px solid #e6d4b0;background:#fffef7;text-align:left}
 .share-opt+.share-opt{margin-top:10px}
@@ -407,7 +410,9 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
     </div>
     <div class="autoopen-help" id="autoOpenHelp" hidden>
       <p id="autoOpenHelpTxt"></p>
+      <p class="autoopen-state" id="autoOpenStateTxt" hidden></p>
       <button class="link-btn" id="btnOverlaySettings" type="button" hidden>'다른 앱 위에 표시' 설정 열기</button>
+      <button class="link-btn alt" id="btnBatterySettings" type="button" hidden>앱 배터리 설정 열기</button>
     </div>
     <div class="set-row" id="autoClearRow">
       <div class="set-line">
@@ -993,6 +998,7 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
   }
   function renderAutoOpen(){
     var sw = $('swAutoOpen'), sub = $('autoOpenSub'), help = $('autoOpenHelp'), btn = $('btnOverlaySettings'), txt = $('autoOpenHelpTxt');
+    var stateTxt = $('autoOpenStateTxt'), batt = $('btnBatterySettings');
     var st = autoOpenState;
     var on = !!(st.enabled && st.overlay);
     sw.classList.toggle('on', on);
@@ -1007,15 +1013,23 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
       help.hidden = false;
       txt.textContent = "잠금을 풀 때마다 우드 메모가 자동으로 열리게 하려면 '다른 앱 위에 표시' 권한이 필요해요. 아래 버튼을 눌러 우드 메모를 찾아 허용해 주세요.";
       btn.hidden = false;
+      stateTxt.hidden = false;
+      stateTxt.textContent = '자동 열기 서비스: 대기 중';
+      batt.hidden = false;
     } else if (on) {
       sub.textContent = '켜짐 · 잠금을 풀면 바로 열려요';
       help.hidden = false;
-      txt.textContent = "잠금을 풀 때마다 우드 메모가 저절로 열려요. 켜져 있는 동안 알림 표시줄에 '잠금 해제 자동 열기 켜짐' 알림이 계속 보여요. 삼성 휴대폰에서 자동으로 안 열리면 설정 → 배터리 → 백그라운드 사용 제한에서 우드 메모를 '제한 없음'으로 바꿔 주세요.";
+      txt.textContent = "잠금을 풀 때마다 우드 메모가 저절로 열려요. 켜져 있는 동안 알림 표시줄에 '잠금 해제 자동 열기 켜짐' 알림이 계속 보여요. 삼성 휴대폰에서 자동으로 안 열리면 아래 '앱 배터리 설정 열기'에서 배터리 → 백그라운드 사용 제한을 '제한 없음'으로 바꿔 주세요.";
       btn.hidden = true;
+      stateTxt.hidden = false;
+      stateTxt.textContent = st.running ? '자동 열기 서비스: 실행 중' : '자동 열기 서비스: 대기 중';
+      batt.hidden = false;
     } else {
       sub.textContent = '잠금을 풀면 바로 메모를 열어요';
       help.hidden = true;
       btn.hidden = true;
+      stateTxt.hidden = true;
+      batt.hidden = true;
     }
   }
   window.__autoOpenState = function(st){
@@ -1037,6 +1051,9 @@ main.scrolled .quick-wrap{background:linear-gradient(180deg, rgba(22,54,39,0) 0%
   });
   $('btnOverlaySettings').addEventListener('click', function(){
     if (!postAutoOpen('overlaySettings', true)) toast('Android 앱에서만 쓸 수 있어요');
+  });
+  $('btnBatterySettings').addEventListener('click', function(){
+    if (!postAutoOpen('batterySettings', true)) toast('Android 앱에서만 쓸 수 있어요');
   });
   renderAutoOpen();
   postAutoOpen('get', false);

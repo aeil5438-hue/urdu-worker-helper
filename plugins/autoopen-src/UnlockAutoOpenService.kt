@@ -1,5 +1,6 @@
 package com.kongbomin.woodmemo.autoopen
 
+import android.app.KeyguardManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -10,7 +11,9 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import androidx.core.app.NotificationCompat
 import com.kongbomin.woodmemo.MainActivity
 
@@ -18,23 +21,38 @@ import com.kongbomin.woodmemo.MainActivity
  * "잠금 해제 시 자동 열기"가 켜져 있는 동안만 도는 가벼운 포그라운드 서비스.
  *
  * ACTION_USER_PRESENT 는 매니페스트 리시버로 받을 수 없는(Android 8+ 암시적 방송 제한) 방송이라
- * 살아 있는 서비스 안에서 런타임 리시버로 등록한다. 모든 동작은 try/catch 로 감싸
- * 권한이 없거나 시작이 막혀도 앱 자체는 절대 죽지 않게 한다.
+ * 살아 있는 서비스 안에서 런타임 리시버로 등록한다. v1.3.3 부터는 ACTION_SCREEN_ON 도 함께 받아
+ * 지문·얼굴인식 즉시 해제나 잠금화면 없음/스와이프 모드처럼 USER_PRESENT 가 오지 않는 경우도
+ * 180ms 뒤 잠금이 풀려 있으면 열어 준다. 모든 동작은 try/catch 로 감싸 권한이 없거나 시작이
+ * 막혀도 앱 자체는 절대 죽지 않게 한다.
  */
 class UnlockAutoOpenService : Service() {
 
   private var unlockReceiver: BroadcastReceiver? = null
+  private val mainHandler = Handler(Looper.getMainLooper())
+  private val screenOnCheck = Runnable {
+    try {
+      val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+      if (km == null || !km.isKeyguardLocked) {
+        AutoOpenLauncher.launchIfAble(this@UnlockAutoOpenService)
+      }
+    } catch (t: Throwable) {
+    }
+  }
 
   override fun onCreate() {
     super.onCreate()
     isRunning = true
     try {
       val filter = IntentFilter(Intent.ACTION_USER_PRESENT)
+      filter.addAction(Intent.ACTION_SCREEN_ON)
       val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
           try {
-            if (intent != null && intent.action == Intent.ACTION_USER_PRESENT) {
-              AutoOpenLauncher.launchIfAble(this@UnlockAutoOpenService)
+            when (intent?.action) {
+              Intent.ACTION_USER_PRESENT -> AutoOpenLauncher.launchIfAble(this@UnlockAutoOpenService)
+              Intent.ACTION_SCREEN_ON ->
+                mainHandler.postDelayed(screenOnCheck, SCREEN_ON_DELAY_MS)
             }
           } catch (t: Throwable) {
           }
@@ -73,6 +91,10 @@ class UnlockAutoOpenService : Service() {
 
   override fun onDestroy() {
     isRunning = false
+    try {
+      mainHandler.removeCallbacks(screenOnCheck)
+    } catch (t: Throwable) {
+    }
     try {
       val r = unlockReceiver
       if (r != null) unregisterReceiver(r)
@@ -158,6 +180,7 @@ class UnlockAutoOpenService : Service() {
     const val ACTION_STOP = "com.kongbomin.woodmemo.autoopen.ACTION_STOP"
     private const val CHANNEL_ID = "woodmemo_autoopen"
     private const val NOTIFICATION_ID = 4201
+    private const val SCREEN_ON_DELAY_MS = 180L
 
     @Volatile
     var isRunning: Boolean = false

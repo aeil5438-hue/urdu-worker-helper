@@ -156,6 +156,13 @@ function Root() {
                 Promise.resolve(mod.openOverlaySettings()).catch(() => {});
               } catch (_) {}
             }
+          } else if (data.action === 'batterySettings') {
+            const mod = getAutoOpenModule();
+            if (mod && typeof mod.openBatterySettings === 'function') {
+              try {
+                Promise.resolve(mod.openBatterySettings()).catch(() => {});
+              } catch (_) {}
+            }
           }
         }
       } catch (_) {}

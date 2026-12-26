@@ -129,6 +129,34 @@ class WoodMemoAutoOpenModule(reactContext: ReactApplicationContext) :
     }
   }
 
+  /**
+   * 앱 정보(배터리) 설정 화면을 연다. v1.3.3: 삼성 등 제조사 배터리 최적화로 잠금 해제 방송이
+   * 늦게 오는 경우 사용자가 '제한 없음'으로 바꿀 수 있게 한다.
+   * REQUEST_IGNORE_BATTERY_OPTIMIZATIONS 권한은 쓰지 않는다(스토어 심사 리스크 방지).
+   */
+  @ReactMethod
+  fun openBatterySettings(promise: Promise) {
+    val ctx = reactApplicationContext
+    try {
+      val intent = Intent(
+        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+        Uri.parse("package:" + ctx.packageName)
+      )
+      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      ctx.startActivity(intent)
+      promise.resolve(true)
+    } catch (t: Throwable) {
+      try {
+        val fallback = Intent(Settings.ACTION_SETTINGS)
+        fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        ctx.startActivity(fallback)
+        promise.resolve(true)
+      } catch (t2: Throwable) {
+        promise.resolve(false)
+      }
+    }
+  }
+
   // 이벤트 이미터를 쓰지 않지만 구형 브리지 호환을 위해 빈 메서드를 둔다.
   @ReactMethod
   fun addListener(eventName: String) {

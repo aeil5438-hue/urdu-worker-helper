@@ -8,7 +8,6 @@ import android.provider.Settings
 object AutoOpenPrefs {
   const val NAME = "woodmemo_autoopen"
   const val KEY_ENABLED = "enabled"
-  const val KEY_LAST_LAUNCH = "last_launch"
 
   fun prefs(context: Context) = context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
 
@@ -22,20 +21,6 @@ object AutoOpenPrefs {
   fun setEnabled(context: Context, enabled: Boolean) {
     try {
       prefs(context).edit().putBoolean(KEY_ENABLED, enabled).apply()
-    } catch (t: Throwable) {
-    }
-  }
-
-  fun lastLaunch(context: Context): Long =
-    try {
-      prefs(context).getLong(KEY_LAST_LAUNCH, 0L)
-    } catch (t: Throwable) {
-      0L
-    }
-
-  fun setLastLaunch(context: Context, value: Long) {
-    try {
-      prefs(context).edit().putLong(KEY_LAST_LAUNCH, value).apply()
     } catch (t: Throwable) {
     }
   }
