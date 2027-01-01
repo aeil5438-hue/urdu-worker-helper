@@ -1,10 +1,10 @@
-오늘 잡아도 돼? (geumeogi-check) v1.15-rc1 (로컬 빌드·검증 완료·콘솔 미업로드, 2027-01-01) — 토스 앱인토스 미니앱 빌드 소스 원문
-기준: 2027-01-01 KST 공개 · 라이브는 v1.14 20261228-14(2026-12-29 10:54 정식 출시) · v1.15-rc1은 2027-01-01 신년 법령·고시 재점검 + 명태 연중 금어기 D-day 예외 수정 빌드(verify_v115.py 450/450 PASS · 콘솔 업로드·검토 요청은 보민님 확인 후)
+오늘 잡아도 돼? (geumeogi-check) v1.15-rc2 (로컬 빌드·검증 완료·콘솔 미업로드, 2027-01-01) — 토스 앱인토스 미니앱 빌드 소스 원문
+기준: 2027-01-01 KST 공개 · 라이브는 v1.14 20261228-14(2026-12-29 10:54 정식 출시) · v1.15-rc2는 2027-01-01 신년 법령·고시 재점검 + 명태 연중 금어기 D-day 예외(rc1) + 협업방 교차검토 4항목 보완(rc2: 기준일 옆 확인일·미확인 범위, 꽃게 해역 열거 원문 그대로, 명태 표현 중복 제거·종료일 문구, 미수록 보호종 안내) 빌드(verify_v115.py 473/473 PASS · 콘솔 업로드·검토 요청은 보민님 확인 후)
 아래 10개 파일을 순서대로 이어 붙인 것입니다. 비밀값(API 키·토큰)은 0건입니다.
 
 ================================================================================
-FILE: index.html  (29,928 bytes)
-화면 골격 (5탭) + v1.15 기준일 2027-01-01·내수면 시행 2027. 1. 1.(제37050호) 표기
+FILE: index.html  (31,049 bytes)
+화면 골격 (5탭) + v1.15-rc2 기준일 옆 확인일·미확인 범위(lb2)·푸터·판정 법령 줄·미수록 보호종 안내·내수면 시행 2027. 1. 1.(제37050호) 표기
 ================================================================================
 
 <!DOCTYPE html>
@@ -39,6 +39,7 @@ FILE: index.html  (29,928 bytes)
 
   <div class="lawbar" id="lawBar">
     <span class="lb1">수산자원관리법 시행령 <b>2026. 7. 1. 시행</b> · 기준일 <b>2027-01-01</b></span>
+    <span class="lb2" id="lawScope">국가법령·해수부 고시 확인일: <b>2027-01-01</b> · 시·도 개별 고시의 최신 개정·승계와 시·군·구 조례는 미확인, 현지 확인 필요</span>
     <span class="lbt">국립해양조사원 스마트 조석예보 · <b>기준일 2026-12-17</b></span>
   </div>
 
@@ -181,7 +182,9 @@ FILE: index.html  (29,928 bytes)
       <div class="list" id="homeList"></div>
       <div class="homefoot">
         <b>법령 원문 기준</b> · 수산자원관리법 시행령 별표 1·2(2026. 7. 1. 시행) · 내수면어업법 시행령 별표 1 · 해양수산부 고시<br>
-        기준일 2027-01-01 · 참고용이며 지역 고시·낚시터 규정에 따라 달라질 수 있습니다. 확실하지 않으면 방생하세요.
+        기준일 2027-01-01 · 국가법령·해수부 고시 확인일: 2027-01-01 · 시·도 개별 고시의 최신 개정·승계와 시·군·구 조례는 미확인, 현지 확인 필요<br>
+        앱에 없는 어종이나 해양보호생물(포획·채취 금지)일 수 있어 현지 확인이 필요합니다.<br>
+        참고용이며 지역 고시·낚시터 규정에 따라 달라질 수 있습니다. 확실하지 않으면 방생하세요.
       </div>
     </section>
 
@@ -364,7 +367,7 @@ FILE: index.html  (29,928 bytes)
           <div class="vtxt"><b id="verdictTitle">기준 충족으로 보입니다</b><span id="verdictSub">최종 판단은 현장 단속·실측 기준을 따릅니다</span></div>
         </div>
         <div class="verdict-local" id="verdictLocal" hidden></div>
-        <div class="lawline">수산자원관리법 시행령 <b>2026. 7. 1. 시행</b>(대통령령 제36423호) · 내수면어업법 시행령 2027. 1. 1. 시행(대통령령 제37050호) · <b>기준일 2027-01-01</b></div>
+        <div class="lawline">수산자원관리법 시행령 <b>2026. 7. 1. 시행</b>(대통령령 제36423호) · 내수면어업법 시행령 2027. 1. 1. 시행(대통령령 제37050호) · <b>기준일 2027-01-01</b><br>국가법령·해수부 고시 확인일: 2027-01-01 · 시·도 개별 고시의 최신 개정·승계와 시·군·구 조례는 미확인, 현지 확인 필요<br>앱에 없는 어종이나 해양보호생물(포획·채취 금지)일 수 있어 현지 확인이 필요합니다.</div>
       </div>
 
       <div class="card">
@@ -443,6 +446,8 @@ FILE: index.html  (29,928 bytes)
     <footer class="appfoot" id="appFoot">
       <b>본 앱은 정부기관·해양수산부 공식 앱이 아닙니다.</b>
       <span>법령 원문 기준 · 수산자원관리법 시행령 2026. 7. 1. 시행(대통령령 제36423호) · 내수면어업법 시행령 2027. 1. 1. 시행(대통령령 제37050호) · 해양수산부 고시 · 기준일 2027-01-01</span>
+      <span>국가법령·해수부 고시 확인일: 2027-01-01 · 시·도 개별 고시의 최신 개정·승계와 시·군·구 조례는 미확인, 현지 확인 필요</span>
+      <span>앱에 없는 어종이나 해양보호생물(포획·채취 금지)일 수 있어 현지 확인이 필요합니다.</span>
       <span>지역 고시·낚시터 규정에 따라 달라질 수 있으니 최종 판단은 현장 단속·실측 기준을 따릅니다.</span>
     </footer>
   </main>
@@ -489,7 +494,7 @@ FILE: index.html  (29,928 bytes)
 </html>
 
 ================================================================================
-FILE: styles.css  (95,430 bytes)
+FILE: styles.css  (95,845 bytes)
 스타일 (딥네이비·에메랄드) + v1.11~v1.14 UI
 ================================================================================
 
@@ -915,7 +920,7 @@ input[type=range]::-webkit-slider-thumb{
 /* ---------- 상시 기준 표시 · 공식 앱 아님 · 경계 경고 ---------- */
 .lawbar{
   position:sticky;top:0;z-index:30;margin:0 -16px 12px;padding:6px 16px;
-  display:flex;flex-direction:row;align-items:center;
+  display:flex;flex-direction:column;align-items:stretch;gap:1px;
   background:rgba(4,13,23,.95);backdrop-filter:blur(8px);
   border-bottom:1px solid rgba(110,200,190,.22);
   font-size:11.5px;line-height:1.4;color:var(--ink3);letter-spacing:-.03em;
@@ -923,9 +928,13 @@ input[type=range]::-webkit-slider-thumb{
 }
 .lawbar b{color:var(--ink2);font-weight:800}
 .lawbar .lb1{display:block;color:#D8E6F0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* v1.15-rc2 — 기준일 바로 옆(아래 줄)에 확인일·미확인 범위 상시 표시(뮤즈 #965·큐 #966·키링 #968) */
+.lawbar .lb2{display:block;color:#FFD3A0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;font-size:10.5px;line-height:1.35;font-weight:700;letter-spacing:-.02em;min-width:0}
+.lawbar .lb2 b{color:#FFE2AC;font-weight:800}
 /* 물때 탭: 1줄 바를 조석예보 출처로 교체 */
 .lawbar .lbt{display:none}
 .lawbar.one .lb1{display:none}
+.lawbar.one .lb2{display:none}
 .lawbar.one .lbt{display:block;color:#D8E6F0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 
 .lawline{padding:11px 15px 12px;font-size:12px;line-height:1.55;color:var(--ink3);border-top:1px dashed rgba(110,200,190,.2);background:rgba(4,13,23,.35)}
@@ -1648,7 +1657,7 @@ input[type=range]{margin:8px 0 0}
 /* =========================================================
    v1.9 — 첫 화면 빠른 확인 카드 · 타일 문구 · 금지체장 표기 통일
    ========================================================= */
-.lawbar{padding:7px 16px;font-size:12.5px;line-height:1.4;letter-spacing:-.04em}
+.lawbar{padding:6px 16px 7px;font-size:12.5px;line-height:1.4;letter-spacing:-.04em}
 .lawline{font-size:13px;line-height:1.55}
 .homefoot{font-size:13px}
 
@@ -1865,8 +1874,8 @@ input[type=range]{margin:8px 0 0}
 .regpick-note b{color:var(--ink);font-weight:800}
 
 ================================================================================
-FILE: data.js  (62,681 bytes)
-법령 데이터 64종·벌칙·어구·닮은꼴·체크리스트·독성생물 (v1.15 기준일 2027-01-01·고시 제2026-145호 꽃게 제2조/고등어 제3조 확정·내수면 시행 2027. 1. 1.)
+FILE: data.js  (64,174 bytes)
+법령 데이터 64종·벌칙·어구·닮은꼴·체크리스트·독성생물 (v1.15-rc2 기준일 2027-01-01·확인일/미확인 범위/미수록 보호종 문구·꽃게 제2조 해역 열거 원문 그대로·고등어 제3조·내수면 시행 2027. 1. 1.)
 ================================================================================
 
 /* =========================================================
@@ -1883,11 +1892,18 @@ FILE: data.js  (62,681 bytes)
    출처 5) 「내수면어업법 시행령」 별표 1 <개정 2026. 6. 23.> · [시행 2027. 1. 1.] 대통령령 제37050호(타법개정, 별표 1 변경 없음)
           → 민물 어종 기간·체장
    기준일: 2027-01-01 전수 재점검 (시행령 시행 2026. 7. 1. / 내수면어업법 시행령 시행 2027. 1. 1.)
+   v1.15-rc2 — 협업방 교차검토(뮤즈 #965·큐 #966·키링 #968·#969) 반영:
+     · 기준일 옆에 확인일·미확인 범위 명시(시·도 개별 고시 최신 개정·승계, 시·군·구 조례는 미확인)
+     · 꽃게 해역 열거 범위를 고시 제2026-145호 제2조 원문 그대로(연평도 / 백령·대청·소청 주변어장, A·B·C·D·E어장, 대청도 어선 어업구역 / 그 외 해역)
+     · 명태 연중 금어기 표현 정리 · 미수록 해양보호생물 가능성 안내
    ========================================================= */
 
 export const META = {
   version: '1.0.0',
   baseDate: '2027-01-01',
+  checkScope: '국가법령·해수부 고시 확인일: 2027-01-01',
+  checkScopeNote: '시·도 개별 고시의 최신 개정·승계와 시·군·구 조례는 미확인, 현지 확인 필요',
+  unlistedNote: '앱에 없는 어종이나 해양보호생물(포획·채취 금지)일 수 있어 현지 확인이 필요합니다.',
   lawName: '수산자원관리법 시행령 [별표 1]·[별표 2]',
   lawEnforced: '2026. 7. 1. 시행 (대통령령 제36423호)',
   inlandName: '내수면어업법 시행령 [별표 1]',
@@ -2133,7 +2149,7 @@ export const SPECIES = [
     sci: 'Theragra chalcogramma',
     seasons: [['01-01', '12-31']], seasonText: '1월 1일 ~ 12월 31일 (연중)',
     size: null, law: 'national',
-    note: '연중 포획·채취 금지 어종입니다.',
+    note: '연중 포획·채취 금지 어종입니다. 현행 규정 기준이며 법령이 바뀌면 달라질 수 있어요.',
     tip: '명태는 연중 금어기입니다. 잡히면 무조건 방생입니다.'
   },
   {
@@ -2342,24 +2358,25 @@ export const SPECIES = [
   },
   {
     id: 'kkotge', name: '꽃게', aka: ['꽃게', '꽃게(암컷)'], cat: 'shore',
-    extra: ['연평도 7.1~8.31'],
+    extra: ['연평도 주변어장 7.1~8.31'],
     sci: 'Portunus trituberculatus',
     seasons: [['06-21', '08-20']], seasonText: '6월 21일 ~ 8월 20일',
-    /* v1.15 — 해수부고시 제2026-145호 제2조 원문 확인(2027-01-01): 해역 예외(연평도·서해5도)까지 고시에 명시 */
+    /* v1.15-rc2 — 해수부고시 제2026-145호 제2조 원문 그대로: 기본 6.21~8.20 / 연평도 주변어장 7.1~8.31 /
+       백령도·대청도·소청도 주변어장, A어장~E어장 및 대청도 어선 어업구역(어선안전조업규정 별표 1 제1호 가목) 7.16~9.15 */
     regionKind: 'sea',
-    regionLine: '연평도 7.1~8.31 · 백령·대청·소청 7.16~9.15 / 그 외 6.21~8.20',
+    regionLine: '그 외 해역 6.21~8.20 · 연평도 주변어장 7.1~8.31 · 백령·대청·소청 주변어장, A·B·C·D·E어장 및 대청도 어선 어업구역 7.16~9.15',
     seaTable: [
       { area: '연평도 주변어장', season: '7월 1일 ~ 8월 31일', basis: '해양수산부고시 제2026-145호 제2조' },
-      { area: '백령도·대청도·소청도 주변어장 · 서해 특정해역(A~E어장 등)', season: '7월 16일 ~ 9월 15일', basis: '해양수산부고시 제2026-145호 제2조' },
+      { area: '백령·대청·소청 주변어장, A·B·C·D·E어장 및 대청도 어선 어업구역(규정 별표 1 제1호 가목)', season: '7월 16일 ~ 9월 15일', basis: '해양수산부고시 제2026-145호 제2조' },
       { area: '그 외 해역', season: '6월 21일 ~ 8월 20일', basis: '해양수산부고시 제2026-145호 제2조' }
     ],
-    seaNote: '해양수산부고시 제2026-145호 제2조 원문 확인(2027-01-01). 백령도·대청도·소청도 주변어장, A~E어장 및 대청도 어선 어업구역이 7.16~9.15 대상입니다.',
+    seaNote: '해양수산부고시 제2026-145호 제2조 원문 확인(2027-01-01). 그 외 해역 6.21~8.20 · 연평도 주변어장 7.1~8.31 · 백령·대청·소청 주변어장, A·B·C·D·E어장 및 대청도 어선 어업구역(규정 별표 1 제1호 가목) 7.16~9.15입니다.',
     gosiName: '해양수산부 고시 제2026-145호',
     gosiEnforced: '2026.12.24 발령·시행',
     gosiChecked: '2027-01-01',
     allYearBan: '연중 금지 · 알 붙은 암컷',
     size: { kind: '두흉갑장', min: 6.4, unit: 'cm' }, law: 'gosi',
-    note: '연평도 주변어장은 7. 1.~8. 31., 백령도·대청도·소청도 주변과 서해 특정해역은 7. 16.~9. 15. 입니다. 복부 바깥에 알이 붙은 암컷은 기간과 상관없이 포획 금지입니다.',
+    note: '연평도 주변어장은 7. 1.~8. 31., 백령·대청·소청 주변어장·A·B·C·D·E어장 및 대청도 어선 어업구역은 7. 16.~9. 15., 그 외 해역은 6. 21.~8. 20.입니다. 복부 바깥에 알이 붙은 암컷은 기간과 상관없이 포획 금지입니다.',
     look: '민꽃게(털보꽃게)와 헷갈립니다. 민꽃게도 알 붙은 암컷은 금지입니다.',
     tip: '두흉갑장(등딱지 길이) 6.4cm입니다. 알을 품은 암컷은 크기와 무관하게 놓아주세요.'
   },
@@ -2761,7 +2778,7 @@ export const LOOKALIKE = [
 
 /* 화면 하단 고지 */
 export const DISCLAIMER =
-  '본 앱은 정부기관·해양수산부 공식 앱이 아닙니다. 참고용이며, 실제 단속 기준은 지역 고시·낚시터 규정에 따라 달라질 수 있습니다. 출조 전 지자체 공고와 국가법령정보센터(law.go.kr)를 확인하고, 현장에서는 해양경찰 안내와 실측 기준을 따르세요.';
+  '본 앱은 정부기관·해양수산부 공식 앱이 아닙니다. 참고용이며, 실제 단속 기준은 지역 고시·낚시터 규정에 따라 달라질 수 있습니다. 출조 전 지자체 공고와 국가법령정보센터(law.go.kr)를 확인하고, 현장에서는 해양경찰 안내와 실측 기준을 따르세요. 앱에 없는 어종이나 해양보호생물(포획·채취 금지)일 수 있어 현지 확인이 필요합니다.';
 
 /* =========================================================
    v1.7 — 출조 준비물 체크리스트 · 권역별 대표 어종·팁
@@ -3195,8 +3212,8 @@ export const SPECIES_IMG = {
 };
 
 ================================================================================
-FILE: app.js  (150,080 bytes)
-판정 로직·검색·판정기·실물자 DPI 보정·물때·단말 내 GPS·v1.13 지역/연도별 고시·v1.14 내 해역 고정/저장·고등어 2027 배지·대형선망 첫 문장·즐겨찾기 D-day·v1.15 연중 금어기(명태) D-day 예외
+FILE: app.js  (150,851 bytes)
+판정 로직·검색·판정기·실물자 DPI 보정·물때·단말 내 GPS·v1.13 지역/연도별 고시·v1.14 내 해역 고정/저장·고등어 2027 배지·대형선망 첫 문장·즐겨찾기 D-day·v1.15 연중 금어기(명태) D-day 예외·v1.15-rc2 배지 중복 제거·종료일 문구·확인 범위 표시
 ================================================================================
 
 import { SPECIES, REGIONS, MEASURE, PENALTY, GEAR, LOOKALIKE, DISCLAIMER, META, CARD, COIN, SIZE_MARKS, CHECKLIST, REGION_GUIDE, DANGER_SPECIES } from './data.js';
@@ -3516,7 +3533,8 @@ function ddayInfo(sp, iso, regionId) {
   const yTxt = sp.yearFrom ? yearBadgeText(sp) : '';
   /* v1.15 — 연중 금어기(명태): 해제일이 없으므로 '금어기 종료까지 D-N'을 표시하지 않는다 */
   if (st.allYear) {
-    return { cls: 'closed', days: null, label: '연중 금어기 (1.1~12.31)', small: ['해제일 없음', regTxt].filter(Boolean).join(' · ') };
+    /* v1.15-rc2 — 큐 #966·키링 #969: '해제일 없음'은 영구 금지로 읽힐 수 있어 현행 규정 기준임을 명시 */
+    return { cls: 'closed', days: null, label: '연중 금어기 (1.1~12.31)', small: ['현행 규정상 별도 종료일 없음(법령 변경 가능)', regTxt].filter(Boolean).join(' · ') };
   }
   if (st.code === 'closed') {
     const d = Math.max(0, st.daysLeft || 0);
@@ -4264,9 +4282,10 @@ function renderJudge() {
   }
   if (sp.localRules) rows += `<div class="kv"><div class="k">조례 제한</div><div class="v">${sp.localRules.map(r => `<b>${esc(r.title)}</b> ${esc(r.body)}${r.note ? ` <span class="localnote">${esc(r.note)}</span>` : ''}`).join('<br>')}</div></div>`;
   const bJ = badgeOf(st);
-  const jBadgeT = (sp.yearFrom && bJ.t === yearBadgeText(sp)) ? '금어기 아님' : (bJ.t === '' ? '곧 시작' : bJ.t);
+  /* v1.15-rc2 — 명태 연중 금어기: 배지 '연중 금어기' + 문구 '(1.1~12.31)'로 중복 단어 제거(뮤즈 #965·큐 #966) */
+  const jBadgeT = st.allYear ? '연중 금어기' : ((sp.yearFrom && bJ.t === yearBadgeText(sp)) ? '금어기 아님' : (bJ.t === '' ? '곧 시작' : bJ.t));
   const pillCls = st.code === 'closed' ? 'red' : st.code === 'soon' ? 'amber' : (st.code === 'check' || st.code === 'regional') ? 'blue' : '';
-  rows += `<div class="kv"><div class="k">현재 상태</div><div class="v"><span class="pill ${pillCls}">${esc(jBadgeT)}</span>${st.code === 'closed' ? (st.allYear ? '연중 금어기 (1.1~12.31)' : `${st.daysLeft}일 남음`) : st.code === 'soon' ? `${fmtMD(st.start.slice(5))}부터` : st.code === 'regional' && state.region !== 'all' ? ` · ${esc(regionName(state.region))} 선택` : ''}</div></div>`;
+  rows += `<div class="kv"><div class="k">현재 상태</div><div class="v"><span class="pill ${pillCls}">${esc(jBadgeT)}</span>${st.code === 'closed' ? (st.allYear ? ' (1.1~12.31)' : `${st.daysLeft}일 남음`) : st.code === 'soon' ? `${fmtMD(st.start.slice(5))}부터` : st.code === 'regional' && state.region !== 'all' ? ` · ${esc(regionName(state.region))} 선택` : ''}</div></div>`;
   if (regionPickable(sp)) rows += `<div class="kv"><div class="k">해역 선택</div><div class="v"><button type="button" class="minibtn" data-act="pickRegionOpen" data-id="${sp.id}">${regionPickLabel(sp)}</button> <span class="regpick-cur">${state.region === 'all' ? '지금: 전국 기준' : '지금: ' + esc(regionName(state.region)) + ' 기준'}</span></div></div>`;
   if (sp.regionKind === 'sea') rows += `<div class="kv"><div class="k">해역별 표</div><div class="v">${esc(sp.regionLine || '')} <button type="button" class="minibtn" data-act="openSpecies" data-id="${sp.id}">상세에서 해역별 표 보기</button></div></div>`;
   if (sp.size) rows += `<div class="kv"><div class="k">${sizeLabel(sp)}</div><div class="v"><b>${sizeRuleText(sp)}</b>${sp.sizeNote ? `<br>${esc(sp.sizeNote)}` : ''}</div></div>`;
@@ -4375,7 +4394,9 @@ function renderField() {
     + `· ${esc(META.inlandName)} (${esc(META.inlandEnforced)})<br>`
     + `· ${esc(META.gosiName)}<br>`
     + `· 해양수산부 「시·도 별도 지정 고시 금어기 현황」<br>`
-    + `· 기준일 ${esc(META.baseDate)} · 법령 원문 확인: law.go.kr, mof.go.kr`;
+    + `· 기준일 ${esc(META.baseDate)} · ${esc(META.checkScope)} · 법령 원문 확인: law.go.kr, mof.go.kr<br>`
+    + `· ${esc(META.checkScopeNote)}<br>`
+    + `· ${esc(META.unlistedNote)}`;
 }
 
 /* ---------------- 시트 ---------------- */
@@ -4513,7 +4534,8 @@ function sheetSpecies(id) {
       </details>
     </div>` : '';
   const longYear = !!(sp.yearFrom && b.t === yearBadgeText(sp));
-  const shortBadgeT = longYear ? '금어기 아님' : (b.t || '곧 시작');
+  /* v1.15-rc2 — 상세 오늘 상태에서 '금어기 + 연중 금어기' 중복 제거: 배지 '연중 금어기' + 문구 '(1.1~12.31)' */
+  const shortBadgeT = longYear ? '금어기 아님' : st.allYear ? '연중 금어기' : (b.t || '곧 시작');
   const regionPickHtml = (regionPickable(sp) && !sp.soraVariants) ? `<div class="regionpick"><span class="rp-cur">${state.region === 'all' ? '지금: 전국 기준' : '지금: ' + esc(regionName(state.region)) + ' 선택 기준'}</span><button type="button" class="minibtn" data-act="pickRegionOpen" data-id="${sp.id}">${regionPickLabel(sp)}</button></div>` : '';
 
   return `
@@ -4548,7 +4570,7 @@ function sheetSpecies(id) {
     ${regKind === 'size' ? `<div class="kv"><div class="k">지역별 상이</div><div class="v"><b>${esc(sp.sizeRegionLine || sp.regionLine)}</b></div></div>` : ''}
     ${localPendingHtml}
     ${gosiHtml}
-    <div class="kv"><div class="k">오늘 상태</div><div class="v"><span class="pill ${st.code === 'closed' ? 'red' : st.code === 'soon' ? 'amber' : st.code === 'regional' ? 'blue' : ''}">${esc(shortBadgeT)}</span>${st.code === 'closed' ? (st.allYear ? ' 연중 금어기 (1.1~12.31)' : ` ${st.daysLeft}일 남음`) : st.code === 'soon' ? ` ${fmtMD(st.start.slice(5))}부터` : (st.code === 'regional' && state.region !== 'all' && sp.regionKind !== 'sea') ? ` · ${esc(regionName(state.region))} 선택` : ''}</div></div>
+    <div class="kv"><div class="k">오늘 상태</div><div class="v"><span class="pill ${st.code === 'closed' ? 'red' : st.code === 'soon' ? 'amber' : st.code === 'regional' ? 'blue' : ''}">${esc(shortBadgeT)}</span>${st.code === 'closed' ? (st.allYear ? ' (1.1~12.31)' : ` ${st.daysLeft}일 남음`) : st.code === 'soon' ? ` ${fmtMD(st.start.slice(5))}부터` : (st.code === 'regional' && state.region !== 'all' && sp.regionKind !== 'sea') ? ` · ${esc(regionName(state.region))} 선택` : ''}</div></div>
 
     ${sp.localRules ? `<div class="sectitle">지역·조례 제한<span class="baseref">(${esc(META.baseDate)} 기준)</span></div>${sp.localRules.map(r => `<div class="localrule"><b>${esc(r.title)}</b>${esc(r.body)}${r.note ? `<span class="localnote">${esc(r.note)}</span>` : ''}</div>`).join('')}` : ''}
 
@@ -4566,7 +4588,9 @@ function sheetSpecies(id) {
     <p class="desc">${esc(lawLabel)}</p>
     <div class="srclaw">
       <div><b>적용 기준</b> ${esc(lawLabel)} · ${esc(META.lawEnforced)}</div>
-      <div><b>기준일</b> ${esc(META.baseDate)} · ${esc(state.region === 'all' ? '전국 기준' : regionName(state.region))}</div>
+      <div><b>기준일</b> ${esc(META.baseDate)} (${esc(META.checkScope)}) · ${esc(state.region === 'all' ? '전국 기준' : regionName(state.region))}</div>
+      <div><b>확인 범위</b> ${esc(META.checkScopeNote)}</div>
+      <div><b>미수록</b> ${esc(META.unlistedNote)}</div>
       <div><b>우선 안내</b> 해역·지자체 조례·현장 통제가 우선입니다. 최종 판단은 현장 단속·실측 기준입니다.</div>
       ${isReg && st.code === 'regional' ? '<div class="srclaw-warn"><b>지역별 상이</b> 전국 기준 단일 판정을 보류합니다. 해역을 고르면 그 지역 기준으로 판정합니다.</div>' : ''}
       ${isReg && state.region !== 'all' && sp.regionKind !== 'sea' ? `<div class="srclaw-warn"><b>선택 해역</b> ${esc(regionName(state.region))} 선택 기준으로 표시합니다. 해역이 다르면 다시 골라 주세요.</div>` : ''}
@@ -5786,7 +5810,7 @@ function init() {
 init();
 
 ================================================================================
-FILE: apps-in-toss.config.ts  (2,083 bytes)
+FILE: apps-in-toss.config.ts  (2,608 bytes)
 앱인토스 설정 (appName, permissions: geolocation(access), webView)
 ================================================================================
 
@@ -5801,6 +5825,9 @@ export default defineConfig({
     primaryColor: '#2FE3B0',
   },
 
+  // v1.15-rc2 — 협업방 교차검토 반영: 법령 바·푸터·상세/판정 법령 안내에 국가법령·해수부 고시 확인일(2027-01-01)과
+  //   시·도 개별 고시 개정·승계·시·군·구 조례 미확인 범위 상시 표시 · 꽃게 해역 열거를 고시 제2026-145호 제2조 원문 그대로 ·
+  //   명태 연중 금어기 표현 중복 제거 · '해제일 없음' → '현행 규정상 별도 종료일 없음(법령 변경 가능)' · 미수록 해양보호생물 가능성 안내.
   // v1.14 — 협업방 #641 키링·#642 뮤즈 UX 보완 4가지: 홈 상단 고정 '내 해역 고르기'(선택 해역은 단말 localStorage에만 저장) ·
   // 고등어 '2027년 기준 · 매년 4.1~4.30' 배지 · 대형선망 접힘 첫 문장 '낚시인은 해당 없어요' · 즐겨찾기 D-day.
   // v1.12 — #466~#470 합의: 36 참문어 지역별 금어기 한 줄·표·출처 분리 / 37 대문어 금지체중 라벨·조례 배지 / 조례 제한 배지+상세(어구·조례) / 35 주꾸미 현행 유지.
@@ -5844,7 +5871,7 @@ FILE: package.json  (495 bytes)
   "description": "오늘 잡아도 돼? — 금어기·금지체장 3초 확인 (토스 앱인토스 미니앱)",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && ait build && cp geumeogi-check.ait /workspace/downloads/geumeogi-toss/geumeogi-toss-v1.15-rc1.ait",
+    "build": "vite build && ait build && cp geumeogi-check.ait /workspace/downloads/geumeogi-toss/geumeogi-toss-v1.15-rc2.ait",
     "deploy": "ait deploy"
   },
   "devDependencies": {
